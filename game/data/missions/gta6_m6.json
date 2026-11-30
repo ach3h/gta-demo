@@ -1,0 +1,145 @@
+{
+ "id": "gta6_m6",
+ "title": "三座基站",
+ "source": "GTA VI #61 Hidden Charges",
+ "milestone": "G3",
+ "maps": [
+  "vice_city"
+ ],
+ "requires": [
+  "gta6_m8"
+ ],
+ "giver": "raul",
+ "giver_name": "Karim",
+ "protagonist": "lucia",
+ "partner": {
+  "npc_id": "jason",
+  "role": "Gunner"
+ },
+ "briefing": {
+  "speaker": "Karim",
+  "portrait": "lucia",
+  "text": "Karim：三座基站，炸药装好，劫案时就能拖住警察。每少一座，警察就早到一分钟。"
+ },
+ "trigger": {
+  "point_id": "TRIG_RAUL",
+  "radius_px": 24,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "setup": [
+  {
+   "action": "spawn_vehicle",
+   "point_id": "CAR_RAUL_VAN",
+   "tag": "van"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "type": "enter_vehicle",
+   "vehicle_tag": "van",
+   "text": "坐进 Karim 的 van",
+   "on_complete": [
+    {
+     "action": "start_timer",
+     "seconds": 180
+    },
+    {
+     "action": "partner_board",
+     "tags": [
+      "partner"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "type": "interact_hold",
+   "targets": [
+    {
+     "id": "W",
+     "tile": [
+      11,
+      41
+     ]
+    },
+    {
+     "id": "S",
+     "tile": [
+      41,
+      66
+     ]
+    },
+    {
+     "id": "E",
+     "tile": [
+      74,
+      28
+     ]
+    }
+   ],
+   "count": 3,
+   "hold_sec": 3.0,
+   "radius_px": 24,
+   "seen_crime": "plant_seen",
+   "timeout_completes": true,
+   "hold_label": "安放炸药",
+   "text": "安放炸药（{count}/3）",
+   "each_text": "Karim：{count} 座装好了。",
+   "on_each": [
+    {
+     "action": "add_flag_count",
+     "key": "towers",
+     "value": 1
+    }
+   ],
+   "on_complete": [
+    {
+     "action": "stop_timer"
+    },
+    {
+     "action": "set_var_max",
+     "key": "heist_towers",
+     "from_flag": "towers",
+     "value": 0
+    }
+   ],
+   "complete_text": "炸药就位。"
+  },
+  {
+   "id": "s3",
+   "type": "reach_zone",
+   "target": {
+    "zone_id": "ZN_RAUL_YARD"
+   },
+   "require_vehicle_tag": "van",
+   "require_wanted_clear": true,
+   "text": "把 van 开回规划室",
+   "on_start": [
+    {
+     "action": "fail_if_var_below",
+     "key": "heist_towers",
+     "value": 1,
+     "text": "一座基站都没装上"
+    }
+   ]
+  }
+ ],
+ "fail_conditions": [
+  "wasted",
+  "busted",
+  "vehicle_destroyed:van"
+ ],
+ "reward": {
+  "per_var": {
+   "key": "heist_towers",
+   "mult": 1000,
+   "max": 3,
+   "max_bonus": 500
+  }
+ },
+ "success_text": "Raul：{towers} 座。够用了。",
+ "replay_cooldown_sec": 30,
+ "fail_retry_cooldown_sec": 10
+}

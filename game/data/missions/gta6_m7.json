@@ -1,0 +1,147 @@
+{
+ "id": "gta6_m7",
+ "title": "诱饵车",
+ "source": "GTA VI #48 First Impressions",
+ "milestone": "G3",
+ "maps": [
+  "vice_city"
+ ],
+ "requires": [
+  "gta6_m4"
+ ],
+ "giver": "waxman",
+ "giver_name": "Raul",
+ "protagonist": "lucia",
+ "partner": {
+  "npc_id": "jason",
+  "role": "Gunner"
+ },
+ "briefing": {
+  "speaker": "Raul",
+  "portrait": "lucia",
+  "text": "Raul：开车到 Waxman 停车场接我。我手上有点“热”的东西。"
+ },
+ "trigger": {
+  "point_id": "TRIG_WAXMAN",
+  "radius_px": 40,
+  "requires_on_foot": false,
+  "requires_wanted_clear": true
+ },
+ "setup": [
+  {
+   "action": "spawn_vehicle",
+   "point_id": "CAR_RIALTO_VAN",
+   "tag": "van"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "type": "reach_zone",
+   "target": {
+    "zone_id": "ZN_WAXMAN"
+   },
+   "require_vehicle_tag": "any_vehicle",
+   "require_wanted_clear": true,
+   "stop_speed": 20,
+   "text": "开车到 Waxman 停车场接人",
+   "complete_text": "Raul 冲上车——条子来了！",
+   "on_complete": [
+    {
+     "action": "tag_player_vehicle",
+     "tag": "getaway"
+    },
+    {
+     "action": "spawn_npc",
+     "npc_id": "raul",
+     "faction": "crew",
+     "role": "Gunner",
+     "weapon": "pistol",
+     "board": true,
+     "tag": "raul"
+    },
+    {
+     "action": "partner_board",
+     "tags": [
+      "partner"
+     ]
+    },
+    {
+     "action": "set_min_wanted",
+     "stars": 2
+    },
+    {
+     "action": "force_police_spawn",
+     "count": 2,
+     "points": [
+      [
+       42,
+       21
+      ],
+      [
+       56,
+       21
+      ]
+     ]
+    },
+    {
+     "action": "start_timer",
+     "seconds": 120
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "type": "reach_zone",
+   "target": {
+    "zone_id": "ZN_RIALTO"
+   },
+   "require_vehicle_tag": "any_vehicle",
+   "text": "甩开尾巴，开到 Rialto 停车场换车"
+  },
+  {
+   "id": "s3",
+   "type": "swap_vehicle",
+   "vehicle_tag": "van",
+   "text": "趁没人看见，换上那辆面包车",
+   "seen_text": "被看见了，先甩开！",
+   "complete_text": "换车成功，条子跟丢了。",
+   "on_complete": [
+    {
+     "action": "stop_timer"
+    },
+    {
+     "action": "partner_board",
+     "tags": [
+      "raul",
+      "partner"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "type": "reach_zone",
+   "target": {
+    "zone_id": "ZN_RAUL_YARD"
+   },
+   "require_vehicle_tag": "van",
+   "require_wanted_clear": true,
+   "stop_speed": 20,
+   "text": "把 Raul 送回 Stockyard"
+  }
+ ],
+ "fail_conditions": [
+  "wasted",
+  "busted",
+  "timer_zero",
+  "vehicle_destroyed:van",
+  "vehicle_abandoned:van:15"
+ ],
+ "reward": {
+  "base": 3000
+ },
+ "success_text": "Raul：真正的活儿在别处——你们只是诱饵。",
+ "replay_cooldown_sec": 60,
+ "fail_retry_cooldown_sec": 10
+}

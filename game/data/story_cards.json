@@ -1,0 +1,8 @@
+{
+  "card_ch3_open": {"title": "第三章 · 欢迎来到罪城", "portrait": "jason", "lines": ["Jason 和 Lucia 抵达罪城，见了 Dre'Quan 和 Boobie。", "Boobie 给两人安排了一间公寓落脚。", "想在这座城市站稳脚跟，得先替人跑几趟活。"]},
+  "card_38_44": {"title": "幕间 · 来路不明", "portrait": "lucia", "lines": ["两人四处打听那尊雕像的来历。", "线索一条条断掉，钱却越欠越多。", "Randy 那边有活儿：他想要一辆好车。"]},
+  "card_46_47": {"title": "幕间 · Boobie 的时间", "portrait": "jason", "lines": ["Jack of Hearts 的新节目上了头条。", "Boobie 介绍两人认识了 Yasmani。", "Raul 托人带话：有个“诱饵”的活。"]},
+  "card_52_59": {"title": "幕间 · 踩点", "portrait": "lucia", "lines": ["复制钥匙、踩点 Sinfrontera 国民银行。", "安保专家 Nicole 被“请”进了团队——大劫案少不了她。", "Boobie 那边出事了：Venture 公寓里还有一批货。"]},
+  "heist_go": {"title": "行动开始", "portrait": "jason", "lines": ["Karim：基站已起爆——{towers} 座。", "警察会慢 {towers} 分钟。别浪费。"]},
+  "card_ch4_ocean_beach": {"title": "第四章 · Ocean Beach", "portrait": "lucia", "lines": ["Valentina 在 Y Hotel 给两人订好了套房。", "海风、霓虹、还有一大袋现金。", "罪城的夜，才刚刚开始。"]}
+}

@@ -1,0 +1,122 @@
+{
+ "id": "gta6_m3",
+ "max_wanted": 3,
+ "title": "三连 Fleeca",
+ "source": "GTA VI #51 Credit Check",
+ "milestone": "G2",
+ "maps": [
+  "vice_city"
+ ],
+ "requires": [
+  "gta6_m7"
+ ],
+ "giver": "raul",
+ "giver_name": "Raul",
+ "protagonist": "jason",
+ "partner": {
+  "npc_id": "lucia",
+  "role": "Follow"
+ },
+ "briefing": {
+  "speaker": "Raul",
+  "portrait": "jason",
+  "text": "Raul：三家 Fleeca，一家都不能漏。车停门口，进去，出来，走人。"
+ },
+ "trigger": {
+  "point_id": "TRIG_RAUL",
+  "radius_px": 24,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "setup": [
+  {
+   "action": "spawn_vehicle",
+   "point_id": "CAR_RAUL_COMPACT",
+   "tag": "mission_car"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "type": "leave_zone",
+   "target": {
+    "zone_id": "ZN_RAUL_YARD"
+   },
+   "vehicle_tag": "mission_car",
+   "text": "坐进低调车，驶出院子",
+   "on_complete": [
+    {
+     "action": "start_timer",
+     "seconds": 240
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "type": "robbery",
+   "target_type": "fleeca",
+   "count": 3,
+   "hold_sec": 4.0,
+   "radius_px": 16,
+   "cash_each": 1500,
+   "star_floors": [
+    1,
+    2,
+    3
+   ],
+   "car_within_px": 64,
+   "vehicle_tag": "mission_car",
+   "text": "抢劫 Fleeca（{count}/3）",
+   "on_count": {
+    "3": [
+     {
+      "action": "activate_roadblocks",
+      "ids": [
+       "RB_CW1_W",
+       "RB_CW1_E",
+       "RB_CW2_W",
+       "RB_CW2_E"
+      ]
+     },
+     {
+      "action": "notify",
+      "text": "堤道被封了！冲卡或者先去快喷",
+      "seconds": 3.0
+     }
+    ]
+   },
+   "complete_text": "三家到手！"
+  },
+  {
+   "id": "s3",
+   "type": "reach_zone",
+   "target": {
+    "point_id": "LM_SAFEHOUSE_ENTRY",
+    "size_tiles": 3
+   },
+   "require_wanted_clear": true,
+   "text": "甩掉警察，回公寓",
+   "on_complete": [
+    {
+     "action": "release_roadblocks"
+    }
+   ]
+  }
+ ],
+ "fail_conditions": [
+  "wasted",
+  "busted",
+  "timer_zero"
+ ],
+ "reward": {
+  "base": 1500,
+  "per_second_left": 5,
+  "cash_bag": true
+ },
+ "success_text": "Andrea：干净利落。下次玩大的。",
+ "story_cards_after": [
+  "card_52_59"
+ ],
+ "replay_cooldown_sec": 60,
+ "fail_retry_cooldown_sec": 10
+}

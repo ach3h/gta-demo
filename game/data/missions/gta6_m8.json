@@ -1,0 +1,135 @@
+{
+ "id": "gta6_m8",
+ "max_wanted": 3,
+ "title": "公寓突袭",
+ "source": "GTA VI #60 Bricked Up",
+ "milestone": "G3",
+ "maps": [
+  "vice_city"
+ ],
+ "requires": [
+  "gta6_m3"
+ ],
+ "giver": "boobie",
+ "giver_name": "Boobie",
+ "protagonist": "jason",
+ "partner": {
+  "npc_id": "lucia",
+  "role": "Idle"
+ },
+ "briefing": {
+  "speaker": "Boobie",
+  "portrait": "jason",
+  "text": "Boobie：去 Venture 公寓把货取回来。Lucia 在停车场等你。"
+ },
+ "trigger": {
+  "point_id": "TRIG_JOH",
+  "radius_px": 24,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "setup": [
+  {
+   "action": "place_partner",
+   "point_id": "NPC_LUCIA_M8"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "type": "interact_hold",
+   "target": {
+    "point_id": "VENTURE_DOOR"
+   },
+   "radius_px": 20,
+   "hold_sec": 1.0,
+   "hold_label": "进门取货",
+   "text": "Boobie：去 Venture 公寓把货取回来",
+   "complete_text": "货到手——门被撞开了！Méndez 的人！",
+   "on_complete": [
+    {
+     "action": "give_armor",
+     "amount": 50,
+     "if_hp_below": 50
+    },
+    {
+     "action": "set_busted_enabled",
+     "value": false
+    },
+    {
+     "action": "set_police_faction",
+     "faction": "vcpd_corrupt"
+    },
+    {
+     "action": "spawn_surround",
+     "points": [
+      "M8_COP_1",
+      "M8_COP_2",
+      "M8_COP_3",
+      "M8_COP_4"
+     ],
+     "faction": "vcpd_corrupt",
+     "foot_per_car": 1,
+     "foot_weapon": "cop_pistol"
+    },
+    {
+     "action": "lock_wanted",
+     "stars": 3,
+     "seconds": 20
+    },
+    {
+     "action": "spray_shop_refuse",
+     "shop_id": "LM_SPRAY_W",
+     "text": "Méndez 的人刚来过，今天不接！"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "type": "reach_npc",
+   "npc_tag": "partner",
+   "radius_px": 24,
+   "text": "冲出包围，找到 Lucia！",
+   "complete_text": "Lucia：走！",
+   "on_complete": [
+    {
+     "action": "set_partner_mode",
+     "mode": "Gunner",
+     "weapon": "smg"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "type": "lose_wanted",
+   "timeout": 180,
+   "timeout_text": "被 Méndez 堵死了",
+   "text": "抢辆车，甩掉 Méndez 的人"
+  },
+  {
+   "id": "s4",
+   "type": "reach_zone",
+   "target": {
+    "point_id": "LM_JOH_ENTRY",
+    "size_tiles": 3
+   },
+   "require_wanted_clear": true,
+   "text": "回 Jack of Hearts 交货"
+  }
+ ],
+ "fail_conditions": [
+  "wasted"
+ ],
+ "reward": {
+  "base": 4000
+ },
+ "on_success": [
+  {
+   "action": "set_busted_enabled",
+   "value": true
+  }
+ ],
+ "success_text": "Dre'Quan：你们俩还活着就好。",
+ "replay_cooldown_sec": 60,
+ "fail_retry_cooldown_sec": 10
+}

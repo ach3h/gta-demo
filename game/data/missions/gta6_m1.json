@@ -1,0 +1,127 @@
+{
+ "id": "gta6_m1",
+ "title": "扣押场夺车",
+ "source": "GTA VI #6 Unwanted Attention（调研 03 §3 M1）",
+ "milestone": "G1",
+ "maps": [
+  "harbor_west"
+ ],
+ "giver": "brian",
+ "giver_name": "Cal",
+ "protagonist": "jason",
+ "partner": {
+  "npc_id": "npc_cal",
+  "role": "TextOnly"
+ },
+ "briefing": {
+  "speaker": "Cal",
+  "portrait": "jason",
+  "text": "Cal：Brian 的红色肌肉车被扣在警局停车场，咱去捞出来。"
+ },
+ "trigger": {
+  "tile": [
+   24,
+   60
+  ],
+  "radius_px": 24,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "setup": [
+  {
+   "action": "spawn_vehicle",
+   "tile": [
+    28,
+    28
+   ],
+   "angle_deg": 180,
+   "vehicle_id": "muscle",
+   "color_variant": 0,
+   "tag": "mission_car"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "type": "enter_vehicle",
+   "vehicle_tag": "mission_car",
+   "text": "潜进扣押场，偷走那辆红色肌肉车",
+   "complete_text": "警报响了！去快喷车坊把车喷掉！",
+   "on_complete": [
+    {
+     "action": "set_min_wanted",
+     "stars": 2
+    },
+    {
+     "action": "activate_parked_police",
+     "rect": [
+      12,
+      22,
+      33,
+      29
+     ]
+    },
+    {
+     "action": "force_police_spawn",
+     "count": 1,
+     "distance": 400
+    },
+    {
+     "action": "start_timer",
+     "seconds": 120
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "type": "spray_vehicle",
+   "vehicle_tag": "mission_car",
+   "cost_override": 0,
+   "text": "把车开进快喷车坊（甩开视线才能喷）",
+   "complete_text": "车换了个颜色，条子认不出了。",
+   "on_complete": [
+    {
+     "action": "set_flag",
+     "key": "flag_sprayed",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "type": "reach_zone",
+   "target": {
+    "rect": [
+     50,
+     13,
+     52,
+     15
+    ]
+   },
+   "require_vehicle_tag": "mission_car",
+   "require_wanted_clear": true,
+   "require_flags": [
+    "flag_sprayed"
+   ],
+   "flags_hint": "先去喷漆！",
+   "stop_speed": 20,
+   "text": "把车交到 Brian 的车库",
+   "complete_text": "Cal：Brian 会满意的……大概。"
+  }
+ ],
+ "fail_conditions": [
+  "wasted",
+  "busted",
+  "timer_zero",
+  "vehicle_destroyed:mission_car",
+  "vehicle_abandoned:mission_car:15"
+ ],
+ "reward": {
+  "base": 1000,
+  "per_second_left": 5,
+  "vehicle_hp_bonus_max": 300
+ },
+ "success_text": "Brian：车不错。钱拿去。",
+ "replay_cooldown_sec": 60,
+ "fail_retry_cooldown_sec": 10
+}

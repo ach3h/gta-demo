@@ -1,0 +1,2332 @@
+{
+  "project": "GTA-ART GBA Sprite-Stacking Demo",
+  "engine": "Godot 4.x",
+  "version": "1.1.0",
+  "generator": [
+    "assets/scripts/generate_assets.py",
+    "assets/scripts/generate_gta6_assets.py"
+  ],
+  "coordinate_system": "Godot 2D: +X 向右, +Y 向下; rotation 正值顺时针; 角度 0 = 朝 +X",
+  "base_resolution": {
+    "logical": [
+      480,
+      270
+    ],
+    "scale_x2": [
+      960,
+      540
+    ],
+    "scale_x4": [
+      1920,
+      1080
+    ],
+    "legacy_gba_reference": [
+      240,
+      160
+    ],
+    "legacy_16_9": [
+      320,
+      180
+    ]
+  },
+  "tile_size": 16,
+  "pixel_rules": {
+    "filter": "nearest",
+    "antialias": false,
+    "alpha": "binary 0/255",
+    "palette": "palettes/gta_gba_v1_1.hex",
+    "palette_version": "v1.1",
+    "palette_size": 40,
+    "palette_legacy": "palettes/gta_gba_32.hex"
+  },
+  "lighting": {
+    "key_light": "northwest",
+    "azimuth_deg": 315,
+    "stack_ao_bottom_ratio": 0.2,
+    "stack_top_rim_highlight": true
+  },
+  "godot_import_defaults": {
+    "importer": "texture",
+    "compress/mode": 0,
+    "compress/mode_name": "Lossless",
+    "mipmaps/generate": false,
+    "process/fix_alpha_border": true,
+    "process/premult_alpha": false,
+    "detect_3d/compress_to": 0,
+    "canvas_texture_filter": "TEXTURE_FILTER_NEAREST",
+    "canvas_texture_repeat": "TEXTURE_REPEAT_DISABLED"
+  },
+  "project_settings": {
+    "display/window/size/viewport_width": 480,
+    "display/window/size/viewport_height": 270,
+    "display/window/stretch/mode": "viewport",
+    "display/window/stretch/aspect": "keep",
+    "display/window/stretch/scale_mode": "integer",
+    "rendering/textures/canvas_textures/default_texture_filter": 0,
+    "rendering/2d/snap/snap_2d_transforms_to_pixel": true,
+    "rendering/2d/snap/snap_2d_vertices_to_pixel": true,
+    "display/window/size/window_width_override": 1920,
+    "display/window/size/window_height_override": 1080
+  },
+  "assets": [
+    {
+      "id": "police_cruiser",
+      "type": "vehicle_stack",
+      "path": "res://assets/vehicles/police_cruiser_stack.png",
+      "file": "vehicles/police_cruiser_stack.png",
+      "slice_size": [
+        32,
+        16
+      ],
+      "layers": 10,
+      "sheet_size": [
+        320,
+        16
+      ],
+      "layout": "horizontal_strip",
+      "hframes": 10,
+      "vframes": 1,
+      "slice_order": "frame 0 = bottom (chassis) -> frame N-1 = top",
+      "layer_offset_y": -1,
+      "default_facing": "+X",
+      "default_rotation_deg": 0,
+      "pivot": [
+        16,
+        8
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "RectangleShape2D",
+        "type": "rectangle",
+        "size": [
+          28,
+          14
+        ],
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "z_sort": "y_sort by node position (pivot)",
+      "cell_size": [
+        32,
+        16
+      ],
+      "count": 10,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      },
+      "set": "gba_v1"
+    },
+    {
+      "id": "sports_car",
+      "type": "vehicle_stack",
+      "path": "res://assets/vehicles/sports_car_stack.png",
+      "file": "vehicles/sports_car_stack.png",
+      "slice_size": [
+        32,
+        16
+      ],
+      "layers": 8,
+      "sheet_size": [
+        256,
+        16
+      ],
+      "layout": "horizontal_strip",
+      "hframes": 8,
+      "vframes": 1,
+      "slice_order": "frame 0 = bottom (chassis) -> frame N-1 = top",
+      "layer_offset_y": -1,
+      "default_facing": "+X",
+      "default_rotation_deg": 0,
+      "pivot": [
+        16,
+        8
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "RectangleShape2D",
+        "type": "rectangle",
+        "size": [
+          28,
+          13
+        ],
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "z_sort": "y_sort by node position (pivot)",
+      "cell_size": [
+        32,
+        16
+      ],
+      "count": 8,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      },
+      "set": "gba_v1"
+    },
+    {
+      "id": "sedan",
+      "type": "vehicle_stack",
+      "path": "res://assets/vehicles/sedan_stack.png",
+      "file": "vehicles/sedan_stack.png",
+      "slice_size": [
+        32,
+        16
+      ],
+      "layers": 9,
+      "sheet_size": [
+        288,
+        16
+      ],
+      "layout": "horizontal_strip",
+      "hframes": 9,
+      "vframes": 1,
+      "slice_order": "frame 0 = bottom (chassis) -> frame N-1 = top",
+      "layer_offset_y": -1,
+      "default_facing": "+X",
+      "default_rotation_deg": 0,
+      "pivot": [
+        16,
+        8
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "RectangleShape2D",
+        "type": "rectangle",
+        "size": [
+          28,
+          14
+        ],
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "z_sort": "y_sort by node position (pivot)",
+      "cell_size": [
+        32,
+        16
+      ],
+      "count": 9,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      },
+      "set": "gba_v1"
+    },
+    {
+      "id": "corner_shop",
+      "type": "building_stack",
+      "path": "res://assets/buildings/corner_shop_stack.png",
+      "file": "buildings/corner_shop_stack.png",
+      "slice_size": [
+        48,
+        48
+      ],
+      "layers": 16,
+      "sheet_size": [
+        768,
+        48
+      ],
+      "layout": "horizontal_strip",
+      "hframes": 16,
+      "vframes": 1,
+      "slice_order": "frame 0 = foundation -> frame 15 = parapet cap / rooftop units",
+      "layer_offset_y": -1,
+      "default_facing": "+X (storefronts face S and E, chamfered SE entrance)",
+      "default_rotation_deg": 0,
+      "pivot": [
+        24,
+        24
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "ConvexPolygonShape2D",
+        "type": "polygon",
+        "points": [
+          [
+            -20,
+            -20
+          ],
+          [
+            19,
+            -20
+          ],
+          [
+            19,
+            12
+          ],
+          [
+            12,
+            19
+          ],
+          [
+            -20,
+            19
+          ]
+        ],
+        "size": [
+          40,
+          40
+        ],
+        "note": "40x40 占地，东南切角入口"
+      },
+      "z_sort": "y_sort by node position (pivot)",
+      "cell_size": [
+        48,
+        48
+      ],
+      "count": 16,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      },
+      "set": "gba_v1"
+    },
+    {
+      "id": "road_tileset",
+      "type": "tileset",
+      "path": "res://assets/tiles/road_tileset.png",
+      "file": "tiles/road_tileset.png",
+      "tile_size": [
+        16,
+        16
+      ],
+      "columns": 6,
+      "rows": 4,
+      "sheet_size": [
+        96,
+        64
+      ],
+      "separation": [
+        0,
+        0
+      ],
+      "margin": [
+        0,
+        0
+      ],
+      "pivot": [
+        0,
+        0
+      ],
+      "tiles": [
+        {
+          "index": 0,
+          "atlas_coords": [
+            0,
+            0
+          ],
+          "name": "asphalt",
+          "desc": "沥青（基础路面，含颗粒噪点）",
+          "collision": "none",
+          "terrain": "road"
+        },
+        {
+          "index": 1,
+          "atlas_coords": [
+            1,
+            0
+          ],
+          "name": "asphalt_oil",
+          "desc": "沥青 + 油渍（随机点缀用）",
+          "collision": "none",
+          "terrain": "road"
+        },
+        {
+          "index": 2,
+          "atlas_coords": [
+            2,
+            0
+          ],
+          "name": "asphalt_manhole",
+          "desc": "沥青 + 井盖（路口中心点缀）",
+          "collision": "none",
+          "terrain": "road"
+        },
+        {
+          "index": 3,
+          "atlas_coords": [
+            3,
+            0
+          ],
+          "name": "yellow_double_h",
+          "desc": "双黄实线·横向道路中线",
+          "collision": "none",
+          "terrain": "road"
+        },
+        {
+          "index": 4,
+          "atlas_coords": [
+            4,
+            0
+          ],
+          "name": "yellow_double_v",
+          "desc": "双黄实线·纵向道路中线",
+          "collision": "none",
+          "terrain": "road"
+        },
+        {
+          "index": 5,
+          "atlas_coords": [
+            5,
+            0
+          ],
+          "name": "white_dash_h",
+          "desc": "白色虚线·横向车道分隔",
+          "collision": "none",
+          "terrain": "road"
+        },
+        {
+          "index": 6,
+          "atlas_coords": [
+            0,
+            1
+          ],
+          "name": "white_dash_v",
+          "desc": "白色虚线·纵向车道分隔",
+          "collision": "none",
+          "terrain": "road"
+        },
+        {
+          "index": 7,
+          "atlas_coords": [
+            1,
+            1
+          ],
+          "name": "zebra_h",
+          "desc": "斑马线·铺在横向道路上（行人纵向通过）",
+          "collision": "none",
+          "terrain": "road"
+        },
+        {
+          "index": 8,
+          "atlas_coords": [
+            2,
+            1
+          ],
+          "name": "zebra_v",
+          "desc": "斑马线·铺在纵向道路上（行人横向通过）",
+          "collision": "none",
+          "terrain": "road"
+        },
+        {
+          "index": 9,
+          "atlas_coords": [
+            3,
+            1
+          ],
+          "name": "stop_line_h",
+          "desc": "停止线·横向道路（白色竖条位于瓦片东侧）",
+          "collision": "none",
+          "terrain": "road"
+        },
+        {
+          "index": 10,
+          "atlas_coords": [
+            4,
+            1
+          ],
+          "name": "stop_line_v",
+          "desc": "停止线·纵向道路（白色横条位于瓦片南侧）",
+          "collision": "none",
+          "terrain": "road"
+        },
+        {
+          "index": 11,
+          "atlas_coords": [
+            5,
+            1
+          ],
+          "name": "sidewalk",
+          "desc": "人行道（8px 方砖，无路缘）",
+          "collision": "none",
+          "terrain": "sidewalk"
+        },
+        {
+          "index": 12,
+          "atlas_coords": [
+            0,
+            2
+          ],
+          "name": "curb_n",
+          "desc": "人行道 + 北侧路缘石（道路在北，受光立面）",
+          "collision": "none",
+          "terrain": "sidewalk"
+        },
+        {
+          "index": 13,
+          "atlas_coords": [
+            1,
+            2
+          ],
+          "name": "curb_s",
+          "desc": "人行道 + 南侧路缘石（道路在南，背光立面）",
+          "collision": "none",
+          "terrain": "sidewalk"
+        },
+        {
+          "index": 14,
+          "atlas_coords": [
+            2,
+            2
+          ],
+          "name": "curb_w",
+          "desc": "人行道 + 西侧路缘石（道路在西，受光立面）",
+          "collision": "none",
+          "terrain": "sidewalk"
+        },
+        {
+          "index": 15,
+          "atlas_coords": [
+            3,
+            2
+          ],
+          "name": "curb_e",
+          "desc": "人行道 + 东侧路缘石（道路在东，背光立面）",
+          "collision": "none",
+          "terrain": "sidewalk"
+        },
+        {
+          "index": 16,
+          "atlas_coords": [
+            4,
+            2
+          ],
+          "name": "corner_ne",
+          "desc": "路口转角·道路在北和东（东北圆角）",
+          "collision": "none",
+          "terrain": "sidewalk"
+        },
+        {
+          "index": 17,
+          "atlas_coords": [
+            5,
+            2
+          ],
+          "name": "corner_nw",
+          "desc": "路口转角·道路在北和西（西北圆角）",
+          "collision": "none",
+          "terrain": "sidewalk"
+        },
+        {
+          "index": 18,
+          "atlas_coords": [
+            0,
+            3
+          ],
+          "name": "corner_se",
+          "desc": "路口转角·道路在南和东（东南圆角）",
+          "collision": "none",
+          "terrain": "sidewalk"
+        },
+        {
+          "index": 19,
+          "atlas_coords": [
+            1,
+            3
+          ],
+          "name": "corner_sw",
+          "desc": "路口转角·道路在南和西（西南圆角）",
+          "collision": "none",
+          "terrain": "sidewalk"
+        },
+        {
+          "index": 20,
+          "atlas_coords": [
+            2,
+            3
+          ],
+          "name": "grass",
+          "desc": "草地",
+          "collision": "none",
+          "terrain": "grass"
+        },
+        {
+          "index": 21,
+          "atlas_coords": [
+            3,
+            3
+          ],
+          "name": "grass_flowers",
+          "desc": "草地 + 小花",
+          "collision": "none",
+          "terrain": "grass"
+        },
+        {
+          "index": 22,
+          "atlas_coords": [
+            4,
+            3
+          ],
+          "name": "hedge",
+          "desc": "灌木绿篱（不可通行装饰）",
+          "collision": "full",
+          "terrain": "grass"
+        },
+        {
+          "index": 23,
+          "atlas_coords": [
+            5,
+            3
+          ],
+          "name": "sidewalk_hydrant",
+          "desc": "人行道 + 红色消防栓",
+          "collision": "none",
+          "terrain": "sidewalk"
+        }
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 24,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      },
+      "set": "gba_v1"
+    },
+    {
+      "id": "player_topdown",
+      "type": "animated_sprite",
+      "path": "res://assets/characters/player_topdown.png",
+      "file": "characters/player_topdown.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "hframes": 4,
+      "vframes": 1,
+      "animations": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      },
+      "default_facing": "+X",
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "CircleShape2D",
+        "type": "circle",
+        "radius": 4,
+        "offset": [
+          0,
+          0
+        ],
+        "note": "实际身宽约 8-10 px"
+      },
+      "sheet_size": [
+        64,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 4,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      },
+      "set": "gba_v1"
+    },
+    {
+      "id": "tire_mark",
+      "type": "decal",
+      "path": "res://assets/vfx/tire_mark.png",
+      "file": "vfx/tire_mark.png",
+      "frame_size": [
+        32,
+        16
+      ],
+      "frames": 1,
+      "default_facing": "+X (左端旧/稀疏 → 右端新/浓)",
+      "pivot": [
+        32,
+        8
+      ],
+      "collision": null,
+      "usage": "沿后轮轨迹按车身朝向生成，Godot 中以 modulate.a 0.8→0 渐隐 3s（渲染层渐隐，不改像素）",
+      "sheet_size": [
+        32,
+        16
+      ],
+      "cell_size": [
+        32,
+        16
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      },
+      "set": "gba_v1"
+    },
+    {
+      "id": "smoke_explosion",
+      "type": "animated_sprite",
+      "path": "res://assets/vfx/smoke_explosion_sheet.png",
+      "file": "vfx/smoke_explosion_sheet.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 6,
+      "hframes": 6,
+      "vframes": 1,
+      "animations": {
+        "explode": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "default_facing": "none (radial)",
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "CircleShape2D",
+        "type": "circle",
+        "radius": 7,
+        "active_frames": [
+          1,
+          2,
+          3
+        ],
+        "note": "伤害判定区"
+      },
+      "sheet_size": [
+        96,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 6,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      },
+      "set": "gba_v1"
+    },
+    {
+      "id": "hud_elements",
+      "type": "ui_atlas",
+      "path": "res://assets/ui/hud_elements.png",
+      "file": "ui/hud_elements.png",
+      "sheet_size": [
+        128,
+        64
+      ],
+      "regions": {
+        "star_lit": {
+          "x": 0,
+          "y": 0,
+          "w": 9,
+          "h": 9
+        },
+        "star_dim": {
+          "x": 10,
+          "y": 0,
+          "w": 9,
+          "h": 9
+        },
+        "health_frame": {
+          "x": 0,
+          "y": 12,
+          "w": 56,
+          "h": 8
+        },
+        "health_fill_area": {
+          "x": 9,
+          "y": 14,
+          "w": 45,
+          "h": 4
+        },
+        "armor_frame": {
+          "x": 0,
+          "y": 22,
+          "w": 56,
+          "h": 8
+        },
+        "armor_fill_area": {
+          "x": 9,
+          "y": 24,
+          "w": 45,
+          "h": 4
+        },
+        "health_fill": {
+          "x": 0,
+          "y": 32,
+          "w": 45,
+          "h": 4
+        },
+        "armor_fill": {
+          "x": 0,
+          "y": 38,
+          "w": 45,
+          "h": 4
+        },
+        "weapon_slot": {
+          "x": 0,
+          "y": 44,
+          "w": 24,
+          "h": 20
+        },
+        "minimap_border": {
+          "x": 64,
+          "y": 0,
+          "w": 48,
+          "h": 48
+        },
+        "minimap_inner": {
+          "x": 68,
+          "y": 4,
+          "w": 40,
+          "h": 40
+        }
+      },
+      "pivot": [
+        0,
+        0
+      ],
+      "collision": null,
+      "usage": "AtlasTexture 切区域；血条/护甲条用 TextureProgressBar（under=frame, progress=fill, 偏移 9,2）",
+      "cell_size": [
+        128,
+        64
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      },
+      "set": "gba_v1"
+    },
+    {
+      "id": "jason_topdown",
+      "type": "animated_sprite",
+      "set": "gta6",
+      "path": "res://assets/characters/jason_topdown.png",
+      "file": "characters/jason_topdown.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "hframes": 4,
+      "vframes": 1,
+      "desc": "Jason Duval：棕短发 + 反戴深蓝棒球帽（帽檐朝 -X）、白背心、裸臂纹身点、卡其工装短裤",
+      "animations": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      },
+      "default_facing": "+X",
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "CircleShape2D",
+        "type": "circle",
+        "radius": 4,
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "sheet_size": [
+        64,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 4,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "lucia_topdown",
+      "type": "animated_sprite",
+      "set": "gta6",
+      "path": "res://assets/characters/lucia_topdown.png",
+      "file": "characters/lucia_topdown.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "hframes": 4,
+      "vframes": 1,
+      "desc": "Lucia Caminos：深棕高马尾（向 -X 拖尾）、金色耳环点、白背心、浅蓝牛仔、白球鞋",
+      "animations": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      },
+      "default_facing": "+X",
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "CircleShape2D",
+        "type": "circle",
+        "radius": 4,
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "sheet_size": [
+        64,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 4,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "lucia_prison_topdown",
+      "type": "animated_sprite",
+      "set": "gta6",
+      "path": "res://assets/characters/lucia_prison_topdown.png",
+      "file": "characters/lucia_prison_topdown.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "hframes": 4,
+      "vframes": 1,
+      "desc": "Lucia（序章）：深棕马尾、橙色囚服连体衣、右脚踝电子脚镣（黑灰环 + 红灯）",
+      "animations": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      },
+      "default_facing": "+X",
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "CircleShape2D",
+        "type": "circle",
+        "radius": 4,
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "sheet_size": [
+        64,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 4,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "portrait_jason_48",
+      "type": "portrait",
+      "set": "gta6",
+      "path": "res://assets/portraits/jason_48.png",
+      "file": "portraits/jason_48.png",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "pivot": [
+        0,
+        0
+      ],
+      "centered": false,
+      "collision": null,
+      "desc": "Jason 对话头像：反戴棒球帽、棕短寸、浅胡茬、白背心+银链、肩部纹身，迈阿密落日背景",
+      "usage": "对话框 TextureRect，stretch_mode = KEEP，整数倍缩放；含 1px ink 画框",
+      "sheet_size": [
+        48,
+        48
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "portrait_lucia_48",
+      "type": "portrait",
+      "set": "gta6",
+      "path": "res://assets/portraits/lucia_48.png",
+      "file": "portraits/lucia_48.png",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "pivot": [
+        0,
+        0
+      ],
+      "centered": false,
+      "collision": null,
+      "desc": "Lucia 对话头像：深棕束发高马尾、小号金色圈耳环、白背心+金链，洋红/青绿霓虹夜景背景",
+      "usage": "对话框 TextureRect，stretch_mode = KEEP，整数倍缩放；含 1px ink 画框",
+      "sheet_size": [
+        48,
+        48
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "portrait_lucia_prison_48",
+      "type": "portrait",
+      "set": "gta6",
+      "path": "res://assets/portraits/lucia_prison_48.png",
+      "file": "portraits/lucia_prison_48.png",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "pivot": [
+        0,
+        0
+      ],
+      "centered": false,
+      "collision": null,
+      "desc": "Lucia 囚服头像：深棕束发、橙色囚服 V 领 + 编号牌，冷灰监狱铁栏背景",
+      "usage": "对话框 TextureRect，stretch_mode = KEEP，整数倍缩放；含 1px ink 画框",
+      "sheet_size": [
+        48,
+        48
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "art_deco_pink",
+      "type": "building_stack",
+      "set": "gta6",
+      "path": "res://assets/buildings/art_deco_pink_stack.png",
+      "file": "buildings/art_deco_pink_stack.png",
+      "slice_size": [
+        48,
+        48
+      ],
+      "layers": 18,
+      "layout": "horizontal_strip",
+      "hframes": 18,
+      "vframes": 1,
+      "slice_order": "frame 0 = bottom -> frame N-1 = top",
+      "slices": "0 地基 → 1-2 橱窗/青绿门 → 3 洋红霓虹招牌条 → 4-12 三层客房(眉檐+竖鳍) → 13 女儿墙/二级 → 14 霓虹腰线 → 15-16 三级塔 → 17 顶冠洋红灯",
+      "layer_offset_y": -1,
+      "default_facing": "+X (主立面朝南 S)",
+      "default_rotation_deg": 0,
+      "pivot": [
+        24,
+        24
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "ConvexPolygonShape2D",
+        "type": "polygon",
+        "points": [
+          [
+            -16,
+            -18
+          ],
+          [
+            16,
+            -18
+          ],
+          [
+            19,
+            -15
+          ],
+          [
+            19,
+            15
+          ],
+          [
+            16,
+            18
+          ],
+          [
+            -16,
+            18
+          ],
+          [
+            -19,
+            15
+          ],
+          [
+            -19,
+            -15
+          ]
+        ],
+        "size": [
+          38,
+          36
+        ],
+        "note": "38x36 占地，四角切角 3px"
+      },
+      "z_sort": "y_sort by node position (pivot)",
+      "sheet_size": [
+        864,
+        48
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "count": 18,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "art_deco_mint",
+      "type": "building_stack",
+      "set": "gta6",
+      "path": "res://assets/buildings/art_deco_mint_stack.png",
+      "file": "buildings/art_deco_mint_stack.png",
+      "slice_size": [
+        48,
+        48
+      ],
+      "layers": 16,
+      "layout": "horizontal_strip",
+      "hframes": 16,
+      "vframes": 1,
+      "slice_order": "frame 0 = bottom -> frame N-1 = top",
+      "slices": "0 地基 → 1-2 奶油首层 → 3 青绿霓虹带 → 4-11 薄荷/奶油条纹+竖霓虹灯箱 → 11 屋顶泳池甲板 → 12 女儿墙+躺椅 → 13-15 楼梯间+青绿霓虹",
+      "layer_offset_y": -1,
+      "default_facing": "+X (主立面朝南 S)",
+      "default_rotation_deg": 0,
+      "pivot": [
+        24,
+        24
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "ConvexPolygonShape2D",
+        "type": "polygon",
+        "points": [
+          [
+            -12,
+            -19
+          ],
+          [
+            12,
+            -19
+          ],
+          [
+            18,
+            -13
+          ],
+          [
+            18,
+            13
+          ],
+          [
+            12,
+            19
+          ],
+          [
+            -12,
+            19
+          ],
+          [
+            -18,
+            13
+          ],
+          [
+            -18,
+            -13
+          ]
+        ],
+        "size": [
+          36,
+          38
+        ],
+        "note": "36x38 占地，四角切角 6px"
+      },
+      "z_sort": "y_sort by node position (pivot)",
+      "sheet_size": [
+        768,
+        48
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "count": 16,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "art_deco_cream",
+      "type": "building_stack",
+      "set": "gta6",
+      "path": "res://assets/buildings/art_deco_cream_stack.png",
+      "file": "buildings/art_deco_cream_stack.png",
+      "slice_size": [
+        48,
+        32
+      ],
+      "layers": 14,
+      "layout": "horizontal_strip",
+      "hframes": 14,
+      "vframes": 1,
+      "slice_order": "frame 0 = bottom -> frame N-1 = top",
+      "slices": "0 地基 → 1-3 临街橱窗/珊瑚边柱 → 4-5 珊瑚白条纹遮阳棚(外挑3→1px) → 6 珊瑚腰线 → 7-10 二楼 → 11 檐口 → 12-13 女儿墙/空调/山花",
+      "layer_offset_y": -1,
+      "default_facing": "+X (主立面朝南 S)",
+      "default_rotation_deg": 0,
+      "pivot": [
+        24,
+        16
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "RectangleShape2D",
+        "type": "rectangle",
+        "size": [
+          42,
+          23
+        ],
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "z_sort": "y_sort by node position (pivot)",
+      "sheet_size": [
+        672,
+        32
+      ],
+      "cell_size": [
+        48,
+        32
+      ],
+      "count": 14,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "sinfrontera_bank",
+      "type": "building_stack",
+      "set": "gta6",
+      "path": "res://assets/buildings/sinfrontera_bank_stack.png",
+      "file": "buildings/sinfrontera_bank_stack.png",
+      "slice_size": [
+        64,
+        48
+      ],
+      "layers": 20,
+      "layout": "horizontal_strip",
+      "hframes": 20,
+      "vframes": 1,
+      "slice_order": "frame 0 = bottom -> frame N-1 = top",
+      "slices": "0-1 石材台阶 → 2-12 石柱廊+深蓝玻璃+金框大门 → 8-9 金色门头 → 13 额枋 → 14 金色檐口 → 15-18 退台玻璃 → 19 直升机坪 H",
+      "layer_offset_y": -1,
+      "default_facing": "+X (主立面朝南 S)",
+      "default_rotation_deg": 0,
+      "pivot": [
+        32,
+        24
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "RectangleShape2D",
+        "type": "rectangle",
+        "size": [
+          56,
+          36
+        ],
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "z_sort": "y_sort by node position (pivot)",
+      "sheet_size": [
+        1280,
+        48
+      ],
+      "cell_size": [
+        64,
+        48
+      ],
+      "count": 20,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "jack_of_hearts",
+      "type": "building_stack",
+      "set": "gta6",
+      "path": "res://assets/buildings/jack_of_hearts_stack.png",
+      "file": "buildings/jack_of_hearts_stack.png",
+      "slice_size": [
+        48,
+        48
+      ],
+      "layers": 14,
+      "layout": "horizontal_strip",
+      "hframes": 14,
+      "vframes": 1,
+      "slice_order": "frame 0 = bottom -> frame N-1 = top",
+      "slices": "0 地基 → 1-2 入口 → 3 洋红霓虹带+雨棚灯箱 → 4-9 深紫外墙竖肋 → 10 顶部霓虹 → 11-13 屋顶红心招牌(霓虹描边)",
+      "layer_offset_y": -1,
+      "default_facing": "+X (主立面朝南 S)",
+      "default_rotation_deg": 0,
+      "pivot": [
+        24,
+        24
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "ConvexPolygonShape2D",
+        "type": "polygon",
+        "points": [
+          [
+            -16,
+            -19
+          ],
+          [
+            16,
+            -19
+          ],
+          [
+            19,
+            -16
+          ],
+          [
+            19,
+            16
+          ],
+          [
+            16,
+            19
+          ],
+          [
+            -16,
+            19
+          ],
+          [
+            -19,
+            16
+          ],
+          [
+            -19,
+            -16
+          ]
+        ],
+        "size": [
+          38,
+          38
+        ],
+        "note": "38x38 占地，四角切角 3px"
+      },
+      "z_sort": "y_sort by node position (pivot)",
+      "sheet_size": [
+        672,
+        48
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "count": 14,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "fleeca_bank",
+      "type": "building_stack",
+      "set": "gta6",
+      "path": "res://assets/buildings/fleeca_bank_stack.png",
+      "file": "buildings/fleeca_bank_stack.png",
+      "slice_size": [
+        48,
+        32
+      ],
+      "layers": 12,
+      "layout": "horizontal_strip",
+      "hframes": 12,
+      "vframes": 1,
+      "slice_order": "frame 0 = bottom -> frame N-1 = top",
+      "slices": "0 地基 → 1-4 首层+青绿玻璃门廊 → 5 门廊顶 → 6 绿色招牌带 → 7-9 二层 → 10 绿色条带屋顶 → 11 空调/天线",
+      "layer_offset_y": -1,
+      "default_facing": "+X (主立面朝南 S)",
+      "default_rotation_deg": 0,
+      "pivot": [
+        24,
+        16
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "RectangleShape2D",
+        "type": "rectangle",
+        "size": [
+          40,
+          22
+        ],
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "z_sort": "y_sort by node position (pivot)",
+      "sheet_size": [
+        576,
+        32
+      ],
+      "cell_size": [
+        48,
+        32
+      ],
+      "count": 12,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "palm_tree",
+      "type": "prop_stack",
+      "set": "gta6",
+      "path": "res://assets/props/palm_tree_stack.png",
+      "file": "props/palm_tree_stack.png",
+      "slice_size": [
+        32,
+        32
+      ],
+      "layers": 14,
+      "layout": "horizontal_strip",
+      "hframes": 14,
+      "vframes": 1,
+      "slice_order": "frame 0 = bottom -> frame N-1 = top",
+      "slices": "0-10 微弯树干(朝东南弯，每 3 层一圈深色节) → 11-13 星形树冠(外圈下垂叶尖 → 中圈 → 内圈+椰子)",
+      "layer_offset_y": -1,
+      "default_facing": "+X (主立面朝南 S)",
+      "default_rotation_deg": 0,
+      "pivot": [
+        16,
+        16
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "CircleShape2D",
+        "type": "circle",
+        "radius": 2,
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "z_sort": "y_sort by node position (pivot)",
+      "sheet_size": [
+        448,
+        32
+      ],
+      "cell_size": [
+        32,
+        32
+      ],
+      "count": 14,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "cell_tower",
+      "type": "prop_stack",
+      "set": "gta6",
+      "path": "res://assets/props/cell_tower_stack.png",
+      "file": "props/cell_tower_stack.png",
+      "slice_size": [
+        24,
+        24
+      ],
+      "layers": 20,
+      "layout": "horizontal_strip",
+      "hframes": 20,
+      "vframes": 1,
+      "slice_order": "frame 0 = bottom -> frame N-1 = top",
+      "slices": "0 水泥基座+机柜 → 1-17 收分红白铁塔(每 3 层 X 斜撑) → 14-16 面板天线 → 18 桅杆 → 19 红色障碍灯",
+      "layer_offset_y": -1,
+      "default_facing": "+X (主立面朝南 S)",
+      "default_rotation_deg": 0,
+      "pivot": [
+        12,
+        12
+      ],
+      "centered": true,
+      "collision": {
+        "shape": "RectangleShape2D",
+        "type": "rectangle",
+        "size": [
+          16,
+          16
+        ],
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "z_sort": "y_sort by node position (pivot)",
+      "sheet_size": [
+        480,
+        24
+      ],
+      "cell_size": [
+        24,
+        24
+      ],
+      "count": 20,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "vice_beach_tileset",
+      "type": "tileset",
+      "set": "gta6",
+      "path": "res://assets/tiles/vice_beach_tileset.png",
+      "file": "tiles/vice_beach_tileset.png",
+      "tile_size": [
+        16,
+        16
+      ],
+      "columns": 8,
+      "rows": 3,
+      "separation": [
+        0,
+        0
+      ],
+      "margin": [
+        0,
+        0
+      ],
+      "pivot": [
+        0,
+        0
+      ],
+      "intgrid_values": {
+        "SIDEWALK": 5,
+        "WATER": 2,
+        "SAND": 9,
+        "BOARDWALK": 10
+      },
+      "tiles": [
+        {
+          "index": 0,
+          "atlas_coords": [
+            0,
+            0
+          ],
+          "name": "sand_dry",
+          "desc": "干沙滩（基础，颗粒噪点）",
+          "intgrid": "SAND",
+          "intgrid_value": 9,
+          "collision": "none"
+        },
+        {
+          "index": 1,
+          "atlas_coords": [
+            1,
+            0
+          ],
+          "name": "sand_shells",
+          "desc": "干沙滩 + 贝壳/海星点缀",
+          "intgrid": "SAND",
+          "intgrid_value": 9,
+          "collision": "none"
+        },
+        {
+          "index": 2,
+          "atlas_coords": [
+            2,
+            0
+          ],
+          "name": "sand_footprints",
+          "desc": "干沙滩 + 脚印（随机点缀）",
+          "intgrid": "SAND",
+          "intgrid_value": 9,
+          "collision": "none"
+        },
+        {
+          "index": 3,
+          "atlas_coords": [
+            3,
+            0
+          ],
+          "name": "sand_towel",
+          "desc": "干沙滩 + 洋红/青绿条纹沙滩巾（装饰）",
+          "intgrid": "SAND",
+          "intgrid_value": 9,
+          "collision": "none"
+        },
+        {
+          "index": 4,
+          "atlas_coords": [
+            4,
+            0
+          ],
+          "name": "sand_wet",
+          "desc": "湿沙滩（基础）",
+          "intgrid": "SAND",
+          "intgrid_value": 9,
+          "collision": "none"
+        },
+        {
+          "index": 5,
+          "atlas_coords": [
+            5,
+            0
+          ],
+          "name": "sand_dry_wet_e",
+          "desc": "干→湿沙过渡（湿沙在东）",
+          "intgrid": "SAND",
+          "intgrid_value": 9,
+          "collision": "none"
+        },
+        {
+          "index": 6,
+          "atlas_coords": [
+            6,
+            0
+          ],
+          "name": "foam_e",
+          "desc": "海岸白沫·海在东（西侧湿沙）",
+          "intgrid": "SAND",
+          "intgrid_value": 9,
+          "collision": "none"
+        },
+        {
+          "index": 7,
+          "atlas_coords": [
+            7,
+            0
+          ],
+          "name": "foam_w",
+          "desc": "海岸白沫·海在西（东侧湿沙）",
+          "intgrid": "SAND",
+          "intgrid_value": 9,
+          "collision": "none"
+        },
+        {
+          "index": 8,
+          "atlas_coords": [
+            0,
+            1
+          ],
+          "name": "foam_n",
+          "desc": "海岸白沫·海在北（南侧湿沙）",
+          "intgrid": "SAND",
+          "intgrid_value": 9,
+          "collision": "none"
+        },
+        {
+          "index": 9,
+          "atlas_coords": [
+            1,
+            1
+          ],
+          "name": "foam_s",
+          "desc": "海岸白沫·海在南（北侧湿沙）",
+          "intgrid": "SAND",
+          "intgrid_value": 9,
+          "collision": "none"
+        },
+        {
+          "index": 10,
+          "atlas_coords": [
+            2,
+            1
+          ],
+          "name": "shallow",
+          "desc": "青绿浅海（基础）",
+          "intgrid": "WATER",
+          "intgrid_value": 2,
+          "collision": "full"
+        },
+        {
+          "index": 11,
+          "atlas_coords": [
+            3,
+            1
+          ],
+          "name": "shallow_ripple",
+          "desc": "青绿浅海 + 波光",
+          "intgrid": "WATER",
+          "intgrid_value": 2,
+          "collision": "full"
+        },
+        {
+          "index": 12,
+          "atlas_coords": [
+            4,
+            1
+          ],
+          "name": "shallow_deep_e",
+          "desc": "浅海→深海过渡（深海在东）",
+          "intgrid": "WATER",
+          "intgrid_value": 2,
+          "collision": "full"
+        },
+        {
+          "index": 13,
+          "atlas_coords": [
+            5,
+            1
+          ],
+          "name": "deep",
+          "desc": "深海（基础）",
+          "intgrid": "WATER",
+          "intgrid_value": 2,
+          "collision": "full"
+        },
+        {
+          "index": 14,
+          "atlas_coords": [
+            6,
+            1
+          ],
+          "name": "deep_wave",
+          "desc": "深海 + 白浪",
+          "intgrid": "WATER",
+          "intgrid_value": 2,
+          "collision": "full"
+        },
+        {
+          "index": 15,
+          "atlas_coords": [
+            7,
+            1
+          ],
+          "name": "promenade",
+          "desc": "海滨大道粉彩方砖（奶油/珊瑚）",
+          "intgrid": "SIDEWALK",
+          "intgrid_value": 5,
+          "collision": "none"
+        },
+        {
+          "index": 16,
+          "atlas_coords": [
+            0,
+            2
+          ],
+          "name": "boardwalk_h",
+          "desc": "木栈道·横向（东西走向，南北侧护木）",
+          "intgrid": "BOARDWALK",
+          "intgrid_value": 10,
+          "collision": "none"
+        },
+        {
+          "index": 17,
+          "atlas_coords": [
+            1,
+            2
+          ],
+          "name": "boardwalk_v",
+          "desc": "木栈道·纵向（南北走向，东西侧护木）",
+          "intgrid": "BOARDWALK",
+          "intgrid_value": 10,
+          "collision": "none"
+        },
+        {
+          "index": 18,
+          "atlas_coords": [
+            2,
+            2
+          ],
+          "name": "boardwalk_cross",
+          "desc": "木栈道·十字/平台（四角立柱）",
+          "intgrid": "BOARDWALK",
+          "intgrid_value": 10,
+          "collision": "none"
+        },
+        {
+          "index": 19,
+          "atlas_coords": [
+            3,
+            2
+          ],
+          "name": "boardwalk_corner_ne",
+          "desc": "木栈道·转角，连通北与东（西/南侧护木）",
+          "intgrid": "BOARDWALK",
+          "intgrid_value": 10,
+          "collision": "none"
+        },
+        {
+          "index": 20,
+          "atlas_coords": [
+            4,
+            2
+          ],
+          "name": "boardwalk_corner_nw",
+          "desc": "木栈道·转角，连通北与西（东/南侧护木）",
+          "intgrid": "BOARDWALK",
+          "intgrid_value": 10,
+          "collision": "none"
+        },
+        {
+          "index": 21,
+          "atlas_coords": [
+            5,
+            2
+          ],
+          "name": "boardwalk_corner_se",
+          "desc": "木栈道·转角，连通南与东（西/北侧护木）",
+          "intgrid": "BOARDWALK",
+          "intgrid_value": 10,
+          "collision": "none"
+        },
+        {
+          "index": 22,
+          "atlas_coords": [
+            6,
+            2
+          ],
+          "name": "boardwalk_corner_sw",
+          "desc": "木栈道·转角，连通南与西（东/北侧护木）",
+          "intgrid": "BOARDWALK",
+          "intgrid_value": 10,
+          "collision": "none"
+        },
+        {
+          "index": 23,
+          "atlas_coords": [
+            7,
+            2
+          ],
+          "name": "promenade_palm",
+          "desc": "粉彩方砖 + 棕榈马赛克装饰地砖",
+          "intgrid": "SIDEWALK",
+          "intgrid_value": 5,
+          "collision": "none"
+        }
+      ],
+      "sheet_size": [
+        128,
+        48
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 24,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    }
+  ],
+  "palette": [
+    {
+      "index": 0,
+      "name": "ink",
+      "hex": "#0f0e17",
+      "added_in": "v1.0",
+      "darker": "ink",
+      "lighter": "night"
+    },
+    {
+      "index": 1,
+      "name": "night",
+      "hex": "#1b1b2f",
+      "added_in": "v1.0",
+      "darker": "ink",
+      "lighter": "slate"
+    },
+    {
+      "index": 2,
+      "name": "slate",
+      "hex": "#2f2f45",
+      "added_in": "v1.0",
+      "darker": "night",
+      "lighter": "asphalt"
+    },
+    {
+      "index": 3,
+      "name": "asphalt",
+      "hex": "#45455a",
+      "added_in": "v1.0",
+      "darker": "slate",
+      "lighter": "asphalt_l"
+    },
+    {
+      "index": 4,
+      "name": "asphalt_l",
+      "hex": "#5f5f73",
+      "added_in": "v1.0",
+      "darker": "asphalt",
+      "lighter": "concrete"
+    },
+    {
+      "index": 5,
+      "name": "concrete",
+      "hex": "#8b8b9c",
+      "added_in": "v1.0",
+      "darker": "asphalt_l",
+      "lighter": "silver"
+    },
+    {
+      "index": 6,
+      "name": "silver",
+      "hex": "#bdbdc8",
+      "added_in": "v1.0",
+      "darker": "concrete",
+      "lighter": "white"
+    },
+    {
+      "index": 7,
+      "name": "white",
+      "hex": "#f2f0e6",
+      "added_in": "v1.0",
+      "darker": "silver",
+      "lighter": "white"
+    },
+    {
+      "index": 8,
+      "name": "maroon",
+      "hex": "#5a1820",
+      "added_in": "v1.0",
+      "darker": "plum",
+      "lighter": "red"
+    },
+    {
+      "index": 9,
+      "name": "red",
+      "hex": "#a82830",
+      "added_in": "v1.0",
+      "darker": "maroon",
+      "lighter": "red_l"
+    },
+    {
+      "index": 10,
+      "name": "red_l",
+      "hex": "#e04438",
+      "added_in": "v1.0",
+      "darker": "red",
+      "lighter": "salmon"
+    },
+    {
+      "index": 11,
+      "name": "salmon",
+      "hex": "#ff8c70",
+      "added_in": "v1.0",
+      "darker": "red_l",
+      "lighter": "salmon"
+    },
+    {
+      "index": 12,
+      "name": "brown",
+      "hex": "#5c341c",
+      "added_in": "v1.0",
+      "darker": "night",
+      "lighter": "brick"
+    },
+    {
+      "index": 13,
+      "name": "brick",
+      "hex": "#9a4e2a",
+      "added_in": "v1.0",
+      "darker": "brown",
+      "lighter": "tan"
+    },
+    {
+      "index": 14,
+      "name": "tan",
+      "hex": "#cc8448",
+      "added_in": "v1.0",
+      "darker": "brick",
+      "lighter": "sand"
+    },
+    {
+      "index": 15,
+      "name": "sand",
+      "hex": "#f0c27a",
+      "added_in": "v1.0",
+      "darker": "tan",
+      "lighter": "white"
+    },
+    {
+      "index": 16,
+      "name": "yellow",
+      "hex": "#f8e04a",
+      "added_in": "v1.0",
+      "darker": "ochre",
+      "lighter": "white"
+    },
+    {
+      "index": 17,
+      "name": "ochre",
+      "hex": "#c0901e",
+      "added_in": "v1.0",
+      "darker": "brown",
+      "lighter": "yellow"
+    },
+    {
+      "index": 18,
+      "name": "forest",
+      "hex": "#1c3a28",
+      "added_in": "v1.0",
+      "darker": "night",
+      "lighter": "green"
+    },
+    {
+      "index": 19,
+      "name": "green",
+      "hex": "#2e6a3a",
+      "added_in": "v1.0",
+      "darker": "forest",
+      "lighter": "grass"
+    },
+    {
+      "index": 20,
+      "name": "grass",
+      "hex": "#5a9e46",
+      "added_in": "v1.0",
+      "darker": "green",
+      "lighter": "lime"
+    },
+    {
+      "index": 21,
+      "name": "lime",
+      "hex": "#a2d266",
+      "added_in": "v1.0",
+      "darker": "grass",
+      "lighter": "lime"
+    },
+    {
+      "index": 22,
+      "name": "navy",
+      "hex": "#16285a",
+      "added_in": "v1.0",
+      "darker": "night",
+      "lighter": "blue"
+    },
+    {
+      "index": 23,
+      "name": "blue",
+      "hex": "#2854a8",
+      "added_in": "v1.0",
+      "darker": "navy",
+      "lighter": "sky"
+    },
+    {
+      "index": 24,
+      "name": "sky",
+      "hex": "#3c8ce6",
+      "added_in": "v1.0",
+      "darker": "blue",
+      "lighter": "cyan"
+    },
+    {
+      "index": 25,
+      "name": "cyan",
+      "hex": "#7ad2f8",
+      "added_in": "v1.0",
+      "darker": "sky",
+      "lighter": "ice"
+    },
+    {
+      "index": 26,
+      "name": "ice",
+      "hex": "#d0f4ff",
+      "added_in": "v1.0",
+      "darker": "cyan",
+      "lighter": "white"
+    },
+    {
+      "index": 27,
+      "name": "plum",
+      "hex": "#3a2848",
+      "added_in": "v1.0",
+      "darker": "ink",
+      "lighter": "violet"
+    },
+    {
+      "index": 28,
+      "name": "violet",
+      "hex": "#7a4c8c",
+      "added_in": "v1.0",
+      "darker": "plum",
+      "lighter": "violet"
+    },
+    {
+      "index": 29,
+      "name": "orange",
+      "hex": "#ff9a22",
+      "added_in": "v1.0",
+      "darker": "tan",
+      "lighter": "yellow"
+    },
+    {
+      "index": 30,
+      "name": "steel",
+      "hex": "#56658a",
+      "added_in": "v1.0",
+      "darker": "slate",
+      "lighter": "steel_l"
+    },
+    {
+      "index": 31,
+      "name": "steel_l",
+      "hex": "#8c9cbc",
+      "added_in": "v1.0",
+      "darker": "steel",
+      "lighter": "silver"
+    },
+    {
+      "index": 32,
+      "name": "magenta_d",
+      "hex": "#9e1f63",
+      "added_in": "v1.1",
+      "darker": "plum",
+      "lighter": "magenta"
+    },
+    {
+      "index": 33,
+      "name": "magenta",
+      "hex": "#ff5fa2",
+      "added_in": "v1.1",
+      "darker": "magenta_d",
+      "lighter": "pink_l"
+    },
+    {
+      "index": 34,
+      "name": "pink_l",
+      "hex": "#ffb8d6",
+      "added_in": "v1.1",
+      "darker": "magenta",
+      "lighter": "white"
+    },
+    {
+      "index": 35,
+      "name": "teal_d",
+      "hex": "#146c6a",
+      "added_in": "v1.1",
+      "darker": "forest",
+      "lighter": "teal"
+    },
+    {
+      "index": 36,
+      "name": "teal",
+      "hex": "#2fb8a8",
+      "added_in": "v1.1",
+      "darker": "teal_d",
+      "lighter": "mint"
+    },
+    {
+      "index": 37,
+      "name": "mint",
+      "hex": "#9eebd2",
+      "added_in": "v1.1",
+      "darker": "teal",
+      "lighter": "white"
+    },
+    {
+      "index": 38,
+      "name": "peach",
+      "hex": "#ffd0b0",
+      "added_in": "v1.1",
+      "darker": "sand",
+      "lighter": "white"
+    },
+    {
+      "index": 39,
+      "name": "sand_l",
+      "hex": "#fbe8b8",
+      "added_in": "v1.1",
+      "darker": "sand",
+      "lighter": "white"
+    }
+  ],
+  "logical_resolution": "480x270",
+  "palette_version": "v1.1",
+  "previews": [
+    "previews/gta6_characters_preview.png",
+    "previews/gta6_ocean_beach_preview.png",
+    "previews/gta6_ocean_beach_scene_480x270.png",
+    "previews/vehicles_stack_preview.png",
+    "previews/world_and_ui_preview.png"
+  ]
+}

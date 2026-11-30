@@ -1,0 +1,68 @@
+class_name Pickup
+extends Node2D
+## Collectable (LDtk `Pickup`, gta6/01 §6.3): pistol / smg (weapon), armor, medkit, cash.
+## Collected on foot or by car within 12 px; respawns after `respawn_sec`.
+
+signal collected(kind: String, amount: int)
+
+const GROUP := "pickups"
+const COLORS := {"pistol": GBAPalette.SILVER, "smg": GBAPalette.STEEL, "armor": GBAPalette.SKY, "medkit": GBAPalette.RED_L, "cash": GBAPalette.LIME}
+
+@export var kind: String = "cash"
+@export var amount: int = 100
+@export var respawn_sec: float = 60.0
+
+var available: bool = true
+var _timer: float = 0.0
+var _clock: float = 0.0
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	z_index = 2
+
+
+func _physics_process(delta: float) -> void:
+	_clock += delta
+	if not available:
+		_timer -= delta
+		if _timer <= 0.0:
+			available = true
+			visible = true
+		return
+	var p := get_tree().get_first_node_in_group("player") as PlayerController
+	if p and p.get_focus_body().global_position.distance_to(global_position) < 12.0:
+		apply_to(p)
+	queue_redraw()
+
+
+func apply_to(p: PlayerController) -> bool:
+	match kind:
+		"armor":
+			if p.armor >= p.max_armor:
+				return false
+			p.armor = minf(p.max_armor, p.armor + amount)
+		"medkit":
+			if p.health >= p.max_health:
+				return false
+			p.health = minf(p.max_health, p.health + amount)
+		"cash":
+			p.add_money(amount)
+		"smg":
+			p.weapon = "player_smg"
+		_:
+			p.weapon = "player_pistol" if p.weapon == "" else p.weapon
+	available = false
+	visible = false
+	_timer = respawn_sec
+	collected.emit(kind, amount)
+	return true
+
+
+func _draw() -> void:
+	var bob := floorf(sin(_clock * 4.0) * 1.5)
+	var col: Color = COLORS.get(kind, GBAPalette.WHITE)
+	draw_rect(Rect2(-4, -4 + bob, 8, 8), GBAPalette.INK)
+	draw_rect(Rect2(-3, -3 + bob, 6, 6), col)
+	if kind == "cash":
+		draw_rect(Rect2(-1, -2 + bob, 2, 4), GBAPalette.GREEN)

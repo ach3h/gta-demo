@@ -1,0 +1,150 @@
+{
+ "id": "gta6_m4",
+ "title": "拆车厂偷车",
+ "source": "GTA VI #45 Car Service",
+ "milestone": "G2",
+ "maps": [
+  "vice_city"
+ ],
+ "requires": [
+  "gta6_m5"
+ ],
+ "giver": "randy",
+ "giver_name": "Randy",
+ "protagonist": "lucia",
+ "partner": {},
+ "briefing": {
+  "speaker": "Randy",
+  "portrait": "lucia",
+  "text": "Randy：Salton 拆车厂里有辆黑色豪车，弄来。院子里有人看着，小心点。"
+ },
+ "trigger": {
+  "point_id": "TRIG_AUTOWORLD",
+  "radius_px": 24,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "setup": [
+  {
+   "action": "spawn_vehicle",
+   "point_id": "CAR_CHOP_TARGET",
+   "tag": "mission_car"
+  },
+  {
+   "action": "spawn_hostiles",
+   "tiles": [
+    [
+     16,
+     40
+    ],
+    [
+     19,
+     40
+    ],
+    [
+     15,
+     43
+    ],
+    [
+     19,
+     43
+    ]
+   ],
+   "faction": "gang_salton",
+   "weapon": "pistol",
+   "hp": 60,
+   "vision_deg": 90,
+   "vision_range": 160
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "type": "reach_zone",
+   "target": {
+    "zone_id": "ZN_CHOP_YARD"
+   },
+   "text": "Randy：Salton 拆车厂里有辆黑色豪车，弄来",
+   "on_complete": [
+    {
+     "action": "notify",
+     "text": "打手在巡逻……别被看见",
+     "seconds": 2.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "type": "enter_vehicle",
+   "vehicle_tag": "mission_car",
+   "text": "偷走那辆黑色豪车",
+   "complete_text": "Salton 的人追来了！",
+   "on_complete": [
+    {
+     "action": "spawn_chase",
+     "count": 1,
+     "count_if_flag": {
+      "flag": "gang_alerted",
+      "count": 2
+     },
+     "from": [
+      [
+       17,
+       48
+      ],
+      [
+       16,
+       35
+      ]
+     ],
+     "vehicle_id": "compact",
+     "faction": "gang_salton",
+     "shooter_weapon": "pistol",
+     "max_speed": 190,
+     "color_variant": 4
+    },
+    {
+     "action": "start_timer",
+     "seconds": 180
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "type": "lose_gang",
+   "text": "甩掉帮派的追车",
+   "complete_text": "甩掉了！"
+  },
+  {
+   "id": "s4",
+   "type": "reach_zone",
+   "target": {
+    "zone_id": "ZN_AUTOWORLD_D"
+   },
+   "require_vehicle_tag": "mission_car",
+   "require_wanted_clear": true,
+   "require_no_gang": true,
+   "stop_speed": 20,
+   "text": "把车开进 Randy 的车行",
+   "complete_text": "Randy：车况不错，钱照付。"
+  }
+ ],
+ "fail_conditions": [
+  "wasted",
+  "busted",
+  "timer_zero",
+  "vehicle_destroyed:mission_car",
+  "vehicle_abandoned:mission_car:15"
+ ],
+ "reward": {
+  "base": 1500,
+  "per_second_left": 5,
+  "vehicle_hp_bonus_max": 500
+ },
+ "success_text": "Randy：车况不错，钱照付。",
+ "story_cards_after": [
+  "card_46_47"
+ ],
+ "replay_cooldown_sec": 60,
+ "fail_retry_cooldown_sec": 10
+}

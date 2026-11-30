@@ -1,0 +1,205 @@
+{
+ "id": "gta6_m5",
+ "title": "集装箱里的车",
+ "source": "GTA VI #38 Meet the Heders（后半）",
+ "milestone": "G2",
+ "maps": [
+  "vice_city"
+ ],
+ "giver": "brian",
+ "giver_name": "Raul",
+ "protagonist": "jason",
+ "partner": {
+  "npc_id": "lucia",
+  "role": "Gunner"
+ },
+ "briefing": {
+  "speaker": "Raul",
+  "portrait": "jason",
+  "text": "Raul：港口有个 Scoop 集装箱，里面的车归你们了。开过去，撬开，送到 Big House Storage。"
+ },
+ "trigger": {
+  "point_id": "TRIG_ROOFBAR",
+  "radius_px": 24,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "setup": [
+  {
+   "action": "story_card",
+   "card_id": "card_ch3_open"
+  },
+  {
+   "action": "spawn_vehicle",
+   "point_id": "CAR_ROOFBAR_VAN",
+   "tag": "van"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "type": "reach_zone",
+   "target": {
+    "zone_id": "ZN_PORT_APRON"
+   },
+   "require_vehicle_tag": "any_vehicle",
+   "text": "开车去港口码头",
+   "complete_text": "找带 Scoop 标志的集装箱"
+  },
+  {
+   "id": "s2",
+   "type": "interact_hold",
+   "hold_sec": 2.0,
+   "radius_px": 16,
+   "count": 1,
+   "hide_nav": true,
+   "hold_label": "撬开集装箱",
+   "text": "找到带 Scoop 标志的集装箱并撬开",
+   "targets": [
+    {
+     "id": "C4",
+     "tile": [
+      42,
+      68
+     ],
+     "car_tile": [
+      43,
+      68
+     ],
+     "car_angle": 0
+    },
+    {
+     "id": "C6",
+     "tile": [
+      30,
+      69
+     ],
+     "car_tile": [
+      31,
+      69
+     ],
+     "car_angle": 0
+    },
+    {
+     "id": "C7",
+     "tile": [
+      23,
+      70
+     ],
+     "car_tile": [
+      22,
+      70
+     ],
+     "car_angle": 180
+    }
+   ],
+   "pick_random": 1,
+   "rest_are_decoys": true,
+   "decoy_text": "空的",
+   "decoys": [
+    {
+     "id": "C1",
+     "tile": [
+      36,
+      67
+     ],
+     "text": "不是 Scoop 的箱子"
+    },
+    {
+     "id": "C2",
+     "tile": [
+      42,
+      67
+     ],
+     "text": "不是 Scoop 的箱子"
+    },
+    {
+     "id": "C3",
+     "tile": [
+      36,
+      68
+     ],
+     "text": "不是 Scoop 的箱子"
+    },
+    {
+     "id": "C5",
+     "tile": [
+      24,
+      69
+     ],
+     "text": "不是 Scoop 的箱子"
+    },
+    {
+     "id": "C8",
+     "tile": [
+      30,
+      70
+     ],
+     "text": "不是 Scoop 的箱子"
+    }
+   ],
+   "on_each": [
+    {
+     "action": "spawn_vehicle",
+     "at_last_hold": true,
+     "vehicle_id": "muscle",
+     "color_variant": 4,
+     "tag": "mission_car"
+    }
+   ],
+   "complete_text": "箱子里真有辆车！"
+  },
+  {
+   "id": "s3",
+   "type": "enter_vehicle",
+   "vehicle_tag": "mission_car",
+   "text": "开走箱子里的车",
+   "complete_text": "港口保安报警了！",
+   "on_complete": [
+    {
+     "action": "set_min_wanted",
+     "stars": 2
+    },
+    {
+     "action": "force_police_spawn",
+     "count": 2,
+     "distance": 400
+    },
+    {
+     "action": "start_timer",
+     "seconds": 150
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "type": "reach_zone",
+   "target": {
+    "zone_id": "ZN_STORAGE_D"
+   },
+   "require_vehicle_tag": "mission_car",
+   "require_wanted_clear": true,
+   "stop_speed": 20,
+   "text": "甩掉警察，把车送到 Big House Storage",
+   "complete_text": "Lucia：……后备箱里那是颗人头吗？"
+  }
+ ],
+ "fail_conditions": [
+  "wasted",
+  "busted",
+  "timer_zero",
+  "vehicle_destroyed:mission_car",
+  "vehicle_abandoned:mission_car:15"
+ ],
+ "reward": {
+  "base": 1200,
+  "per_second_left": 5,
+  "vehicle_hp_bonus_max": 300
+ },
+ "success_text": "Raul：考试通过。",
+ "story_cards_after": [
+  "card_38_44"
+ ],
+ "replay_cooldown_sec": 60,
+ "fail_retry_cooldown_sec": 10
+}

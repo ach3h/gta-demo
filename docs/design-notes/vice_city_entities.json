@@ -1,0 +1,1328 @@
+{
+ "level": "ViceCityMini",
+ "size_tiles": [
+  80,
+  80
+ ],
+ "tile_px": 16,
+ "legend": {
+  "#": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "地图边界高墙 / 高架桥墙"
+  },
+  "~": {
+   "intgrid": "WATER",
+   "value": 2,
+   "compat_value": 2,
+   "desc": "海湾 / 大西洋（不可进入）"
+  },
+  "e": {
+   "intgrid": "BARRIER_LOW",
+   "value": 3,
+   "compat_value": 3,
+   "desc": "护岸矮墙 / 堤道护栏"
+  },
+  ".": {
+   "intgrid": "ROAD",
+   "value": 4,
+   "compat_value": 4,
+   "desc": "车道"
+  },
+  ",": {
+   "intgrid": "SIDEWALK",
+   "value": 5,
+   "compat_value": 5,
+   "desc": "人行道"
+  },
+  ":": {
+   "intgrid": "ALLEY",
+   "value": 6,
+   "compat_value": 6,
+   "desc": "小巷"
+  },
+  "L": {
+   "intgrid": "LOT",
+   "value": 7,
+   "compat_value": 7,
+   "desc": "停车场 / 前庭 / 基站场坪"
+  },
+  "_": {
+   "intgrid": "LOT",
+   "value": 7,
+   "compat_value": 7,
+   "desc": "码头作业区水泥地（复用 Harbor West）"
+  },
+  "X": {
+   "intgrid": "LOT",
+   "value": 7,
+   "compat_value": 7,
+   "desc": "围栏院子（规划室院子 / 扣押场 / 拆车厂）"
+  },
+  "D": {
+   "intgrid": "LOT",
+   "value": 7,
+   "compat_value": 7,
+   "desc": "交车区（叠加 MissionTarget）"
+  },
+  "s": {
+   "intgrid": "LOT",
+   "value": 7,
+   "compat_value": 7,
+   "desc": "快喷车坊停车坪（叠加 SprayShop）"
+  },
+  "c": {
+   "intgrid": "LOT",
+   "value": 7,
+   "compat_value": 7,
+   "desc": "集装箱（道具，3x1 tile 一个）"
+  },
+  "%": {
+   "intgrid": "GRASS",
+   "value": 8,
+   "compat_value": 8,
+   "desc": "草地"
+  },
+  "z": {
+   "intgrid": "SAND",
+   "value": 9,
+   "compat_value": 8,
+   "desc": "沙滩（车辆抓地 x0.6、极速 x0.7）"
+  },
+  "w": {
+   "intgrid": "BOARDWALK",
+   "value": 10,
+   "compat_value": 3,
+   "desc": "海滨木栈道（仅步行，车辆不可进入）"
+  },
+  "h": {
+   "intgrid": "CAUSEWAY",
+   "value": 11,
+   "compat_value": 4,
+   "desc": "堤道桥面（可驾驶，不刷行人/不刷停车）"
+  },
+  "B": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "通用建筑（大陆）"
+  },
+  "a": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "Ocean Beach 粉彩 Art Deco 建筑模块"
+  },
+  "f": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "铁丝网围栏"
+  },
+  "R": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "Raul 规划室 LM_RAUL"
+  },
+  "J": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "Jack of Hearts LM_JOH"
+  },
+  "N": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "Sinfrontera National Bank LM_BANK"
+  },
+  "F": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "Fleeca 小银行 LM_FLEECA_1..3"
+  },
+  "Y": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "Y Hotel LM_YHOTEL"
+  },
+  "A": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "通信基站铁塔 CELL_W/S/E"
+  },
+  "U": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "Bayside 屋顶酒吧 LM_ROOFBAR"
+  },
+  "K": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "Big House Storage 仓储 LM_STORAGE"
+  },
+  "Q": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "Venture Apartments LM_VENTURE"
+  },
+  "V": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "Leonida Auto World LM_AUTOWORLD"
+  },
+  "I": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "VCPD 扣押场岗亭 LM_IMPOUND"
+  },
+  "P": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "VCPD 警局 LM_POLICE"
+  },
+  "C": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "Vice City Hospital LM_HOSPITAL"
+  },
+  "H": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "Boobie 提供的公寓（安全屋）LM_SAFEHOUSE"
+  },
+  "S": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "快喷车坊 LM_SPRAY_W / LM_SPRAY_E"
+  },
+  "W": {
+   "intgrid": "SOLID",
+   "value": 1,
+   "compat_value": 1,
+   "desc": "港口仓库（复用 Harbor West LM_WAREHOUSE）"
+  }
+ },
+ "roads": [
+  {
+   "id": "RD_N",
+   "name": "北环路",
+   "rect": [
+    4,
+    4,
+    43,
+    9
+   ],
+   "axis": "EW"
+  },
+  {
+   "id": "RD_W",
+   "name": "西环路",
+   "rect": [
+    4,
+    4,
+    9,
+    65
+   ],
+   "axis": "NS"
+  },
+  {
+   "id": "RD_C",
+   "name": "中央大道",
+   "rect": [
+    21,
+    4,
+    26,
+    65
+   ],
+   "axis": "NS"
+  },
+  {
+   "id": "RD_E",
+   "name": "东滨路（大陆滨海）",
+   "rect": [
+    38,
+    4,
+    43,
+    65
+   ],
+   "axis": "NS"
+  },
+  {
+   "id": "RD_A1",
+   "name": "一号干道（接北堤道）",
+   "rect": [
+    4,
+    19,
+    43,
+    24
+   ],
+   "axis": "EW"
+  },
+  {
+   "id": "RD_M",
+   "name": "中线路",
+   "rect": [
+    4,
+    32,
+    43,
+    37
+   ],
+   "axis": "EW"
+  },
+  {
+   "id": "RD_A2",
+   "name": "二号干道（接南堤道）",
+   "rect": [
+    4,
+    46,
+    43,
+    51
+   ],
+   "axis": "EW"
+  },
+  {
+   "id": "RD_DOCK",
+   "name": "码头路（复用 Harbor West）",
+   "rect": [
+    4,
+    60,
+    43,
+    65
+   ],
+   "axis": "EW"
+  },
+  {
+   "id": "CW_1",
+   "name": "北堤道 Causeway 1",
+   "rect": [
+    43,
+    19,
+    55,
+    24
+   ],
+   "axis": "EW"
+  },
+  {
+   "id": "CW_2",
+   "name": "南堤道 Causeway 2",
+   "rect": [
+    43,
+    46,
+    55,
+    51
+   ],
+   "axis": "EW"
+  },
+  {
+   "id": "RD_IN",
+   "name": "岛北路",
+   "rect": [
+    55,
+    4,
+    71,
+    9
+   ],
+   "axis": "EW"
+  },
+  {
+   "id": "RD_IW",
+   "name": "岛西路",
+   "rect": [
+    55,
+    4,
+    60,
+    65
+   ],
+   "axis": "NS"
+  },
+  {
+   "id": "RD_OD",
+   "name": "海滨大道（Ocean Beach）",
+   "rect": [
+    66,
+    4,
+    71,
+    65
+   ],
+   "axis": "NS"
+  },
+  {
+   "id": "RD_IA1",
+   "name": "岛一号横街",
+   "rect": [
+    55,
+    19,
+    71,
+    24
+   ],
+   "axis": "EW"
+  },
+  {
+   "id": "RD_IA2",
+   "name": "岛二号横街",
+   "rect": [
+    55,
+    46,
+    71,
+    51
+   ],
+   "axis": "EW"
+  },
+  {
+   "id": "RD_IS",
+   "name": "岛南路",
+   "rect": [
+    55,
+    60,
+    71,
+    65
+   ],
+   "axis": "EW"
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "LM_RAUL",
+   "char": "R",
+   "name": "Raul 规划室（Planning Room）",
+   "district": "Stockyard",
+   "rect": [
+    11,
+    11,
+    16,
+    14
+   ],
+   "door": "S",
+   "entry": [
+    13,
+    15
+   ],
+   "building_id": "raul_planning",
+   "missions": "M3/M6/M10 发布点"
+  },
+  {
+   "id": "LM_JOH",
+   "char": "J",
+   "name": "Jack of Hearts 脱衣舞俱乐部",
+   "district": "Crosstown",
+   "rect": [
+    28,
+    10,
+    33,
+    14
+   ],
+   "door": "N",
+   "entry": [
+    30,
+    9
+   ],
+   "building_id": "jack_of_hearts",
+   "missions": "M8 发布 + 交差点 / 剧情枢纽"
+  },
+  {
+   "id": "LM_BANK",
+   "char": "N",
+   "name": "Sinfrontera National Bank",
+   "district": "Tequesta",
+   "rect": [
+    28,
+    38,
+    35,
+    43
+   ],
+   "door": "S",
+   "entry": [
+    31,
+    44
+   ],
+   "building_id": "sinfrontera_bank",
+   "missions": "M10 劫案目标"
+  },
+  {
+   "id": "LM_YHOTEL",
+   "char": "Y",
+   "name": "Y Hotel",
+   "district": "Ocean Beach",
+   "rect": [
+    61,
+    38,
+    65,
+    43
+   ],
+   "door": "E",
+   "entry": [
+    66,
+    40
+   ],
+   "building_id": "y_hotel",
+   "missions": "M10 结算点（第 4 章住所）"
+  },
+  {
+   "id": "LM_FLEECA_1",
+   "char": "F",
+   "name": "Fleeca #1（Crosstown 分行）",
+   "district": "Crosstown",
+   "rect": [
+    34,
+    10,
+    37,
+    12
+   ],
+   "door": "N",
+   "entry": [
+    35,
+    9
+   ],
+   "building_id": "fleeca",
+   "missions": "M3 第 1 家"
+  },
+  {
+   "id": "LM_FLEECA_2",
+   "char": "F",
+   "name": "Fleeca #2（Rockridge 分行）",
+   "district": "Rockridge",
+   "rect": [
+    11,
+    52,
+    14,
+    54
+   ],
+   "door": "N",
+   "entry": [
+    12,
+    51
+   ],
+   "building_id": "fleeca",
+   "missions": "M3 第 2 家"
+  },
+  {
+   "id": "LM_FLEECA_3",
+   "char": "F",
+   "name": "Fleeca #3（Ocean Beach 分行）",
+   "district": "Ocean Beach",
+   "rect": [
+    62,
+    53,
+    65,
+    55
+   ],
+   "door": "E",
+   "entry": [
+    66,
+    54
+   ],
+   "building_id": "fleeca",
+   "missions": "M3 第 3 家"
+  },
+  {
+   "id": "CELL_W",
+   "char": "A",
+   "name": "西基站",
+   "district": "Salton",
+   "rect": [
+    11,
+    39,
+    12,
+    40
+   ],
+   "door": "S",
+   "entry": [
+    11,
+    41
+   ],
+   "building_id": "prop_cell_tower",
+   "missions": "M6"
+  },
+  {
+   "id": "CELL_S",
+   "char": "A",
+   "name": "南基站",
+   "district": "Port Vice City",
+   "rect": [
+    42,
+    66,
+    43,
+    67
+   ],
+   "door": "W",
+   "entry": [
+    41,
+    66
+   ],
+   "building_id": "prop_cell_tower",
+   "missions": "M6"
+  },
+  {
+   "id": "CELL_E",
+   "char": "A",
+   "name": "东基站",
+   "district": "Vice Beach 沙滩",
+   "rect": [
+    75,
+    28,
+    76,
+    29
+   ],
+   "door": "W",
+   "entry": [
+    74,
+    28
+   ],
+   "building_id": "prop_cell_tower",
+   "missions": "M6"
+  },
+  {
+   "id": "LM_SPRAY_W",
+   "char": "S",
+   "name": "快喷车坊·西（大陆 Balsero）",
+   "district": "Balsero",
+   "rect": [
+    33,
+    54,
+    36,
+    56
+   ],
+   "door": "S",
+   "entry": [
+    34,
+    58
+   ],
+   "building_id": "spray",
+   "missions": "全任务消星"
+  },
+  {
+   "id": "LM_SPRAY_E",
+   "char": "S",
+   "name": "快喷车坊·东（Washington Beach）",
+   "district": "Washington Beach",
+   "rect": [
+    61,
+    10,
+    64,
+    12
+   ],
+   "door": "S",
+   "entry": [
+    62,
+    14
+   ],
+   "building_id": "spray",
+   "missions": "全任务消星"
+  },
+  {
+   "id": "LM_ROOFBAR",
+   "char": "U",
+   "name": "Bayside 屋顶酒吧",
+   "district": "Bayside",
+   "rect": [
+    15,
+    26,
+    19,
+    28
+   ],
+   "door": "N",
+   "entry": [
+    17,
+    25
+   ],
+   "building_id": "rooftop_bar",
+   "missions": "M5 触发点"
+  },
+  {
+   "id": "LM_STORAGE",
+   "char": "K",
+   "name": "Big House Storage 仓储",
+   "district": "Bayside",
+   "rect": [
+    11,
+    29,
+    14,
+    31
+   ],
+   "door": "E",
+   "entry": [
+    15,
+    30
+   ],
+   "building_id": "storage",
+   "missions": "M5 / M1（G2 版）交车点"
+  },
+  {
+   "id": "LM_SAFEHOUSE",
+   "char": "H",
+   "name": "Boobie 提供的公寓（安全屋）",
+   "district": "Bayside",
+   "rect": [
+    11,
+    26,
+    13,
+    28
+   ],
+   "door": "N",
+   "entry": [
+    12,
+    25
+   ],
+   "building_id": "safehouse",
+   "missions": "玩家出生 / 存档"
+  },
+  {
+   "id": "LM_POLICE",
+   "char": "P",
+   "name": "VCPD 警局",
+   "district": "Downtown",
+   "rect": [
+    27,
+    25,
+    31,
+    28
+   ],
+   "door": "S",
+   "entry": [
+    29,
+    29
+   ],
+   "building_id": "police",
+   "missions": "Busted 复活 / 警力出生"
+  },
+  {
+   "id": "LM_IMPOUND",
+   "char": "I",
+   "name": "VCPD 扣押场岗亭",
+   "district": "Downtown",
+   "rect": [
+    35,
+    26,
+    36,
+    26
+   ],
+   "door": "S",
+   "entry": [
+    35,
+    27
+   ],
+   "building_id": "impound_booth",
+   "missions": "M1（G2 版）"
+  },
+  {
+   "id": "LM_HOSPITAL",
+   "char": "C",
+   "name": "Vice City Hospital",
+   "district": "Washington Beach",
+   "rect": [
+    61,
+    25,
+    64,
+    27
+   ],
+   "door": "W",
+   "entry": [
+    60,
+    26
+   ],
+   "building_id": "clinic",
+   "missions": "Wasted 复活 / M11"
+  },
+  {
+   "id": "LM_CHOPSHOP",
+   "char": "X",
+   "name": "Salton 帮派拆车厂（院子）",
+   "district": "Salton",
+   "rect": [
+    15,
+    39,
+    19,
+    44
+   ],
+   "door": "S",
+   "entry": [
+    17,
+    45
+   ],
+   "building_id": "-",
+   "missions": "M4 偷车点"
+  },
+  {
+   "id": "LM_AUTOWORLD",
+   "char": "V",
+   "name": "Leonida Auto World（Randy 车行）",
+   "district": "Balsero",
+   "rect": [
+    28,
+    52,
+    31,
+    55
+   ],
+   "door": "S",
+   "entry": [
+    29,
+    56
+   ],
+   "building_id": "auto_world",
+   "missions": "M4 发布 + 交车点"
+  },
+  {
+   "id": "LM_VENTURE",
+   "char": "Q",
+   "name": "Venture Apartments",
+   "district": "Rockridge",
+   "rect": [
+    16,
+    52,
+    20,
+    56
+   ],
+   "door": "S",
+   "entry": [
+    18,
+    57
+   ],
+   "building_id": "venture_apts",
+   "missions": "M8 突袭点"
+  },
+  {
+   "id": "LM_PORT_WH",
+   "char": "W",
+   "name": "港口仓库（复用 Harbor West 老码头仓库）",
+   "district": "Port Vice City",
+   "rect": [
+    12,
+    66,
+    19,
+    70
+   ],
+   "door": "E",
+   "entry": [
+    20,
+    68
+   ],
+   "building_id": "warehouse",
+   "missions": "M5 场景"
+  }
+ ],
+ "zones": [
+  {
+   "id": "ZN_RAUL_YARD",
+   "char": "X",
+   "name": "规划室院子",
+   "rect": [
+    11,
+    15,
+    19,
+    17
+   ],
+   "use": "M6/M10 出车（Karim 的 van）"
+  },
+  {
+   "id": "ZN_IMPOUND_YARD",
+   "char": "X",
+   "name": "VCPD 扣押场院子",
+   "rect": [
+    33,
+    27,
+    36,
+    30
+   ],
+   "use": "M1（G2 版）目标车停放"
+  },
+  {
+   "id": "ZN_CHOP_YARD",
+   "char": "X",
+   "name": "拆车厂院子",
+   "rect": [
+    15,
+    39,
+    19,
+    44
+   ],
+   "use": "M4 目标车 + 帮派 NPC"
+  },
+  {
+   "id": "ZN_STORAGE_D",
+   "char": "D",
+   "name": "仓储交车区",
+   "rect": [
+    15,
+    29,
+    17,
+    31
+   ],
+   "use": "M5 MissionTarget"
+  },
+  {
+   "id": "ZN_AUTOWORLD_D",
+   "char": "D",
+   "name": "车行交车区",
+   "rect": [
+    28,
+    56,
+    31,
+    59
+   ],
+   "use": "M4 MissionTarget"
+  },
+  {
+   "id": "ZN_SPRAY_W_PAD",
+   "char": "s",
+   "name": "快喷·西停车坪",
+   "rect": [
+    33,
+    57,
+    36,
+    59
+   ],
+   "use": "SprayShop"
+  },
+  {
+   "id": "ZN_SPRAY_E_PAD",
+   "char": "s",
+   "name": "快喷·东停车坪",
+   "rect": [
+    61,
+    13,
+    64,
+    15
+   ],
+   "use": "SprayShop"
+  },
+  {
+   "id": "ZN_VENTURE_LOT",
+   "char": "L",
+   "name": "Venture 停车场",
+   "rect": [
+    10,
+    57,
+    20,
+    59
+   ],
+   "use": "M8 包围圈"
+  },
+  {
+   "id": "ZN_BANK_PLAZA",
+   "char": "L",
+   "name": "银行前庭",
+   "rect": [
+    27,
+    44,
+    35,
+    45
+   ],
+   "use": "M10 外部阶段"
+  },
+  {
+   "id": "ZN_BANK_GARAGE",
+   "char": "L",
+   "name": "银行地下车库出入口",
+   "rect": [
+    36,
+    38,
+    37,
+    45
+   ],
+   "use": "M10 逃跑车停靠"
+  },
+  {
+   "id": "ZN_WAXMAN",
+   "char": "L",
+   "name": "Waxman Island 停车场（北堤道湾中小岛）",
+   "rect": [
+    47,
+    14,
+    51,
+    18
+   ],
+   "use": "M7 起点"
+  },
+  {
+   "id": "ZN_RIALTO",
+   "char": "L",
+   "name": "Rialto Islands 停车场（南堤道湾中小岛）",
+   "rect": [
+    47,
+    52,
+    51,
+    56
+   ],
+   "use": "M7 换车点"
+  },
+  {
+   "id": "ZN_PORT_APRON",
+   "char": "_",
+   "name": "Port VC 码头作业区",
+   "rect": [
+    4,
+    66,
+    43,
+    70
+   ],
+   "use": "M5 集装箱阵"
+  },
+  {
+   "id": "ZN_POLICE_LOT",
+   "char": "L",
+   "name": "VCPD 警局门前停车场",
+   "rect": [
+    27,
+    29,
+    31,
+    31
+   ],
+   "use": "警局复活点 / M13（G4）"
+  },
+  {
+   "id": "ZN_RAMP_E1",
+   "char": "z",
+   "name": "木栈道下滩坡道·北（车辆可穿过木栈道）",
+   "rect": [
+    72,
+    27,
+    73,
+    30
+   ],
+   "use": "M6 东基站下滩"
+  },
+  {
+   "id": "ZN_RAMP_E2",
+   "char": "z",
+   "name": "木栈道下滩坡道·南",
+   "rect": [
+    72,
+    56,
+    73,
+    57
+   ],
+   "use": "沙滩追逐备用出入口"
+  }
+ ],
+ "containers": [
+  {
+   "id": "C1",
+   "rect": [
+    36,
+    67,
+    38,
+    67
+   ]
+  },
+  {
+   "id": "C2",
+   "rect": [
+    39,
+    67,
+    41,
+    67
+   ]
+  },
+  {
+   "id": "C3",
+   "rect": [
+    36,
+    68,
+    38,
+    68
+   ]
+  },
+  {
+   "id": "C4",
+   "rect": [
+    39,
+    68,
+    41,
+    68
+   ]
+  },
+  {
+   "id": "C5",
+   "rect": [
+    24,
+    69,
+    26,
+    69
+   ]
+  },
+  {
+   "id": "C6",
+   "rect": [
+    27,
+    69,
+    29,
+    69
+   ]
+  },
+  {
+   "id": "C7",
+   "rect": [
+    24,
+    70,
+    26,
+    70
+   ]
+  },
+  {
+   "id": "C8",
+   "rect": [
+    27,
+    70,
+    29,
+    70
+   ]
+  }
+ ],
+ "points": [
+  {
+   "id": "SPAWN_PLAYER",
+   "xy": [
+    12,
+    25
+   ],
+   "desc": "PlayerSpawn，angle 270（面朝北）"
+  },
+  {
+   "id": "RESPAWN_HOSPITAL",
+   "xy": [
+    60,
+    26
+   ],
+   "desc": "RespawnPoint(Hospital)"
+  },
+  {
+   "id": "RESPAWN_POLICE",
+   "xy": [
+    29,
+    29
+   ],
+   "desc": "RespawnPoint(PoliceStation)"
+  },
+  {
+   "id": "TRIG_RAUL",
+   "xy": [
+    13,
+    15
+   ],
+   "desc": "MissionTrigger：M3 / M6 / M10"
+  },
+  {
+   "id": "TRIG_ROOFBAR",
+   "xy": [
+    17,
+    25
+   ],
+   "desc": "MissionTrigger：M5"
+  },
+  {
+   "id": "TRIG_JOH",
+   "xy": [
+    30,
+    9
+   ],
+   "desc": "MissionTrigger：M8（Boobie / Dre'Quan 线）"
+  },
+  {
+   "id": "TRIG_WAXMAN",
+   "xy": [
+    49,
+    16
+   ],
+   "desc": "MissionTrigger：M7"
+  },
+  {
+   "id": "TRIG_IMPOUND",
+   "xy": [
+    35,
+    32
+   ],
+   "desc": "MissionTrigger：M1（G2 版，扣押场门外人行道）"
+  },
+  {
+   "id": "TRIG_AUTOWORLD",
+   "xy": [
+    30,
+    60
+   ],
+   "desc": "MissionTrigger：M4（Randy 车行门前人行道）"
+  },
+  {
+   "id": "CAR_ROOFBAR_VAN",
+   "xy": [
+    19,
+    25
+   ],
+   "desc": "M5 出发 van，angle 0"
+  },
+  {
+   "id": "CAR_RAUL_COMPACT",
+   "xy": [
+    13,
+    16
+   ],
+   "desc": "M3 低调车 compact，angle 0"
+  },
+  {
+   "id": "CAR_IMPOUND_TARGET",
+   "xy": [
+    34,
+    29
+   ],
+   "desc": "M1 目标车 muscle（红），angle 180"
+  },
+  {
+   "id": "CAR_CHOP_TARGET",
+   "xy": [
+    17,
+    41
+   ],
+   "desc": "M4 目标车 muscle（Schafter 替身），angle 90"
+  },
+  {
+   "id": "CAR_RAUL_VAN",
+   "xy": [
+    17,
+    16
+   ],
+   "desc": "Karim 的 van（M6），angle 0"
+  },
+  {
+   "id": "CAR_RIALTO_VAN",
+   "xy": [
+    49,
+    54
+   ],
+   "desc": "M7 换乘 van，angle 270"
+  },
+  {
+   "id": "CAR_BANK_ESCAPE",
+   "xy": [
+    37,
+    41
+   ],
+   "desc": "M10 Felipe 逃跑车 van，angle 90"
+  },
+  {
+   "id": "CAR_BANK_BUS",
+   "xy": [
+    32,
+    45
+   ],
+   "desc": "M10 紧急撤离巴士 bus，angle 0"
+  },
+  {
+   "id": "CAR_VENTURE_1",
+   "xy": [
+    12,
+    58
+   ],
+   "desc": "M8 停车场可抢 compact，angle 0"
+  },
+  {
+   "id": "CAR_VENTURE_2",
+   "xy": [
+    15,
+    58
+   ],
+   "desc": "M8 停车场可抢 taxi，angle 0"
+  },
+  {
+   "id": "NPC_LUCIA_M8",
+   "xy": [
+    10,
+    59
+   ],
+   "desc": "M8 被压制的 Lucia（接应点）"
+  },
+  {
+   "id": "M8_COP_1",
+   "xy": [
+    11,
+    57
+   ],
+   "desc": "M8 包围警车 1（停车场西北角）"
+  },
+  {
+   "id": "M8_COP_2",
+   "xy": [
+    20,
+    59
+   ],
+   "desc": "M8 包围警车 2（停车场东南角）"
+  },
+  {
+   "id": "M8_COP_3",
+   "xy": [
+    12,
+    62
+   ],
+   "desc": "M8 包围警车 3（码头路西行车道）"
+  },
+  {
+   "id": "M8_COP_4",
+   "xy": [
+    18,
+    63
+   ],
+   "desc": "M8 包围警车 4（码头路东行车道）"
+  },
+  {
+   "id": "BANK_DOOR",
+   "xy": [
+    31,
+    44
+   ],
+   "desc": "M10 银行正门（淡出进入室内阶段）"
+  },
+  {
+   "id": "VENTURE_DOOR",
+   "xy": [
+    18,
+    57
+   ],
+   "desc": "M8 公寓楼门（淡出室内过场）"
+  },
+  {
+   "id": "RB_CW1_W",
+   "xy": [
+    43,
+    21
+   ],
+   "desc": "RoadblockPoint 北堤道西口，angle 90，min_wanted 3"
+  },
+  {
+   "id": "RB_CW1_E",
+   "xy": [
+    55,
+    21
+   ],
+   "desc": "RoadblockPoint 北堤道东口，angle 90，min_wanted 3"
+  },
+  {
+   "id": "RB_CW2_W",
+   "xy": [
+    43,
+    48
+   ],
+   "desc": "RoadblockPoint 南堤道西口，angle 90，min_wanted 3"
+  },
+  {
+   "id": "RB_CW2_E",
+   "xy": [
+    55,
+    48
+   ],
+   "desc": "RoadblockPoint 南堤道东口，angle 90，min_wanted 3"
+  }
+ ]
+}

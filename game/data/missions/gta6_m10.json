@@ -1,0 +1,226 @@
+{
+ "id": "gta6_m10",
+ "max_wanted": 3,
+ "title": "卡特尔银行大劫案",
+ "source": "GTA VI #62 The Cartel Heist",
+ "milestone": "G3",
+ "maps": [
+  "vice_city"
+ ],
+ "requires": [
+  "gta6_m6"
+ ],
+ "requires_var": {
+  "heist_towers": 1
+ },
+ "locked_text": "先装好基站",
+ "giver": "raul",
+ "giver_name": "Raul",
+ "protagonist": "jason",
+ "partner": {
+  "npc_id": "lucia",
+  "role": "Gunner"
+ },
+ "briefing": {
+  "speaker": "Raul",
+  "portrait": "jason",
+  "text": "Raul：Sinfrontera 国民银行。Nicole 搞定安保，Felipe 开车。基站 {towers} 座——警察会慢 {towers} 分钟。"
+ },
+ "trigger": {
+  "point_id": "TRIG_RAUL",
+  "radius_px": 24,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "setup": [
+  {
+   "action": "spawn_vehicle",
+   "point_id": "CAR_RAUL_VAN",
+   "tag": "van"
+  },
+  {
+   "action": "spawn_vehicle",
+   "point_id": "CAR_BANK_ESCAPE",
+   "tag": "escape"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "type": "enter_vehicle",
+   "vehicle_tag": "van",
+   "text": "Karim：基站已起爆——{towers} 座，警察会慢 {towers} 分钟",
+   "on_complete": [
+    {
+     "action": "story_card",
+     "card_id": "heist_go"
+    },
+    {
+     "action": "partner_board",
+     "tags": [
+      "partner"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "type": "reach_zone",
+   "target": {
+    "zone_id": "ZN_BANK_PLAZA"
+   },
+   "require_vehicle_tag": "van",
+   "stop_speed": 20,
+   "fail_if_wanted": "你把条子带来了，Raul 取消行动",
+   "text": "把车停到 Sinfrontera 银行门口"
+  },
+  {
+   "id": "s3",
+   "type": "interact_hold",
+   "target": {
+    "point_id": "BANK_DOOR"
+   },
+   "radius_px": 24,
+   "hold_sec": 0.5,
+   "hold_label": "进银行",
+   "text": "进银行",
+   "on_complete": [
+    {
+     "action": "start_timer",
+     "seconds_per": 60,
+     "seconds_per_var": "heist_towers"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "type": "heist_overlay",
+   "text": "金库",
+   "on_start": [
+    {
+     "action": "open_heist"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "type": "branch",
+   "var": "heist_outcome",
+   "cases": {
+    "perfect": "s5a",
+    "emergency": "s5b"
+   },
+   "default": "s5b"
+  },
+  {
+   "id": "s5a",
+   "type": "reach_zone",
+   "target": {
+    "point_id": "LM_YHOTEL_ENTRY",
+    "size_tiles": 3
+   },
+   "require_vehicle_tag": "escape",
+   "require_wanted_clear": true,
+   "stop_speed": 20,
+   "text": "上逃跑车，去 Y Hotel 找 Valentina",
+   "on_start": [
+    {
+     "action": "stop_timer"
+    },
+    {
+     "action": "set_min_wanted",
+     "stars": 1
+    }
+   ],
+   "next": "end"
+  },
+  {
+   "id": "s5b",
+   "type": "reach_zone",
+   "target": {
+    "point_id": "LM_YHOTEL_ENTRY",
+    "size_tiles": 3
+   },
+   "require_vehicle_tag": "bus",
+   "require_wanted_clear": true,
+   "stop_speed": 20,
+   "text": "Felipe 跑了！抢巴士冲出去！",
+   "on_start": [
+    {
+     "action": "stop_timer"
+    },
+    {
+     "action": "vehicle_drive_away",
+     "tag": "escape"
+    },
+    {
+     "action": "remove_tag",
+     "tag": "van"
+    },
+    {
+     "action": "spawn_vehicle",
+     "point_id": "CAR_BANK_BUS",
+     "tag": "bus"
+    },
+    {
+     "action": "set_min_wanted",
+     "stars": 3
+    },
+    {
+     "action": "activate_roadblocks",
+     "ids": [
+      "RB_CW1_W",
+      "RB_CW1_E",
+      "RB_CW2_W",
+      "RB_CW2_E"
+     ]
+    },
+    {
+     "action": "swat_at_three_stars",
+     "value": true
+    },
+    {
+     "action": "force_police_spawn",
+     "count": 1,
+     "vehicle_id": "swat_van",
+     "distance": 360
+    },
+    {
+     "action": "notify",
+     "text": "SWAT 突入！",
+     "seconds": 2.5
+    }
+   ],
+   "next": "end"
+  }
+ ],
+ "fail_conditions": [
+  "wasted",
+  "busted",
+  "vehicle_destroyed:escape@s5a",
+  "vehicle_destroyed:bus@s5b",
+  "vehicle_abandoned:bus:15"
+ ],
+ "reward": {
+  "by_var": {
+   "key": "heist_outcome",
+   "values": {
+    "perfect": 150000,
+    "emergency": 100000
+   }
+  }
+ },
+ "success_text": "Raul：完美。",
+ "success_text_by_var": {
+  "key": "heist_outcome",
+  "values": {
+   "perfect": "Raul：完美。",
+   "emergency": "Raul：钱还在，人也在——走。"
+  }
+ },
+ "story_cards_after": [
+  "card_ch4_ocean_beach"
+ ],
+ "replay_cooldown_sec": 60,
+ "fail_retry_cooldown_sec": 10
+}
