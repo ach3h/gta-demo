@@ -29,13 +29,18 @@ godot --path /workspace/gta-demo/game          # 编辑器: godot -e --path ...
 | 空格 | — | 手刹（低抓地 → 漂移 + 胎痕） |
 | E / F | 靠近车门上车（提示 “[E] 上车”） | 下车（“[E] 下车”；>30 px/s 先自动刹车 ≤1 s） |
 | Q / H | — | 警车警笛开/关 |
-| J / Ctrl / 鼠标左键 | 开枪（60° 锥形自动瞄准） | — |
+| J / Ctrl / 鼠标左键 | 用当前武器攻击（枪 60° 锥形自动瞄准 / 拳头挥击 / 霰弹扇形 / 手雷抛投） | 车内射击：手枪 / 冲锋枪（当前武器不能车内用时自动改用冲锋枪→手枪） |
+| 1 2 3 4 5 | 拳头 / 手枪 / 冲锋枪 / 霰弹枪 / 手雷（Ammu-Nation 菜单打开时 = 购买对应项） | 同左 |
+| 鼠标滚轮 / Tab | 上一把 / 下一把武器（跳过未拥有或没子弹的） | 同左 |
+| F6 | 展开 / 折叠左上角按键帮助 | 同左 |
 | C | 切换 Jason / Lucia（两人都步行，或同车） | 同左 |
 | Enter | 跳过剧情卡 / 任务失败后重试 | 同左 |
 | R | 重置（重新加载场景） | 同左 |
 | F1 / F2 / F3 / F4 / F5 | 调试：任务菜单（1–9 直接开任务）/ 完成当前目标 / 传送到导航目标 / Lucia 囚服 / 重置进度 | 同左 |
 
-HUD（设计 04 §6.3）：左上生命条 / 车况条 + 按键帮助；右上 5 颗通缉星（逃脱中闪烁）；
+HUD（设计 04 §6.3）：左上生命条 / 车况条 + 按键帮助（开局 12 s 后自动折叠为一行“F6 按键帮助”，
+剧情卡 / 金库浮层打开时隐藏，中央提示会挡到时临时折叠）；右上 5 颗通缉星（逃脱中闪烁）、金钱，其下是武器框
+（像素图标 + 武器名 + 弹药，拳头显示“无限”，5 个槽位指示点；剧情卡打开时隐藏）；Ammu-Nation 菜单在右侧；
 左下 64×64 雷达（1 px = 8 世界 px，红蓝闪烁的是追捕警车）；右下 KM/H（`use_mph` 切 MPH）+ 车名弹出；
 底部中间交互提示；中央通知 / BUSTED / WASTED。
 
@@ -60,6 +65,9 @@ game/
 │  ├─ world/    city_map.gd   地图数据→TileMapLayer/碰撞/建筑/道具；内置街区生成；查询 API
 │  │            ldtk_loader.gd LDtk 1.x 解析   building.gd / building_catalog.gd   prop.gd
 │  ├─ ai/       pedestrian_ai.gd  police_ai.gd  population_manager.gd（行人/警车调度/BUSTED）
+│  │            traffic_manager.gd（民用车流池）  traffic_ai.gd（单车巡航大脑）
+│  ├─ player/   weapon_inventory.gd（5 槽武器库 / 弹药）   world/ammu_nation.gd（武器店）
+│  ├─ vfx/      grenade.gd（手雷抛物线 + 延时爆炸）   ui/weapon_icons.gd（像素武器图标）
 │  ├─ ui/       hud.gd  minimap.gd
 │  └─ vfx/      explosion_fx.gd
 ├─ assets/                  美术交付副本（tools/sync_art_assets.sh 从 ../assets 同步）
@@ -158,7 +166,7 @@ Web 预设使用 GL Compatibility（WebGL 2），关闭线程支持（无需 COO
 ```bash
 tests/run_tests.sh                       # 4.3：导入 → 严格 lint（全部警告视为错误）→ 无头启动 600 帧 → 冒烟测试
 tests/run_tests.sh ~/.local/bin/godot-4.4
-godot --headless --path . -s res://tests/smoke_test.gd      # 仅冒烟（200 项）
+godot --headless --path . -s res://tests/smoke_test.gd      # 仅冒烟（262 项）
 xvfb-run -a godot --path . --rendering-driver opengl3 -s res://tests/capture_previews.gd   # 截图到 previews/
 ```
 冒烟测试覆盖：脚本编译、5 种车切片规格、美术条带/碰撞/警灯/回退、LDtk 解析（IntGrid、pivot、EntityRef）、
@@ -166,12 +174,18 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -s res://tests/capture_pre
 自动刹车下车/车门安全/伤害阶段→爆炸/BUSTED/逃脱降星/重置、LDtk 地图开局；GTA 6 部分：罪城地图（沙滩/木栈道/堤道、
 18 个地标、路网 A*）、40 色调色板、角色/头像、通缉保底/锁星、枪战/帮派视锥/搭档上车与枪手、换人、快喷、路障、拾取物、
 抢劫/安放读条、金库浮层，以及 M1(HW) 与 M1→M5→M4→M7→M3→M8→M6→M10 全链脚本通关（含失败/重试、两种结局、存档往返）。
-预览截图 09–16 为罪城画面（海滩、简报头像、抢劫读条、堤道路障、警察/帮派追车、金库浮层、M8 包围）。
+新增 [12]–[14]：罪城 / Harbor West 民用车流（环形刷新、上限、沿车道巡航、路口平滑转弯、限速、为玩家停车并鸣笛、
+停在前车 / 路障警车 / 雪糕筒后、超车绕过违停车、抢车交权 + 司机逃跑 + 不被回收、>850 px 回收、卡死只在屏外回收、
+无路网/坏路点容错、重置清池）、M4 交付燃烧车不自燃不伤人，以及武器库（1–5 / 滚轮 / Tab 切枪、HUD 文字与布局不重叠、
+字体 0 缺字、拳头、手枪、霰弹 6 弹片、手雷抛物与延时范围爆炸、冲锋枪车内射击、拾取补弹、Ammu-Nation 买枪/补弹/钱不够、
+F6 折叠帮助、剧情卡时隐藏帮助与武器框）。
+预览截图 09–16 为罪城画面（海滩、简报头像、抢劫读条、堤道路障、警察/帮派追车、金库浮层、M8 包围），
+17 `17_vice_traffic.png` 民用车流 + 展开的按键帮助，18 `18_vice_weapons.png` Ammu-Nation 菜单 + 武器框 + 手雷爆炸。
 
 ## 9. 与设计文档的差异（有意为之）
 
 - 通缉上限 5★（任务要求），设计为 3★：阈值与逃脱时间按同规律外推，`WantedManager.max_level` 可设回 3。
-- 未实现 NPC 交通 AI（路网只给警车/帮派车/逃跑车寻路用）。
+- 民用车流只走 RoadWaypoint 路网（无红绿灯，路口靠前向检测 + “编号小的先走”让行），Harbor West 路网为单向环线。
 - GTA 6 任务里通缉封顶 3★（任务 JSON `max_wanted`），自由活动仍为 0–5★。
 - 地面使用 IntGrid 自动铺砖（美术 road_tileset + 程序化补充），LDtk 的 Tiles 图层（Ground/RoadMarkings）暂不读取。
 - 生命值以外的“护甲”行在 HUD 中显示为车况（驾驶时）。
@@ -189,3 +203,49 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -s res://tests/capture_pre
 
 - 任务数据：`data/missions/*.json`（由 `tools/make_missions.py` 生成，可直接手改 JSON）；剧情卡：`data/story_cards.json`。
 - 新增中文后运行 `python3 tools/make_ui_font.py` 重建字体子集（扫描 `scripts/`、`tests/`、`data/**/*.json`）。
+
+## 11. 常规 NPC 民用车流 AI
+
+`PopulationManager` 创建子节点 `Traffic`（`TrafficManager`），每辆民用车挂一个 `TrafficAI` 大脑（节点名 `TrafficAI`）。
+
+- **路网**：读取 `CityMap.road_graph`（LDtk `RoadWaypoint` + `next` 有向连接）。车辆沿 a→b 段右侧车道行驶
+  （车道线 = 路段向右平移 `DEFAULT_LANE_OFFSET` 8 px：4 格宽道路的内侧车道，外侧路沿车道留给路边停车），
+  纯追踪（pure pursuit）28 px 前视点越过段尾时落到下一段的车道线上 → 路口平滑转弯；分叉随机选 `next`（不掉头，死路才掉头）；
+  巡航速度 = min(115, speed_limit×0.75) px/s，急弯前减速到 55 px/s。被撞离车道 >96 px 时重新找最近路点。
+  缺路网 / 坏路点：管理器不刷车；单车标记 `lost`、原地手刹，离开视野后回收（不报错不卡死）。
+- **前向检测（每 0.1 s，错峰）**：纯向量运算检查车头车道带内的车辆（含路障警车）、步行玩家与同伴、行人、敌对 NPC，
+  外加 1 条短射线（VEHICLE_STATIC：雪糕筒、墙、木栈道护栏）；按距离减速跟车、留 10 px 停车。玩家挡路 → 停车并鸣笛“嘀!”；
+  违停 / 报废车挡道 1.2 s → 压中线超车（路障警车、玩家、行驶中的车不超）；互相挡住 → 实例编号小的先以 35 px/s 蠕行通过。
+  卡住 3 s 倒车脱困；卡住 >6 s / 迷路 / 堵 >12 s 且在屏外 → 回收。
+- **抢车**：`VehicleController.traffic_controlled` 的车在 ≤40 px/s 时可按 E/F 上车；驾驶模式一变，`TrafficAI.release()`
+  立即解除控制、移出车流池、在副驾门生成逃跑的司机（`CarjackedDriver`），车辆成为普通玩家车，车流池不会再回收它。
+- **数量与距离（Web 单线程友好）**：`max_active` 7 辆，0.5 s 维护一次、每次最多 1 辆 / 8 个候选点；刷新在玩家 320–720 px
+  的车道点、屏幕外、距路障 >150 px、不与车/玩家/墙重叠（1 次形状查询）；>850 px 回收。任务开始清掉屏外车流，
+  R / 重生 / BUSTED / WASTED 清空车流池；不接管任务车、警车、帮派追车、停放车。
+- 参数：`PopulationManager.traffic_enabled / traffic_max_active`，`TrafficManager.spawn_min / spawn_max / despawn_distance /
+  tick_interval`，`TrafficAI.cruise_speed / turn_speed / lookahead / detect_range / stop_gap / sense_interval`。
+
+## 12. 武器库（经典 GTA）与 Ammu-Nation
+
+| 槽 | 武器 | 伤害 / 间隔 / 射程 | 车内 | 上限 | 商店（新购 / 补弹） |
+|---|---|---|---|---|---|
+| 1 | 拳头 | 22 / 0.4 s / 22 px，100° 挥击，行人被打倒 | 否 | 无限 | — |
+| 2 | 手枪 | 34 / 0.35 s / 200 px，命中 85 % | 是 | 240 | $200 / $60 +34 |
+| 3 | 冲锋枪 | 16 / 0.12 s / 190 px，命中 60 % | 是 | 480 | $600 / $120 +90 |
+| 4 | 霰弹枪 | 6 弹片×14 / 0.9 s / 130 px，34° 扇形 | 否 | 60 | $900 / $150 +8 |
+| 5 | 手雷 | 抛物线 120 px，1.6 s 引信，半径 56 px，140 伤害（车辆 ×1–3），复用 `ExplosionFX` | 否 | 15 | $750 / $300 +3 |
+
+- 开局：拳头 + 手枪 102 发 + 冲锋枪 90 + 霰弹 8 + 手雷 2（`WeaponInventory.START_AMMO`）。弹药打光自动切到下一把可用武器。
+- 拾取：`Pickup` 的 `pistol / smg / shotgun / grenade`（`amount` = 发数，首次拾取解锁并切换，满弹时不拾取）；
+  罪城出生点旁新增霰弹枪、手雷、冲锋枪、手枪弹药各 1 个（共 16 个拾取点）。
+- Ammu-Nation：LDtk 实体 `AmmuNation`（罪城 tile (9,28)，出生点西侧人行道）。橙色光圈 + 招牌 + 雷达橙点；圈内 [E] 打开菜单，
+  1 护甲 $150、2–5 买枪 / 补弹，钱不够 / 弹药已满会提示；离开光圈自动关闭。地图由 `tools/vice_ascii_to_ldtk.py` 生成（实体追加在末尾，原 iid 不变）。
+- 打警察（含手雷波及警车）加通缉热度；手雷也会伤到 0.6×半径内的步行玩家。
+
+## 13. 修复记录（本轮）
+
+- **左上角按键帮助重叠**：帮助框固定在血条/护甲/车况条下方；12 s 后自动折叠为一行、F6 切换；剧情/简报/结算卡与金库浮层打开时隐藏；
+  中央通知/提示文字会压到时临时折叠。武器框在右上金钱下方，剧情卡打开时同样隐藏。
+- **M4 交车后残血车自燃波及玩家**：`VehicleController.secure_after_delivery()`（燃烧→黑烟、HP 抬到 12 %、清掉起火倒计时，
+  4 s 免伤）；M4 `s4` 完成时执行新动作 `secure_vehicle`（`tools/make_missions.py` 已同步），`MissionManager._cleanup(success)`
+  对所有保留下来的任务车也会执行，链式测试验证燃烧状态交车后不爆炸、不伤人。

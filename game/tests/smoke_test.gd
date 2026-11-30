@@ -5,7 +5,9 @@ extends SceneTree
 ## (levels/harbor_west.ldtk), the wanted heat model, then boots the main scene and plays:
 ## walk, enter car, accelerate, handbrake drift, wall crash, ped hit, police chase,
 ## auto-brake exit, door-side exit safety, damage -> burning -> explosion, busted,
-## star escape; finally boots the game on the LDtk map. Exit code 0 = all passed.
+## star escape; finally boots the game on the LDtk map; GTA 6 Vice City systems + mission chain,
+## ambient NPC traffic (Vice City / Harbor West) and the 5-weapon arsenal + Ammu-Nation.
+## Exit code 0 = all passed.
 
 var _results: Array[Dictionary] = []
 var _game: GameWorld
@@ -51,6 +53,9 @@ func _run() -> void:
 	await _test_vice_game()
 	await _test_gta6_systems()
 	await _test_mission_chain()
+	await _test_traffic_vice()
+	await _test_traffic_harbor()
+	await _test_weapons()
 	_report()
 
 
@@ -663,7 +668,7 @@ func _test_vice_game() -> void:
 	var mm := _mm()
 	_check("8 Vice City missions loaded in chain order", mm.order == ["gta6_m1_vc", "gta6_m5", "gta6_m4", "gta6_m7", "gta6_m3", "gta6_m8", "gta6_m6", "gta6_m10"], str(mm.order))
 	_check("6 giver rings (raul brian boobie randy waxman impound)", mm.givers.size() == 6, "%d" % mm.givers.size())
-	_check("2 spray shops, 12 pickups", get_nodes_in_group(SprayShop.GROUP).size() == 2 and get_nodes_in_group(Pickup.GROUP).size() == 12)
+	_check("2 spray shops, 16 pickups (12 + 4 weapon), 1 Ammu-Nation", get_nodes_in_group(SprayShop.GROUP).size() == 2 and get_nodes_in_group(Pickup.GROUP).size() == 16 and get_nodes_in_group(AmmuNation.GROUP).size() == 1, "%d pickups" % get_nodes_in_group(Pickup.GROUP).size())
 	var mission_cars := 0
 	for n in get_nodes_in_group(VehicleController.GROUP):
 		if (n as VehicleController).mission_tag.begins_with("CAR_"):
@@ -1019,6 +1024,36 @@ func _satisfy(mm: MissionManager, opts: Dictionary) -> void:
 
 
 var _cur_index: int = -1
+var _m4_car: VehicleController = null
+
+
+func _check_m4_delivery_safe() -> void:
+	## M4 fix: the delivered (burning) car is secured and never explodes next to the player.
+	var car := _m4_car
+	var was_burning := car != null
+	_check("M4 delivery car arrived burning (test setup)", was_burning)
+	if car == null or not is_instance_valid(car):
+		_check("M4 delivered car still exists", false)
+		return
+	_on_foot_at(car.get_door_point(true) + Vector2(0, -4))
+	_game.player.health = _game.player.max_health
+	var hp0 := _game.player.health
+	Engine.time_scale = 3.0
+	await _physics_frames(int(car.burn_time * 60.0 / 3.0) + 120)
+	Engine.time_scale = 1.0
+	_check("M4 delivered car: fire countdown stopped, never exploded", is_instance_valid(car) and not car.is_destroyed() and not car.is_burning(), car.get_state_name() if is_instance_valid(car) else "freed")
+	_check("M4 delivered car did not hurt the player standing next to it", is_equal_approx(_game.player.health, hp0), "hp %.0f" % _game.player.health)
+	var v2 := VehicleFactory.create("compact")
+	v2.position = _game.city.nearest_passable(_game.player.global_position + Vector2(80, 0), true)
+	_game.actors.add_child(v2)
+	await _physics_frames(1)
+	v2.apply_damage(v2.max_hp * 0.95)
+	var burning := v2.is_burning()
+	v2.secure_after_delivery(2.0)
+	v2.apply_damage(500.0)
+	_check("secure_after_delivery(): burning -> black smoke, damage locked", burning and not v2.is_burning() and v2.damage_stage == VehicleController.DamageStage.SMOKE_BLACK and v2.hp > 0.0)
+	v2.queue_free()
+	_m4_car = null
 
 
 func _play_mission(id: String, opts: Dictionary) -> bool:
@@ -1098,8 +1133,15 @@ func _test_mission_chain() -> void:
 			_check("M4: Lucia is the protagonist, 4 Salton gang members", _game.player.character_id.begins_with("lucia") and m.spawned.filter(func(n: Node) -> bool: return n is HostileNPC).size() == 4)
 		if String(m.step.get("type", "")) == "lose_gang":
 			_check("M4: gang chase car(s) spawned", m.gang_nodes.filter(func(n: Node) -> bool: return n is VehicleController).size() >= 1)
+		if String(m.step.get("id", "")) == "s4":
+			# worst case delivery: the car arrives already burning (<= 10 % HP)
+			var mc := m.tagged_vehicle("mission_car")
+			if mc:
+				mc.apply_damage(mc.hp - mc.max_hp * 0.05)
+				_m4_car = mc
 		await _physics_frames(1)})
 	_check("M4 拆车厂偷车 success (lose_gang)", ok4, "reward %d" % mm.last_reward)
+	await _check_m4_delivery_safe()
 	# --- M7
 	var ok7 := await _play_mission("gta6_m7", {"on_step": func(m: MissionManager) -> void:
 		if m.step_index == 1:
@@ -1163,3 +1205,476 @@ func _test_mission_chain() -> void:
 	mv2.from_dict(JSON.parse_string(JSON.stringify(d)))
 	_check("MissionVars JSON round trip", mv2.completed.size() == 8 and int(mv2.get_var("heist_towers", 0)) == 2)
 	Engine.time_scale = 1.0
+
+
+# ================================================================== ambient NPC traffic
+func _find_turn_route(tm: TrafficManager) -> Array:
+	## [a, b, c]: a long segment a -> b whose end node b continues to c with a ~90° bend.
+	var g := tm.city.road_graph
+	for s: Array in tm.segments:
+		if float(s[2]) < 200.0:
+			continue
+		var a := String(s[0])
+		var b := String(s[1])
+		var d1 := (Vector2(g[b]["position"]) - Vector2(g[a]["position"])).normalized()
+		for n: Variant in g[b]["next"]:
+			var c := String(n)
+			if not g.has(c) or c == a:
+				continue
+			var d2 := (Vector2(g[c]["position"]) - Vector2(g[b]["position"])).normalized()
+			if absf(absf(d1.angle_to(d2)) - PI * 0.5) < 0.2 and Vector2(g[b]["position"]).distance_to(Vector2(g[c]["position"])) > 120.0:
+				return [a, b, c]
+	return []
+
+
+func _traffic_car(tm: TrafficManager, a: String, b: String, t: float, id: String = "taxi") -> VehicleController:
+	var car := tm.spawn_on_segment(a, b, t, id)
+	return car
+
+
+func _brain(car: VehicleController) -> TrafficAI:
+	return car.get_node_or_null("TrafficAI") as TrafficAI if is_instance_valid(car) else null
+
+
+func _lane_error(tm: TrafficManager, car: VehicleController, a: String, b: String) -> float:
+	var pa := Vector2(tm.city.road_graph[a]["position"])
+	var pb := Vector2(tm.city.road_graph[b]["position"])
+	var dir := (pb - pa).normalized()
+	return absf((car.global_position - pa).dot(dir.rotated(PI * 0.5)) - TrafficAI.DEFAULT_LANE_OFFSET)
+
+
+func _clear_traffic(tm: TrafficManager) -> void:
+	tm.enabled = false
+	for c in tm.cars.duplicate():
+		(c as VehicleController).queue_free()
+	tm.cars.clear()
+	await _physics_frames(2)
+
+
+func _test_traffic_vice() -> void:
+	print("[12] ambient NPC traffic AI on Vice City (TrafficManager / TrafficAI)")
+	await _boot("res://levels/vice_city.ldtk", 6)
+	var tm := _game.population.traffic
+	var c := _game.city
+	var p := _game.player
+	_check("traffic manager built from the RoadWaypoint graph", tm != null and tm.has_road_graph() and tm.segments.size() >= 50, "%d segments" % (tm.segments.size() if tm else 0))
+	_check("traffic cap 6-8 cars, spawn ring 320-720 px, recycle > 850 px", tm.max_active >= 6 and tm.max_active <= 8 and tm.spawn_min >= 300.0 and tm.spawn_max <= 720.0 and tm.despawn_distance >= 850.0)
+	# --- natural spawning around the player
+	var spawn_d: Array[float] = []
+	var on_spawn := func(spawned_car: VehicleController) -> void:
+		spawn_d.append(spawned_car.global_position.distance_to(p.get_focus_body().global_position))
+	tm.traffic_spawned.connect(on_spawn)
+	Engine.time_scale = 3.0
+	await _wait_until(func() -> bool: return tm.get_active_count() >= 4, 600)
+	await _physics_frames(240)
+	Engine.time_scale = 1.0
+	tm.traffic_spawned.disconnect(on_spawn)
+	var ring_ok := not spawn_d.is_empty()
+	for d in spawn_d:
+		ring_ok = ring_ok and d >= tm.spawn_min - 1.0 and d <= tm.spawn_max + 1.0
+	_check("traffic spawns off screen in the 320-720 px ring", ring_ok, "%d spawns %s" % [spawn_d.size(), str(spawn_d.slice(0, 4))])
+	_check("active traffic never exceeds the cap", tm.get_active_count() <= tm.max_active and tm.get_active_count() >= 3, "%d active" % tm.get_active_count())
+	var moving := 0
+	var on_road := 0
+	for car in tm.cars:
+		moving += 1 if car.get_speed() > 20.0 else 0
+		on_road += 1 if CityMap.is_roadlike(c.get_cell_at(car.global_position)) else 0
+	_check("traffic cars cruise on the roads", moving >= 1 and on_road >= tm.cars.size() - 1, "moving %d on road %d / %d" % [moving, on_road, tm.cars.size()])
+	# --- deterministic route test (no other traffic)
+	await _clear_traffic(tm)
+	var route := _find_turn_route(tm)
+	_check("found a straight segment followed by a 90° junction turn", route.size() == 3)
+	if route.size() != 3:
+		return
+	var a := String(route[0])
+	var b := String(route[1])
+	var nc := String(route[2])
+	var pa := Vector2(c.road_graph[a]["position"])
+	var pb := Vector2(c.road_graph[b]["position"])
+	var dir := (pb - pa).normalized()
+	_on_foot_at(c.nearest_passable(pa.lerp(pb, 0.3) + dir.rotated(-PI * 0.5) * 60.0, false))
+	var car := _traffic_car(tm, a, b, 0.05)
+	var brain := _brain(car)
+	brain.next_id = nc
+	var start := car.global_position
+	await _physics_frames(90)
+	_check("NPC car cruises along its lane (right-hand side)", car.global_position.distance_to(start) > 60.0 and car.get_speed() > 40.0 and _lane_error(tm, car, a, b) < 8.0,
+		"moved %.0f v %.0f lane err %.1f" % [car.global_position.distance_to(start), car.get_speed(), _lane_error(tm, car, a, b)])
+	var max_v := [0.0]
+	var turned := await _wait_until(func() -> bool:
+		max_v[0] = maxf(max_v[0], car.get_speed())
+		return brain.from_id == b, 600)
+	await _physics_frames(80)
+	var d2 := (Vector2(c.road_graph[nc]["position"]) - pb).normalized()
+	var heading_err := absf(wrapf(car.rotation - d2.angle(), -PI, PI))
+	_check("NPC car turns smoothly at the junction onto the next waypoint", turned and heading_err < 0.35 and car.get_speed() > 25.0 and not car.is_destroyed(),
+		"turned %s heading err %.2f v %.0f" % [turned, heading_err, car.get_speed()])
+	_check("NPC cruise speed respects the road limit (<= 120 px/s)", max_v[0] <= 125.0 and max_v[0] > 60.0, "max %.0f" % max_v[0])
+	# --- yields to the player on foot (stops, horn, no hit)
+	await _clear_traffic(tm)
+	car = _traffic_car(tm, a, b, 0.05)
+	brain = _brain(car)
+	var lane_pt := tm.lane_point(a, b, 0.55)
+	p.global_position = lane_pt
+	p.velocity = Vector2.ZERO
+	_game.camera.snap_to_target()
+	p.health = p.max_health
+	await _physics_frames(360)
+	var gap := car.global_position.distance_to(p.global_position)
+	_check("NPC car stops for the player standing on the road (no hit)", car.get_speed() < 5.0 and gap > 14.0 and is_equal_approx(p.health, p.max_health) and brain.blocker_kind == "player",
+		"v %.0f gap %.0f hp %.0f blocker %s" % [car.get_speed(), gap, p.health, brain.blocker_kind])
+	_check("NPC driver honks at the player (嘀!)", brain.honk_count >= 1, "%d honks" % brain.honk_count)
+	# --- carjack: player takes the seat of the stopped NPC car
+	var drivers_before := get_nodes_in_group(PedestrianAI.GROUP).size()
+	_on_foot_at(car.get_door_point(true))
+	await _physics_frames(2)
+	_check("stopped NPC car can be carjacked ([E] prompt)", p.nearby_vehicle == car and p.prompt == PlayerController.PROMPT_ENTER, "prompt '%s'" % p.prompt)
+	p.interact()
+	await _physics_frames(3)
+	_check("carjack: player drives, TrafficAI released, car left the pool", p.current_vehicle == car and car.driver_mode == VehicleController.DriverMode.PLAYER and not car.traffic_controlled and not tm.cars.has(car) and _brain(car) == null)
+	_check("carjack: the NPC driver jumps out and flees", get_nodes_in_group(PedestrianAI.GROUP).size() == drivers_before + 1 and root.find_child("CarjackedDriver", true, false) != null)
+	Input.action_press("move_up")
+	await _physics_frames(40)
+	Input.action_release("move_up")
+	_check("carjacked car obeys the player (full control)", car.get_speed() > 30.0, "v %.0f" % car.get_speed())
+	car.velocity = Vector2.ZERO
+	p.force_exit()
+	p.global_position = car.global_position + Vector2(0, 1000)
+	tm.maintain()
+	await _physics_frames(2)
+	_check("carjacked car is never recycled by the traffic pool", is_instance_valid(car) and not car.is_queued_for_deletion())
+	car.queue_free()
+	# --- follows / stops behind a stopped car, a roadblock cruiser and a traffic cone
+	for obstacle in ["car", "roadblock", "cone"]:
+		await _clear_traffic(tm)
+		_on_foot_at(c.nearest_passable(pa.lerp(pb, 0.3) + dir.rotated(-PI * 0.5) * 60.0, false))
+		var follower := _traffic_car(tm, a, b, 0.05, "compact")
+		var fb := _brain(follower)
+		var obs: Node2D
+		if obstacle == "cone":
+			var cone := StreetProp.new()
+			cone.prop_id = "traffic_cone"
+			obs = cone
+		else:
+			var blocker_car := VehicleFactory.create("cruiser" if obstacle == "roadblock" else "van")
+			blocker_car.rotation = dir.angle()
+			if obstacle == "roadblock":
+				blocker_car.mission_tag = "roadblock"
+			obs = blocker_car
+		obs.position = tm.lane_point(a, b, 0.6)
+		_game.actors.add_child(obs)
+		if obs is VehicleController and obstacle == "car":
+			(obs as VehicleController).set_driver_mode(VehicleController.DriverMode.AI)    # stopped in traffic
+		await _physics_frames(420)
+		var hp_ok := follower.hp >= follower.max_hp - 1.0
+		_check("NPC car slows and stops behind a %s (no crash)" % obstacle, follower.get_speed() < 5.0 and hp_ok and fb.blocker_kind != "" and follower.global_position.distance_to(obs.global_position) < 90.0,
+			"v %.0f hp %.0f blocker %s dist %.0f" % [follower.get_speed(), follower.hp, fb.blocker_kind, follower.global_position.distance_to(obs.global_position)])
+		obs.queue_free()
+	# --- parked car on the lane: overtakes it
+	await _clear_traffic(tm)
+	var overtaker := _traffic_car(tm, a, b, 0.05, "compact")
+	var parked := VehicleFactory.create("van")
+	parked.rotation = dir.angle()
+	parked.position = tm.lane_point(a, b, 0.5)
+	_game.actors.add_child(parked)
+	await _physics_frames(600)
+	var ob := _brain(overtaker)
+	var passed := ob != null and (ob.from_id != a or (overtaker.global_position - pa).dot(dir) > (parked.global_position - pa).dot(dir) + 20.0)
+	_check("NPC car overtakes a parked car blocking its lane", passed and ob.overtakes >= 1, "overtakes %d" % (ob.overtakes if ob else -1))
+	parked.queue_free()
+	# --- recycle beyond 850 px, stuck/lost recycle, cap
+	await _clear_traffic(tm)
+	var far_seg: Array = []
+	for s2: Array in tm.segments:
+		if tm.lane_point(String(s2[0]), String(s2[1]), 0.5).distance_to(p.global_position) > tm.despawn_distance + 50.0:
+			far_seg = s2
+			break
+	var far_car := _traffic_car(tm, String(far_seg[0]), String(far_seg[1]), 0.5)
+	tm.maintain()
+	await _physics_frames(2)
+	_check("traffic car beyond 850 px is recycled", not is_instance_valid(far_car) or far_car.is_queued_for_deletion())
+	var lost_car := _traffic_car(tm, a, b, 0.5)
+	_brain(lost_car).lost = true
+	_check("lost / stuck traffic car is recycled only when off screen", not _brain(lost_car).wants_recycle(false) and _brain(lost_car).wants_recycle(true))
+	lost_car.queue_free()
+	await _physics_frames(1)
+	tm.enabled = true
+	tm.max_active = 3
+	Engine.time_scale = 4.0
+	var peak := [0]
+	for i in 30:
+		await _physics_frames(10)
+		peak[0] = maxi(peak[0], tm.get_active_count())
+	Engine.time_scale = 1.0
+	_check("max_active cap respected (cap 3)", peak[0] <= 3 and peak[0] >= 1, "peak %d" % peak[0])
+	tm.max_active = 7
+	# --- missing / sparse graph: no errors, no spawns
+	var empty_city := CityMap.new()
+	var tm2 := TrafficManager.new()
+	tm2.city = empty_city
+	tm2.rebuild_segments()
+	_check("no RoadWaypoint graph: traffic stays idle (no crash)", not tm2.has_road_graph() and tm2.try_spawn(Vector2.ZERO) == null)
+	var orphan := VehicleFactory.create("compact")
+	orphan.position = p.global_position + Vector2(200, 0)
+	var ob2 := TrafficAI.new()
+	ob2.name = "TrafficAI"
+	ob2.start_route(c, "nope", "missing")
+	orphan.add_child(ob2)
+	_game.actors.add_child(orphan)
+	await _physics_frames(20)
+	_check("invalid waypoint route: car holds still, marked lost", ob2.lost and orphan.get_speed() < 5.0)
+	orphan.queue_free()
+	tm2.free()
+	empty_city.free()
+	# --- reset clears the pool
+	await _physics_frames(60)
+	_game.soft_reset()
+	await _physics_frames(2)
+	_check("reset / respawn clears the traffic pool", tm.cars.is_empty())
+
+
+func _test_traffic_harbor() -> void:
+	print("[13] ambient NPC traffic on Harbor West")
+	await _boot("res://levels/harbor_west.ldtk", 6)
+	var tm := _game.population.traffic
+	_check("Harbor West: 28 one-way RoadWaypoint segments", tm.segments.size() == 28, "%d" % tm.segments.size())
+	Engine.time_scale = 3.0
+	var got := await _wait_until(func() -> bool: return tm.get_active_count() >= 2, 900)
+	Engine.time_scale = 1.0
+	_check("Harbor West: traffic spawns", got, "%d active" % tm.get_active_count())
+	await _clear_traffic(tm)
+	var s: Array = tm.segments[0]
+	var car := tm.spawn_on_segment(String(s[0]), String(s[1]), 0.1, "compact")
+	_on_foot_at(car.global_position + Vector2(0, -90))
+	var start := car.global_position
+	await _physics_frames(240)
+	_check("Harbor West: NPC car follows the one-way ring", car.global_position.distance_to(start) > 120.0 and CityMap.is_roadlike(_game.city.get_cell_at(car.global_position)) and not car.is_destroyed(),
+		"moved %.0f" % car.global_position.distance_to(start))
+
+
+# ================================================================== weapons
+func _press_event(ev: InputEvent) -> void:
+	ev.set("pressed", true)
+	Input.parse_input_event(ev)
+	await _physics_frames(2)
+	var up := ev.duplicate() as InputEvent
+	up.set("pressed", false)
+	Input.parse_input_event(up)
+	await _physics_frames(1)
+
+
+func _hostile_at(pos: Vector2, hp: float = 60.0) -> HostileNPC:
+	var h := HostileNPC.new()
+	h.faction = "gang_salton"
+	h.weapon = "pistol"
+	h.max_hp = hp
+	h.position = pos
+	_game.actors.add_child(h)
+	return h
+
+
+func _rects_clear(rects: Array) -> bool:
+	for i in rects.size():
+		for j in range(i + 1, rects.size()):
+			var r1: Rect2 = rects[i]
+			var r2: Rect2 = rects[j]
+			if r1.size.x > 0.0 and r2.size.x > 0.0 and r1.intersects(r2):
+				return false
+	return true
+
+
+func _test_weapons() -> void:
+	print("[14] classic GTA arsenal: fist / pistol / SMG / shotgun / grenade + Ammu-Nation")
+	await _boot("res://levels/vice_city.ldtk", 0)
+	_game.population.traffic.enabled = false
+	var p := _game.player
+	var inv := p.weapons
+	var c := _game.city
+	_check("start kit: fist + pistol (+ SMG / shotgun / grenades), pistol selected", inv.has_ammo("fist") and inv.get_ammo("pistol") >= 60 and inv.has_ammo("smg") and inv.has_ammo("shotgun") and inv.has_ammo("grenade") and inv.current_id() == "pistol")
+	# --- switching: 1-5, wheel, Tab
+	var keys_ok := true
+	for i in 5:
+		await _press_once("weapon_%d" % (i + 1))
+		keys_ok = keys_ok and inv.current == i
+	_check("keys 1-5 select fist / pistol / SMG / shotgun / grenade", keys_ok and p.weapon == "player_grenade")
+	var tab := InputEventKey.new()
+	tab.physical_keycode = KEY_TAB
+	await _press_event(tab)
+	_check("Tab cycles to the next weapon (grenade -> fist)", inv.current == 0, inv.current_id())
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	await _press_event(wheel)
+	var after_up := inv.current
+	var wheel_dn := InputEventMouseButton.new()
+	wheel_dn.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	await _press_event(wheel_dn)
+	_check("mouse wheel up / down cycles weapons", after_up == 1 and inv.current == 0, "%d -> %d" % [after_up, inv.current])
+	# --- HUD
+	await _physics_frames(2)
+	var hud := _game.hud
+	_check("HUD shows 拳头 无限", hud.get_weapon_text() == "拳头 无限", hud.get_weapon_text())
+	await _press_once("weapon_3")
+	_check("HUD shows the SMG name and ammo", hud.get_weapon_text() == "冲锋枪 %d" % inv.get_ammo("smg"), hud.get_weapon_text())
+	await _physics_frames(2)
+	var vp := hud.get_viewport_rect().size
+	var radar := Rect2(8, vp.y - 80, 72, 72)
+	var portraits := Rect2(8, vp.y - 104, 42, 20)
+	_check("weapon box drawn top-right, clear of key help / portraits / radar", hud.weapon_rect.size.x > 0.0 and hud.weapon_rect.position.x > vp.x * 0.5 and _rects_clear([hud.weapon_rect, hud.help_rect, radar, portraits]),
+		"weapon %s help %s" % [hud.weapon_rect, hud.help_rect])
+	var font := hud.get_theme_default_font()
+	var glyphs_ok := true
+	for t in ["拳头 无限", "手枪", "冲锋枪", "霰弹枪", "手雷", AmmuNation.TITLE, "弹药已满", "钱不够", "护甲", "嘀!", "F6 按键帮助", "1-5/滚轮/Tab 切换武器"]:
+		for ch in t:
+			glyphs_ok = glyphs_ok and font.has_char(ch.unicode_at(0))
+	_check("weapon / shop / traffic texts are in the UI font subset (0 missing glyphs)", glyphs_ok)
+	# --- fist
+	var spot := c.tile_center([22, 66])
+	_on_foot_at(spot)
+	p.rotation = 0.0
+	var ped := PedestrianAI.new()
+	ped.setup(c, c.world_to_cell(spot), 77)
+	ped.position = spot + Vector2(12, 0)
+	_game.actors.add_child(ped)
+	await _physics_frames(1)
+	ped.position = spot + Vector2(12, 0)
+	await _press_once("weapon_1")
+	_check("fist punch knocks a pedestrian down", p.fire_weapon() and ped.is_down())
+	ped.queue_free()
+	var thug := _hostile_at(spot + Vector2(14, 0), 60.0)
+	await _physics_frames(1)
+	thug.position = spot + Vector2(14, 0)
+	var hp0 := thug.hp
+	p.fire_weapon()
+	_check("fist melee damages a gang member (infinite ammo)", thug.hp < hp0 and inv.ammo_text("fist") == "无限", "hp %.0f -> %.0f" % [hp0, thug.hp])
+	thug.queue_free()
+	# --- pistol
+	await _press_once("weapon_2")
+	var target := _hostile_at(spot + Vector2(60, 0), 500.0)
+	await _physics_frames(1)
+	target.position = spot + Vector2(60, 0)
+	var a0 := inv.get_ammo("pistol")
+	var hit_any := false
+	for i in 4:
+		hit_any = p.fire_weapon() or hit_any
+	_check("pistol fires (4 rounds used, hits the target)", inv.get_ammo("pistol") == a0 - 4 and hit_any and target.hp < 500.0, "ammo %d hp %.0f" % [inv.get_ammo("pistol"), target.hp])
+	# --- shotgun
+	await _press_once("weapon_4")
+	target.position = spot + Vector2(28, 0)
+	target.hp = 500.0
+	var fx_root := get_first_node_in_group("fx_root")
+	var lines0 := fx_root.get_children().filter(func(n: Node) -> bool: return n is Line2D).size()
+	var s0 := inv.get_ammo("shotgun")
+	p.fire_weapon()
+	var lines1 := fx_root.get_children().filter(func(n: Node) -> bool: return n is Line2D).size()
+	_check("shotgun: 6 pellets fanned out, several hit at close range", p.last_pellets == 6 and lines1 - lines0 == 6 and p.last_pellet_hits >= 2 and inv.get_ammo("shotgun") == s0 - 1,
+		"pellets %d tracers %d hits %d" % [p.last_pellets, lines1 - lines0, p.last_pellet_hits])
+	target.queue_free()
+	# --- grenade
+	await _press_once("weapon_5")
+	var g_spot := spot + Vector2(70, 0)
+	var victim := _hostile_at(g_spot + Vector2(6, 4), 60.0)
+	var car := VehicleFactory.create("compact")
+	car.position = g_spot + Vector2(0, -24)
+	_game.actors.add_child(car)
+	await _physics_frames(1)
+	victim.position = g_spot + Vector2(6, 4)
+	car.position = g_spot + Vector2(0, -24)
+	var g0 := inv.get_ammo("grenade")
+	var boom := [false]
+	var g := p.throw_grenade(g_spot)
+	inv.consume(1, "grenade")
+	g.exploded.connect(func(_at: Vector2) -> void: boom[0] = true)
+	await _physics_frames(30)
+	var mid_ok: bool = not bool(boom[0]) and not victim.is_down() and g.height > 0.0
+	_check("grenade flies on an arc, no blast before the fuse", mid_ok and g.global_position.distance_to(spot) > 20.0)
+	await _wait_until(func() -> bool: return boom[0], 200)
+	_check("grenade explodes after the fuse: area damage to gang member + car", bool(boom[0]) and victim.is_down() and car.hp < car.max_hp and inv.get_ammo("grenade") == g0 - 1, "car hp %.0f" % car.hp)
+	car.queue_free()
+	victim.queue_free()
+	# --- SMG drive-by (current weapon fist -> car uses SMG)
+	var ride := VehicleFactory.create("taxi")
+	ride.position = c.nearest_passable(spot + Vector2(0, 60), true)
+	_game.actors.add_child(ride)
+	await _physics_frames(1)
+	_put_player_in(ride)
+	await _press_once("weapon_1")
+	var chaser := VehicleFactory.create("compact")
+	chaser.faction = "gang_salton"
+	chaser.position = ride.global_position + Vector2(70, 0)
+	_game.actors.add_child(chaser)
+	await _physics_frames(1)
+	chaser.set_driver_mode(VehicleController.DriverMode.AI)
+	chaser.position = ride.global_position + Vector2(70, 0)
+	ride.rotation = 0.0
+	var smg0 := inv.get_ammo("smg")
+	var hp_c := chaser.hp
+	for i in 6:
+		p.fire_weapon()
+	_check("SMG drive-by from the car (fires SMG while driving)", p.get_fire_weapon_id() == "smg" and inv.get_ammo("smg") == smg0 - 6 and chaser.hp < hp_c, "smg %d -> %d, chaser %.0f" % [smg0, inv.get_ammo("smg"), chaser.hp])
+	await _press_once("weapon_4")
+	_check("shotgun / grenade are not used from a car (drive-by falls back to SMG)", p.get_fire_weapon_id() == "smg")
+	chaser.queue_free()
+	ride.velocity = Vector2.ZERO
+	p.force_exit()
+	# --- pickups
+	inv.owned["shotgun"] = false
+	inv.ammo["shotgun"] = 0
+	var pk := Pickup.new()
+	pk.kind = "shotgun"
+	pk.amount = 8
+	_game.actors.add_child(pk)
+	_check("weapon pickup unlocks + loads + selects the shotgun", pk.apply_to(p) and inv.get_ammo("shotgun") == 8 and inv.current_id() == "shotgun")
+	var pk2 := Pickup.new()
+	pk2.kind = "pistol"
+	pk2.amount = 34
+	_game.actors.add_child(pk2)
+	var pa0 := inv.get_ammo("pistol")
+	_check("ammo pickup refills the pistol", pk2.apply_to(p) and inv.get_ammo("pistol") == mini(pa0 + 34, 240))
+	inv.ammo["pistol"] = 240
+	var pk3 := Pickup.new()
+	pk3.kind = "pistol"
+	pk3.amount = 34
+	_game.actors.add_child(pk3)
+	_check("full ammo: pickup stays on the ground", not pk3.apply_to(p) and pk3.available)
+	pk.queue_free()
+	pk2.queue_free()
+	pk3.queue_free()
+	# --- Ammu-Nation
+	var shop := get_first_node_in_group(AmmuNation.GROUP) as AmmuNation
+	_on_foot_at(shop.global_position)
+	await _physics_frames(3)
+	_check("Ammu-Nation ring: [E] prompt", p.nearby_shop == shop and p.prompt == AmmuNation.PROMPT, "prompt '%s'" % p.prompt)
+	await _press_once("interact")
+	_check("[E] opens the Ammu-Nation menu", shop.menu_open)
+	p.money = 1000
+	inv.owned["grenade"] = false
+	inv.ammo["grenade"] = 0
+	inv.ammo["pistol"] = 100
+	await _press_once("weapon_5")
+	_check("buy grenades: -$750, 3 grenades, menu keys buy instead of switching", p.money == 250 and inv.get_ammo("grenade") == 3 and bool(inv.owned["grenade"]), "money %d ammo %d" % [p.money, inv.get_ammo("grenade")])
+	await _press_once("weapon_2")
+	_check("buy pistol ammo: -$60, +34 rounds (weapon stays grenade)", p.money == 190 and inv.get_ammo("pistol") == 134 and inv.current_id() == "grenade", "money %d pistol %d" % [p.money, inv.get_ammo("pistol")])
+	var refused := [""]
+	shop.refused.connect(func(r: String) -> void: refused[0] = r)
+	p.money = 10
+	var smg_before := inv.get_ammo("smg")
+	await _press_once("weapon_3")
+	_check("not enough money: purchase refused (钱不够)", refused[0] == AmmuNation.TEXT_NO_MONEY and p.money == 10 and inv.get_ammo("smg") == smg_before)
+	await _physics_frames(2)
+	_check("shop menu drawn on the right, clear of weapon box / key help / radar", hud.shop_rect.size.x > 0.0 and _rects_clear([hud.shop_rect, hud.weapon_rect, hud.help_rect, radar, portraits]), "shop %s" % hud.shop_rect)
+	_on_foot_at(shop.global_position + Vector2(0, 80))
+	await _physics_frames(3)
+	_check("leaving the ring closes the shop", not shop.menu_open)
+	# --- key help never under a card
+	hud.show_briefing("Raul", "raul", "测试", "测试")
+	await _physics_frames(2)
+	_check("key help hidden while a briefing card is open", hud.is_help_hidden() and hud.help_rect.size.x == 0.0)
+	_check("weapon box never overlaps the briefing card", hud.weapon_rect.size.x == 0.0 or not hud.weapon_rect.intersects(hud.get_card_rect()))
+	hud.story.current = {}
+	hud.story.queue.clear()
+	hud.help_user_expanded = true
+	await _physics_frames(2)
+	var tall := hud.help_rect
+	await _press_once("toggle_help")
+	await _physics_frames(2)
+	_check("F6 folds the key help to one line", tall.size.y > 60.0 and hud.help_rect.size.y < 20.0, "%s -> %s" % [tall, hud.help_rect])

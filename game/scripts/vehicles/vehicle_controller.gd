@@ -68,6 +68,10 @@ const DAMAGE_NAMES := ["Intact", "Intact", "DamagedSmoke", "DamagedSmoke", "Burn
 @export var mission_tag: String = ""
 ## True after a spray shop respray (M1 delivery condition).
 var sprayed: bool = false
+## Driven by a TrafficAI civilian brain (ambient traffic): the player may carjack it.
+var traffic_controlled: bool = false
+## Seconds during which apply_damage() is ignored (secured mission delivery, see secure_after_delivery).
+var damage_lock: float = 0.0
 ## Passengers riding along (AI partner / Raul), they leave when the car explodes.
 var passengers: Array[Node] = []
 var _water_check: float = 0.0
@@ -224,7 +228,9 @@ func set_ai_input(throttle: float, steer: float, handbrake: bool = false) -> voi
 
 func can_be_entered() -> bool:
 	## Parked (or abandoned) and not wrecked; design: target speed <= 40 px/s.
-	return driver_mode == DriverMode.NONE and damage_stage != DamageStage.EXPLODED and absf(get_forward_speed()) <= 40.0
+	## Ambient traffic (TrafficAI civilian driver) can be carjacked under the same speed rule.
+	var free_seat := driver_mode == DriverMode.NONE or (driver_mode == DriverMode.AI and traffic_controlled)
+	return free_seat and damage_stage != DamageStage.EXPLODED and absf(get_forward_speed()) <= 40.0
 
 
 func is_destroyed() -> bool:
@@ -281,6 +287,25 @@ func respray(new_color: Color) -> void:
 	repair()
 
 
+func secure_after_delivery(lock_time: float = 4.0) -> void:
+	## Mission hand-over (M4 / kept mission cars): a burning wreck must not blow up next to
+	## the player once delivered. Stops the fire countdown (back to black smoke, HP floored
+	## just above the burning threshold) and ignores damage for `lock_time` seconds.
+	if damage_stage == DamageStage.EXPLODED:
+		return
+	if damage_stage == DamageStage.BURNING:
+		hp = maxf(hp, ceilf(max_hp * 0.12))
+		_burn_timer = 0.0
+		modulate = Color.WHITE
+		_set_stage(DamageStage.SMOKE_BLACK)
+	damage_lock = maxf(damage_lock, lock_time)
+	force_brake = false
+
+
+func is_burning() -> bool:
+	return damage_stage == DamageStage.BURNING
+
+
 func repair() -> void:
 	hp = max_hp
 	_burn_timer = 0.0
@@ -291,6 +316,7 @@ func repair() -> void:
 # ---------------------------------------------------------------- simulation
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	damage_lock = maxf(0.0, damage_lock - delta)
 	_read_input()
 	_simulate(delta)
 	_update_damage(delta)
@@ -440,7 +466,7 @@ func _handle_collisions(pre_velocity: Vector2) -> void:
 
 func apply_damage(amount: float) -> void:
 	## HP no longer changes once Burning (design 02 §2.3).
-	if amount <= 0.0 or damage_stage >= DamageStage.BURNING:
+	if amount <= 0.0 or damage_stage >= DamageStage.BURNING or damage_lock > 0.0:
 		return
 	hp = maxf(0.0, hp - amount)
 	var r := get_health_ratio()

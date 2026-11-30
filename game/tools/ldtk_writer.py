@@ -33,6 +33,7 @@ ENTITY_DEFS = {
     "RoadWaypoint": ("RoadGraph", 8, 8, (0.5, 0.5), "#F8E04A", [("next", "Array<EntityRef>"), ("speed_limit", "Int"), ("node_id", "String"), ("causeway", "Bool")]),
     "Prop": ("Props", 16, 16, (0.5, 0.5), "#8B8B9C", [("prop_id", "String"), ("angle_deg", "Float"), ("variant", "String"), ("prop_tag", "String")]),
     "Building": ("BuildingFootprint", 48, 48, (0.0, 0.0), "#9A4E2A", [("building_id", "String"), ("angle_deg", "Float"), ("layers", "Int"), ("overhead", "Bool"), ("bake", "Bool"), ("landmark_id", "String"), ("color", "String")]),
+    "AmmuNation": ("Entities", 16, 16, (0.5, 0.5), "#E8A23C", [("shop_id", "String"), ("door_angle_deg", "Float")]),
 }
 
 RESIZABLE = {"Building", "Zone", "MissionTarget", "SprayShop"}

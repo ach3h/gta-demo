@@ -1,12 +1,14 @@
 class_name Pickup
 extends Node2D
-## Collectable (LDtk `Pickup`, gta6/01 §6.3): pistol / smg (weapon), armor, medkit, cash.
+## Collectable (LDtk `Pickup`, gta6/01 §6.3): pistol / smg / shotgun / grenade (weapon +
+## ammo into the WeaponInventory, `amount` = rounds), armor, medkit, cash.
 ## Collected on foot or by car within 12 px; respawns after `respawn_sec`.
 
 signal collected(kind: String, amount: int)
 
 const GROUP := "pickups"
-const COLORS := {"pistol": GBAPalette.SILVER, "smg": GBAPalette.STEEL, "armor": GBAPalette.SKY, "medkit": GBAPalette.RED_L, "cash": GBAPalette.LIME}
+const COLORS := {"pistol": GBAPalette.SILVER, "smg": GBAPalette.STEEL, "shotgun": GBAPalette.ORANGE, "grenade": GBAPalette.GREEN,
+	"armor": GBAPalette.SKY, "medkit": GBAPalette.RED_L, "cash": GBAPalette.LIME}
 
 @export var kind: String = "cash"
 @export var amount: int = 100
@@ -48,10 +50,14 @@ func apply_to(p: PlayerController) -> bool:
 			p.health = minf(p.max_health, p.health + amount)
 		"cash":
 			p.add_money(amount)
-		"smg":
-			p.weapon = "player_smg"
+		"pistol", "smg", "shotgun", "grenade":
+			var was_owned := bool(p.weapons.owned.get(kind, false))
+			if not p.weapons.give(kind, amount if amount > 0 else int(WeaponInventory.def(kind)["pack"])):
+				return false
+			if not was_owned:
+				p.select_weapon(WeaponInventory.SLOTS.find(kind))
 		_:
-			p.weapon = "player_pistol" if p.weapon == "" else p.weapon
+			return false
 	available = false
 	visible = false
 	_timer = respawn_sec
@@ -66,3 +72,5 @@ func _draw() -> void:
 	draw_rect(Rect2(-3, -3 + bob, 6, 6), col)
 	if kind == "cash":
 		draw_rect(Rect2(-1, -2 + bob, 2, 4), GBAPalette.GREEN)
+	elif WeaponInventory.DEFS.has(kind):
+		WeaponIcons.draw_icon(self, kind, Vector2(-4, -9 + bob), GBAPalette.INK)

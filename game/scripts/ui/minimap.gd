@@ -75,11 +75,13 @@ func _blip(world: Vector2, focus: Vector2, col: Color, clamp_edge: bool, sz: int
 
 
 func _draw_blips(focus: Vector2) -> void:
-	## Spray shops (magenta), mission givers (yellow squares), active objective (blinking
+	## Spray shops (magenta), Ammu-Nation (orange), mission givers (yellow squares), active objective (blinking
 	## yellow, clamped to the edge), hostile gang units (red).
 	for node in get_tree().get_nodes_in_group(SprayShop.GROUP):
 		var sh := node as SprayShop
 		_blip(sh.global_position, focus, GBAPalette.MAGENTA if sh.refuse_text == "" else GBAPalette.SLATE, false, 4)
+	for node in get_tree().get_nodes_in_group(AmmuNation.GROUP):
+		_blip((node as Node2D).global_position, focus, GBAPalette.ORANGE, false, 4)
 	if missions == null:
 		return
 	if missions.state == MissionManager.State.IDLE:

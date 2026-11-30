@@ -2,6 +2,7 @@ class_name PopulationManager
 extends Node
 ## Keeps the street alive: maintains a pedestrian population around the player and
 ## dispatches / recalls police cars according to the wanted level. Also detects BUSTED.
+## Owns the ambient civilian TrafficManager (child node "Traffic").
 
 signal police_spawned(car: VehicleController)
 signal busted
@@ -25,12 +26,16 @@ signal busted
 @export var police_faction: String = "vcpd"
 ## Extra swat_van dispatch when wanted >= 3 (M10 emergency ending).
 @export var swat_at_three_stars: bool = false
+## Ambient civilian traffic on the RoadWaypoint graph (TrafficManager / TrafficAI).
+@export var traffic_enabled: bool = true
+@export var traffic_max_active: int = 7
 
 var city: CityMap
 var player: PlayerController
 var actors: Node2D
 var wanted: WantedManager
 var police_cars: Array[VehicleController] = []
+var traffic: TrafficManager
 var rng := RandomNumberGenerator.new()
 
 var _ped_timer: float = 0.0
@@ -47,6 +52,12 @@ func setup(map: CityMap, p: PlayerController, actor_root: Node2D, wm: WantedMana
 	rng.seed = 4242
 	for i in pedestrian_count:
 		spawn_pedestrian(true)
+	traffic = TrafficManager.new()
+	traffic.name = "Traffic"
+	traffic.enabled = traffic_enabled
+	traffic.max_active = traffic_max_active
+	add_child(traffic)
+	traffic.setup(map, p, actor_root)
 
 
 func _physics_process(delta: float) -> void:

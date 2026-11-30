@@ -87,6 +87,11 @@ func build_world() -> void:
 		shop.position = e["position"]
 		shop.cost = int(e["fields"].get("cost", e["fields"].get("price", 100)))
 		add_spray_shop(shop)
+	for e: Dictionary in city.get_entities("AmmuNation"):
+		var gun_shop := AmmuNation.new()
+		gun_shop.shop_id = String(e["fields"].get("shop_id", "AMMU"))
+		gun_shop.position = e["position"]
+		add_ammu_nation(gun_shop)
 	for e: Dictionary in city.get_entities("Pickup"):
 		var pk := Pickup.new()
 		pk.kind = String(e["fields"].get("kind", "cash"))
@@ -138,6 +143,7 @@ func build_world() -> void:
 	population.setup(city, player, actors, wanted)
 	population.busted.connect(_on_busted)
 	population.police_spawned.connect(_wire_vehicle)
+	population.traffic.traffic_spawned.connect(_wire_vehicle)
 
 	roadblocks = RoadblockManager.new()
 	roadblocks.name = "Roadblocks"
@@ -184,6 +190,21 @@ func add_spray_shop(shop: SprayShop) -> void:
 	shop.sprayed.connect(_on_sprayed)
 	if missions and not shop.sprayed.is_connected(missions.on_vehicle_sprayed):
 		shop.sprayed.connect(missions.on_vehicle_sprayed)
+
+
+func add_ammu_nation(shop: AmmuNation) -> void:
+	actors.add_child(shop)
+	shop.purchased.connect(_on_ammu_purchased)
+	shop.refused.connect(_on_ammu_refused)
+
+
+func _on_ammu_purchased(item: String, cost: int) -> void:
+	var item_name := "护甲" if item == "armor" else String(WeaponInventory.def(item)["name"])
+	hud.notify("%s  -$%d" % [item_name, cost], 1.5)
+
+
+func _on_ammu_refused(reason: String) -> void:
+	hud.notify(reason, 1.5)
 
 
 func spawn_vehicle(e: Dictionary, art_variant: String = "") -> VehicleController:
@@ -352,6 +373,8 @@ func _respawn(kind: String) -> void:
 	player.health = player.max_health
 	_wasted = false
 	wanted.clear()
+	if population and population.traffic:
+		population.traffic.clear()
 	camera.set_target(player, true)
 	if companion and companion.process_mode != Node.PROCESS_MODE_DISABLED:
 		if companion.is_in_vehicle():

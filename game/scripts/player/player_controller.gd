@@ -7,6 +7,10 @@ extends CharacterBody2D
 ## stats per gta6/02 §4), body armour (absorbs damage first), wallet, pistol (J / Ctrl /
 ## left mouse: auto-aims the nearest hostile in a 60° cone, drive-by too) and a hold
 ## `interact` meter used by robbery / plant / spray steps.
+## Classic GTA arsenal (WeaponInventory): 1 拳头 / 2 手枪 / 3 冲锋枪 / 4 霰弹枪 / 5 手雷,
+## selected with 1-5, mouse wheel or Tab; pistol + SMG fire from a car (drive-by: the
+## current weapon if it can, otherwise the best drive-by gun with ammo). Ammu-Nation: [E]
+## inside its ring opens the shop, 1-5 then buy instead of switching.
 
 signal prompt_changed(text: String)
 signal entered_vehicle(vehicle: VehicleController)
@@ -15,6 +19,8 @@ signal health_changed(value: float)
 signal money_changed(value: int, delta: int)
 signal character_changed(id: String)
 signal fired(target: Node)
+signal weapon_changed(id: String)
+signal grenade_thrown(grenade: Grenade)
 
 const PROMPT_ENTER := "[E] 上车"
 const PROMPT_EXIT := "[E] 下车"
@@ -38,8 +44,14 @@ const PROMPT_SLOW := "先减速再下车"
 var health: float = 100.0
 var armor: float = 0.0
 var money: int = 0
+## Combat.WEAPONS id of the selected weapon (kept in sync with `weapons`).
 var weapon: String = "player_pistol"
 var weapon_enabled: bool = true
+var weapons: WeaponInventory = WeaponInventory.new()
+var nearby_shop: AmmuNation
+## Number of pellets / tracers of the last shotgun blast and hits (tests, HUD flash).
+var last_pellets: int = 0
+var last_pellet_hits: int = 0
 var visual: ActorVisual
 var _shot_cooldown: float = 0.0
 var current_vehicle: VehicleController
@@ -74,6 +86,8 @@ func _ready() -> void:
 	visual.name = "Visual"
 	add_child(visual)
 	set_character(character_id)
+	weapons.changed.connect(_on_weapon_slot_changed)
+	_sync_weapon()
 
 
 func set_character(id: String) -> void:
@@ -117,9 +131,12 @@ func _physics_process(delta: float) -> void:
 		_walk(delta)
 		nearby_vehicle = find_nearby_vehicle()
 	_update_pending_exit(delta)
+	nearby_shop = null if current_vehicle else AmmuNation.find_near(get_tree(), global_position)
+	if input_enabled:
+		_handle_weapon_keys()
 	_shot_cooldown = maxf(0.0, _shot_cooldown - delta)
 	if input_enabled and weapon_enabled and Input.is_action_pressed("fire") and _shot_cooldown <= 0.0:
-		shoot()
+		fire_weapon()
 	_blocked_timer = maxf(0.0, _blocked_timer - delta)
 	if input_enabled and Input.is_action_just_pressed("interact"):
 		interact()
@@ -145,11 +162,191 @@ func _set_walk_frame(frame: int) -> void:
 
 
 # ---------------------------------------------------------------- weapon
-func find_aim_target() -> Node2D:
+func _handle_weapon_keys() -> void:
+	var shop_open := nearby_shop != null and nearby_shop.menu_open
+	for i in WeaponInventory.SLOTS.size():
+		if Input.is_action_just_pressed("weapon_%d" % (i + 1)):
+			if shop_open:
+				nearby_shop.buy_slot(i, self)
+			else:
+				select_weapon(i)
+	if Input.is_action_just_pressed("weapon_next"):
+		weapons.cycle(1)
+	if Input.is_action_just_pressed("weapon_prev"):
+		weapons.cycle(-1)
+
+
+func select_weapon(slot: int) -> bool:
+	var ok := weapons.select(slot)
+	if not ok:
+		_show_blocked("没有这把武器" if not bool(weapons.owned.get(WeaponInventory.SLOTS[clampi(slot, 0, 4)], false)) else "没有弹药")
+	return ok
+
+
+func _on_weapon_slot_changed(_slot: int) -> void:
+	_sync_weapon()
+
+
+func _sync_weapon() -> void:
+	weapon = weapons.combat_id()
+	weapon_changed.emit(weapons.current_id())
+
+
+func get_fire_weapon_id() -> String:
+	## WeaponInventory id that the fire button uses right now ("" = cannot fire).
+	var id := weapons.current_id()
+	if not is_driving():
+		return id if weapons.has_ammo(id) else "fist"
+	if bool(WeaponInventory.def(id)["drive_by"]) and weapons.has_ammo(id):
+		return id
+	for alt: String in ["smg", "pistol"]:
+		if weapons.has_ammo(alt):
+			return alt
+	return ""
+
+
+func fire_weapon() -> bool:
+	## Fire button: melee swing / gunshot / shotgun blast / grenade throw. Returns true on a hit
+	## (grenade: true when thrown).
+	var id := get_fire_weapon_id()
+	if id == "":
+		_shot_cooldown = 0.3
+		_show_blocked("车内只能用手枪 / 冲锋枪")
+		return false
+	var cid := String(WeaponInventory.def(id)["combat_id"])
+	var w := Combat.weapon(cid)
+	_shot_cooldown = float(w["interval"])
+	if id != "fist" and not weapons.consume(1, id):
+		return false
+	match id:
+		"fist":
+			return melee()
+		"shotgun":
+			return shoot_shotgun() > 0
+		"grenade":
+			return throw_grenade() != null
+	return shoot(cid)
+
+
+func melee() -> bool:
+	## Punch: nearest hostile / pedestrian in front (cone, short reach). Pedestrians go down.
+	var w := Combat.weapon("player_fist")
+	var fwd := Vector2.RIGHT.rotated(global_rotation)
+	var best: Node2D = null
+	var best_d := INF
+	for group in [HostileNPC.GROUP, PedestrianAI.GROUP]:
+		for node in get_tree().get_nodes_in_group(group):
+			var n := node as Node2D
+			if n == null or (n.has_method("is_down") and bool(n.call("is_down"))):
+				continue
+			var to := n.global_position - global_position
+			var d := to.length()
+			if d > float(w["range"]) or (d > 4.0 and absf(fwd.angle_to(to)) > deg_to_rad(float(w["cone_deg"]) * 0.5)):
+				continue
+			if d < best_d:
+				best_d = d
+				best = n
+	if best == null:
+		fired.emit(null)
+		return false
+	var killed := bool(best.call("apply_damage", float(w["damage"]))) if best.has_method("apply_damage") else false
+	if best is PedestrianAI or killed:
+		if best.has_method("knock_down") and not (best is HostileNPC and not killed):
+			best.call("knock_down", (best.global_position - global_position).normalized() * float(w["push"]), true)
+	if best is HostileNPC and (best as HostileNPC).is_police():
+		var wm := WantedManager.find(get_tree())
+		if wm:
+			wm.report_crime("shoot_police")
+	fired.emit(best)
+	return true
+
+
+func shoot_shotgun() -> int:
+	## Shotgun: `pellets` tracers fanned over `spread_deg`; each pellet hits the closest
+	## target whose silhouette (8 px) it passes. Returns the number of pellet hits.
+	var w := Combat.weapon("player_shotgun")
+	var body := get_focus_body()
+	var from := body.global_position
+	var aim := find_aim_target("player_shotgun")
+	var base := Vector2.RIGHT.rotated(body.global_rotation)
+	if aim and from.distance_to(aim.global_position) <= float(w["range"]):
+		base = (aim.global_position - from).normalized()
+	var targets: Array[Node2D] = []
+	for node in get_tree().get_nodes_in_group(HostileNPC.GROUP):
+		var h := node as HostileNPC
+		if h and not h.is_down():
+			targets.append(h)
+	for node in get_tree().get_nodes_in_group(VehicleController.GROUP):
+		var v := node as VehicleController
+		if v != current_vehicle and v.driver_mode == VehicleController.DriverMode.AI and v.faction != "" and not v.is_destroyed():
+			targets.append(v)
+	var n := int(w["pellets"])
+	var spread := deg_to_rad(float(w["spread_deg"]))
+	var hits := 0
+	var hit_police := false
+	for i in n:
+		var a := -spread * 0.5 + spread * (float(i) + randf_range(0.2, 0.8)) / float(n)
+		var dir := base.rotated(a)
+		var end := from + dir * float(w["range"])
+		var victim: Node2D = null
+		var vd := INF
+		for t in targets:
+			var rel := t.global_position - from
+			var along := rel.dot(dir)
+			var r := 10.0 if t is VehicleController else 6.0
+			if along <= 0.0 or along > float(w["range"]) or absf(rel.dot(dir.orthogonal())) > r:
+				continue
+			if along < vd and Combat.has_line_of_sight(get_world_2d(), from, t.global_position):
+				vd = along
+				victim = t
+		if victim:
+			end = from + dir * vd
+			if randf() < float(w["chance"]):
+				hits += 1
+				if victim is VehicleController:
+					(victim as VehicleController).apply_damage(float(w["damage"]) * 2.0)
+				else:
+					victim.call("apply_damage", float(w["damage"]))
+				hit_police = hit_police or (victim is VehicleController and (victim as VehicleController).is_police) or (victim is HostileNPC and (victim as HostileNPC).is_police())
+		Combat.spawn_tracer(self, from, end)
+	last_pellets = n
+	last_pellet_hits = hits
+	var wm := WantedManager.find(get_tree())
+	if wm and hit_police:
+		wm.report_crime("shoot_police")
+	fired.emit(aim)
+	return hits
+
+
+func throw_grenade(at: Variant = null) -> Grenade:
+	## Lob a grenade towards `at` (default: the aimed target, else straight ahead, max range).
+	var w := Combat.weapon("player_grenade")
+	var from := global_position
+	var to: Vector2
+	if at != null:
+		to = Vector2(at)
+	else:
+		var aim := find_aim_target("player_grenade")
+		to = aim.global_position if aim else from + Vector2.RIGHT.rotated(global_rotation) * float(w["range"])
+	if from.distance_to(to) > float(w["range"]):
+		to = from + (to - from).normalized() * float(w["range"])
+	var g := Grenade.new()
+	g.name = "Grenade"
+	g.fuse = float(w["fuse"])
+	g.radius = float(w["radius"])
+	g.damage = float(w["damage"])
+	var host: Node = get_tree().get_first_node_in_group("fx_root")
+	(host if host else get_parent()).add_child(g)
+	g.throw_from(from, to, self)
+	grenade_thrown.emit(g)
+	return g
+
+
+func find_aim_target(combat_id: String = "") -> Node2D:
 	## Nearest hostile (gang / police on foot, chasing cars) inside the aim cone and range.
 	var body := get_focus_body()
 	var fwd := Vector2.RIGHT.rotated(body.global_rotation)
-	var w := Combat.weapon(weapon)
+	var w := Combat.weapon(combat_id if combat_id != "" else weapon)
 	var best: Node2D = null
 	var best_d := INF
 	var candidates: Array = get_tree().get_nodes_in_group(HostileNPC.GROUP)
@@ -173,12 +370,13 @@ func find_aim_target() -> Node2D:
 	return best
 
 
-func shoot() -> bool:
-	## Fire once. Returns true on a hit. Shooting a police unit adds wanted heat.
-	var w := Combat.weapon(weapon)
+func shoot(combat_id: String = "") -> bool:
+	## Fire once (hitscan gun). Returns true on a hit. Shooting a police unit adds wanted heat.
+	var cid := combat_id if combat_id != "" else weapon
+	var w := Combat.weapon(cid)
 	_shot_cooldown = float(w["interval"])
 	var body := get_focus_body()
-	var target := find_aim_target()
+	var target := find_aim_target(cid)
 	var wm := WantedManager.find(get_tree())
 	if target == null:
 		var fwd := Vector2.RIGHT.rotated(body.global_rotation)
@@ -229,6 +427,9 @@ func interact() -> bool:
 	var v := find_nearby_vehicle()
 	if v:
 		enter_vehicle(v)
+		return true
+	if nearby_shop:
+		nearby_shop.toggle_menu()
 		return true
 	return false
 
@@ -351,6 +552,8 @@ func _update_prompt() -> void:
 		text = PROMPT_EXIT
 	elif nearby_vehicle:
 		text = PROMPT_ENTER
+	elif nearby_shop and not nearby_shop.menu_open:
+		text = AmmuNation.PROMPT
 	if text != prompt:
 		prompt = text
 		prompt_changed.emit(prompt)

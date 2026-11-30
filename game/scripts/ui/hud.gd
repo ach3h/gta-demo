@@ -12,6 +12,8 @@ extends Control
 ## armour row, 8-digit money, gang skull (x=472, y=36), mission timer (240, 24), objective
 ## bar + progress counter, hint line, 24x24 hold ring under the player, nav arrow + radar
 ## blips, briefing / story / result cards (StoryPanel) and the M10 HeistOverlay.
+## Weapons: top-right box under the money (pixel icon + name + ammo / 无限 + 5 slot pips),
+## Ammu-Nation menu box on the right side while the shop is open.
 
 const C_TEXT := Color8(0xf4, 0xf4, 0xf4)
 const C_SHADOW := Color8(0x0f, 0x0e, 0x17)
@@ -21,14 +23,26 @@ const HELP_LINES: Array[String] = [
 	"空格 手刹  E/F 上下车",
 	"J/Ctrl 开枪  C 换人",
 	"Q/H 警笛  R 重置  F1 任务",
+	"1-5/滚轮/Tab 切换武器",
+	"F6 收起帮助",
 ]
+const HELP_COLLAPSED := "F6 按键帮助"
 
 @export var use_mph: bool = false
 @export var font_size: int = 12
 @export var title_font_size: int = 24
-## Key help fades to this alpha after help_fade_time seconds.
-@export var help_fade_time: float = 20.0
+## Key help collapses to a one-line "F6 按键帮助" tab after help_fade_time seconds
+## (F6 toggles it); it is hidden while a briefing / story / result card or the heist
+## overlay is open, and collapses when a centre notice would overlap it.
+@export var help_fade_time: float = 12.0
 @export var help_min_alpha: float = 0.55
+## null = automatic (expanded until help_fade_time), true / false = user choice (Tab).
+var help_user_expanded: Variant = null
+## Last drawn help rectangle (empty when hidden) - layout tests read this.
+var help_rect: Rect2 = Rect2()
+## Last drawn weapon box / shop menu rectangles (layout tests).
+var weapon_rect: Rect2 = Rect2()
+var shop_rect: Rect2 = Rect2()
 
 var player: PlayerController
 var wanted: WantedManager
@@ -154,8 +168,40 @@ func get_speed_text() -> String:
 	return "%d KM/H" % int(round(v.get_speed_kmh()))
 
 
+func is_help_expanded() -> bool:
+	if help_user_expanded != null:
+		return bool(help_user_expanded)
+	return _clock <= help_fade_time
+
+
+func toggle_help() -> void:
+	help_user_expanded = not is_help_expanded()
+
+
+func is_help_hidden() -> bool:
+	## Cards and the heist overlay sit over the top-left area: no key help then.
+	return (story != null and story.is_showing()) or (heist != null and is_instance_valid(heist))
+
+
+func get_card_rect() -> Rect2:
+	## Screen rect of the current StoryPanel card (empty when none).
+	if story == null or not story.is_showing():
+		return Rect2()
+	var vp := get_viewport_rect().size
+	return Rect2(floorf((vp.x - StoryPanel.W) * 0.5), 58.0, StoryPanel.W, 96.0)
+
+
+func _centre_text_rect(text: String, baseline: float) -> Rect2:
+	if text == "" or _font == null:
+		return Rect2()
+	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	return Rect2(floorf(get_viewport_rect().size.x * 0.5 - w * 0.5), baseline - 12.0, w, 16.0)
+
+
 func _process(delta: float) -> void:
 	_clock += delta
+	if Input.is_action_just_pressed("toggle_help"):
+		toggle_help()
 	_message_time = maxf(0.0, _message_time - delta)
 	if _message_time <= 0.0:
 		message = ""
@@ -287,6 +333,91 @@ func _draw_mission_hud(vp: Vector2) -> void:
 			draw_polyline(pts + PackedVector2Array([pts[0]]), GBAPalette.INK, 1.0)
 
 
+func _draw_help(help_y: float) -> void:
+	## Key help under the HP / armour / car bars (never under the centre cards).
+	help_rect = Rect2()
+	if is_help_hidden():
+		return
+	var lines: Array[String] = HELP_LINES
+	var full_w := 0.0
+	for line in HELP_LINES:
+		full_w = maxf(full_w, _font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	full_w += 8.0
+	if is_help_expanded():
+		var full := Rect2(6, help_y - 2, full_w, HELP_LINES.size() * 13 + 4)
+		for r in [_centre_text_rect(notice_text, 72.0), _centre_text_rect(missions.hint_text if missions else "", 88.0)]:
+			if r.size.x > 0.0 and full.intersects(r):
+				lines = [HELP_COLLAPSED]
+				break
+	else:
+		lines = [HELP_COLLAPSED]
+	var a := 0.9 if lines.size() > 1 else help_min_alpha + 0.15
+	var w := full_w if lines.size() > 1 else _font.get_string_size(HELP_COLLAPSED, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 8.0
+	help_rect = Rect2(6, help_y - 2, w, lines.size() * 13 + 4)
+	draw_rect(help_rect, Color(GBAPalette.UI_BG, 0.5 * a))
+	for i in lines.size():
+		_text(Vector2(9, help_y + 10 + i * 13), lines[i], font_size, Color(C_TEXT, a))
+
+
+func get_weapon_text() -> String:
+	if player == null:
+		return ""
+	var inv := player.weapons
+	return "%s %s" % [String(inv.current_def()["name"]), inv.ammo_text()]
+
+
+func _draw_weapon(vp: Vector2) -> void:
+	## Top-right under the money: [icon] 名称 弹药  + slot pips (owned / selected).
+	## Hidden under a centre card / the heist overlay (the card spans x 70-410).
+	weapon_rect = Rect2()
+	if is_help_hidden():
+		return
+	var inv := player.weapons
+	var id := inv.current_id()
+	if player.is_driving():
+		var fid := player.get_fire_weapon_id()
+		id = fid if fid != "" else id
+	var txt := "%s %s" % [String(WeaponInventory.def(id)["name"]), inv.ammo_text(id)]
+	var tw := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var w := tw + 30.0
+	weapon_rect = Rect2(vp.x - 8 - w, 61, w, 26)
+	draw_rect(weapon_rect, Color(GBAPalette.UI_BG, 0.6))
+	draw_rect(weapon_rect, GBAPalette.STEEL, false, 1.0)
+	WeaponIcons.draw_icon(self, id, weapon_rect.position + Vector2(5, 4), GBAPalette.INK, 2.0)
+	var ammo_col := GBAPalette.UI_STAR if inv.is_infinite(id) or inv.get_ammo(id) > 0 else GBAPalette.RED_L
+	_text(weapon_rect.position + Vector2(24, 14), txt, font_size, ammo_col)
+	for i in WeaponInventory.SLOTS.size():
+		var sid: String = WeaponInventory.SLOTS[i]
+		var col := C_STAR_OFF
+		if bool(inv.owned.get(sid, false)):
+			col = GBAPalette.STEEL_L if inv.has_ammo(sid) else GBAPalette.SLATE
+		if i == inv.current:
+			col = GBAPalette.YELLOW
+		draw_rect(Rect2(weapon_rect.position + Vector2(24 + i * 7, 19), Vector2(5, 3)), col)
+
+
+func _draw_shop(vp: Vector2) -> void:
+	shop_rect = Rect2()
+	var shop := player.nearby_shop
+	if shop == null or not shop.menu_open or player.is_driving():
+		return
+	var rows: Array[String] = [AmmuNation.TITLE]
+	for i in 5:
+		rows.append(shop.slot_label(i, player))
+	rows.append("E 离开")
+	var w := 0.0
+	for r in rows:
+		w = maxf(w, _font.get_string_size(r, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	shop_rect = Rect2(vp.x - 8 - w - 12, 92, w + 12, rows.size() * 13 + 6)
+	draw_rect(shop_rect, Color(GBAPalette.INK, 0.88))
+	draw_rect(shop_rect, GBAPalette.ORANGE, false, 1.0)
+	for i in rows.size():
+		var col := GBAPalette.ORANGE if i == 0 else C_TEXT
+		if i >= 1 and i <= 5 and player.money < shop.slot_price(i - 1, player):
+			col = GBAPalette.SLATE
+		_text(shop_rect.position + Vector2(6, 14 + i * 13), rows[i], font_size, col)
+
+
 func _draw() -> void:
 	if player == null:
 		return
@@ -304,10 +435,7 @@ func _draw() -> void:
 		var cond_col := GBAPalette.GREEN if v.get_health_ratio() > 0.5 else (GBAPalette.ORANGE if v.get_health_ratio() > 0.25 else GBAPalette.UI_HP)
 		_bar(Vector2(22, row), v.get_health_ratio(), cond_col, GBAPalette.SILVER)
 		help_y += 14.0
-	var help_a := help_min_alpha if _clock > help_fade_time else 0.9
-	draw_rect(Rect2(6, help_y - 2, 124, HELP_LINES.size() * 13 + 4), Color(GBAPalette.UI_BG, 0.5 * help_a))
-	for i in HELP_LINES.size():
-		_text(Vector2(9, help_y + 10 + i * 13), HELP_LINES[i], font_size, Color(C_TEXT, help_a))
+	_draw_help(help_y)
 	# --- top-right: wanted stars (right aligned at x = vp.x - 8, top y = 22 - 6)
 	var lvl := wanted.level if wanted else 0
 	var max_stars := wanted.max_level if wanted else WantedManager.MAX_LEVEL
@@ -343,6 +471,8 @@ func _draw() -> void:
 		draw_rect(box, C_TEXT, false, 1.0)
 		_text(Vector2(box.position.x + 6, box.position.y + 13), player.prompt, font_size)
 	_draw_mission_hud(vp)
+	_draw_weapon(vp)
+	_draw_shop(vp)
 	# --- notifications / titles
 	if notice_text != "":
 		_text_center(vp.x * 0.5, 72.0, notice_text, font_size, GBAPalette.UI_STAR)

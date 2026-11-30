@@ -13,6 +13,10 @@ const WEAPONS := {
 	"cop_pistol": {"damage": 4.0, "interval": 0.6, "burst": 1, "range": 200.0, "chance": 0.70},
 	"player_pistol": {"damage": 34.0, "interval": 0.35, "burst": 1, "range": 200.0, "chance": 0.85},
 	"player_smg": {"damage": 16.0, "interval": 0.12, "burst": 1, "range": 190.0, "chance": 0.6},
+	# classic GTA arsenal (WeaponInventory): melee swing, shotgun fan, thrown grenade
+	"player_fist": {"damage": 22.0, "interval": 0.4, "burst": 1, "range": 22.0, "chance": 1.0, "cone_deg": 100.0, "push": 90.0},
+	"player_shotgun": {"damage": 14.0, "interval": 0.9, "burst": 1, "range": 130.0, "chance": 0.9, "pellets": 6, "spread_deg": 34.0},
+	"player_grenade": {"damage": 140.0, "interval": 0.8, "burst": 1, "range": 120.0, "chance": 1.0, "fuse": 1.6, "radius": 56.0},
 }
 
 

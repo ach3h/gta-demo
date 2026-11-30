@@ -126,7 +126,14 @@
    "require_no_gang": true,
    "stop_speed": 20,
    "text": "把车开进 Randy 的车行",
-   "complete_text": "Randy：车况不错，钱照付。"
+   "complete_text": "Randy：车况不错，钱照付。",
+   "on_complete": [
+    {
+     "action": "secure_vehicle",
+     "tag": "mission_car",
+     "seconds": 4.0
+    }
+   ]
   }
  ],
  "fail_conditions": [

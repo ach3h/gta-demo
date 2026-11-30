@@ -337,6 +337,9 @@ func start_mission(id: String, force: bool = false) -> bool:
 	if mission.has("max_wanted"):
 		wanted().max_level = int(mission["max_wanted"])
 	_apply_cast()
+	var pop := population()
+	if pop and pop.traffic:
+		pop.traffic.clear(true)    # fresh traffic pool, no pop-in of visible cars
 	mission_started.emit(id)
 	_show_briefing()
 	for a: Dictionary in mission.get("setup", []):
@@ -419,6 +422,8 @@ func _cleanup(success: bool) -> void:
 			var v := n as VehicleController
 			if v == p.current_vehicle or keep.has(t) or flags.get("adopted_" + t, false):
 				v.mission_tag = ""
+				if success:
+					v.secure_after_delivery()   # delivered wreck must not burn out next to the player
 				continue
 		if n is PartnerAI and (n as PartnerAI).is_in_vehicle():
 			(n as PartnerAI).leave_vehicle()
@@ -1235,6 +1240,11 @@ func _run_action(a: Dictionary) -> void:
 			flags[String(a["key"])] = a.get("value", true)
 		"story_card":
 			request_story_card(String(a.get("card_id", "")))
+		"secure_vehicle":
+			# hand-over: stop a burning delivery car's fire countdown (M4 fix)
+			var sv := tagged_vehicle(String(a.get("tag", "mission_car")))
+			if sv:
+				sv.secure_after_delivery(float(a.get("seconds", 4.0)))
 		"notify":
 			hint(_text(a), float(a.get("seconds", 2.5)))
 		"set_protagonist":

@@ -303,6 +303,14 @@ for a, b in sorted(edges):
         fi = by_iid[iids[x]]["fieldInstances"][0]
         fi["__value"].append({"entityIid": iids[y], "layerIid": "layer-roadgraph", "levelIid": "level-0", "worldIid": "world-0"})
 
+# ------------------------------------------------------------------ weapons (classic GTA arsenal)
+# Ammu-Nation counter on the sidewalk in front of the block west of the spawn + weapon / ammo
+# pickups next to the spawn so every weapon can be tried right away (appended last: keeps iids).
+p.add("AmmuNation", *cpx(9, 28), {"shop_id": "AMMU_OCEAN", "door_angle_deg": 0.0})
+WEAPON_PICKUPS = [("shotgun", (14, 24), 8), ("grenade", (17, 24), 3), ("smg", (20, 19), 60), ("pistol", (9, 33), 34)]
+for kind, xy, amount in WEAPON_PICKUPS:
+    p.add("Pickup", *cpx(*xy), {"kind": kind, "amount": amount})
+
 out.parent.mkdir(parents=True, exist_ok=True)
 p.write(out)
 

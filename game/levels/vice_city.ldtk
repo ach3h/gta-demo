@@ -11,7 +11,7 @@
  "iid": "gta-demo-vicecitymini",
  "jsonVersion": "1.5.3",
  "appBuildId": 0,
- "nextUid": 194,
+ "nextUid": 197,
  "identifierStyle": "Capitalize",
  "worldLayout": "Free",
  "worldGridWidth": 1280,
@@ -719,6 +719,30 @@
       "identifier": "color",
       "__type": "String",
       "uid": 184
+     }
+    ]
+   },
+   {
+    "identifier": "AmmuNation",
+    "uid": 185,
+    "width": 16,
+    "height": 16,
+    "color": "#E8A23C",
+    "pivotX": 0.5,
+    "pivotY": 0.5,
+    "tags": [],
+    "resizableX": false,
+    "resizableY": false,
+    "fieldDefs": [
+     {
+      "identifier": "shop_id",
+      "__type": "String",
+      "uid": 186
+     },
+     {
+      "identifier": "door_angle_deg",
+      "__type": "Float",
+      "uid": 187
      }
     ]
    }
@@ -8271,6 +8295,216 @@
          "__identifier": "amount",
          "__type": "Int",
          "__value": 250,
+         "__tile": null,
+         "defUid": 0,
+         "realEditorValues": []
+        }
+       ]
+      },
+      {
+       "__identifier": "AmmuNation",
+       "__grid": [
+        9,
+        28
+       ],
+       "__pivot": [
+        0.5,
+        0.5
+       ],
+       "__tags": [],
+       "__tile": null,
+       "__smartColor": "#E8A23C",
+       "__worldX": 152,
+       "__worldY": 456,
+       "iid": "ammunation-0366",
+       "width": 16,
+       "height": 16,
+       "defUid": 0,
+       "px": [
+        152,
+        456
+       ],
+       "fieldInstances": [
+        {
+         "__identifier": "shop_id",
+         "__type": "String",
+         "__value": "AMMU_OCEAN",
+         "__tile": null,
+         "defUid": 0,
+         "realEditorValues": []
+        },
+        {
+         "__identifier": "door_angle_deg",
+         "__type": "Float",
+         "__value": 0.0,
+         "__tile": null,
+         "defUid": 0,
+         "realEditorValues": []
+        }
+       ]
+      },
+      {
+       "__identifier": "Pickup",
+       "__grid": [
+        14,
+        24
+       ],
+       "__pivot": [
+        0.5,
+        0.5
+       ],
+       "__tags": [],
+       "__tile": null,
+       "__smartColor": "#A2D266",
+       "__worldX": 232,
+       "__worldY": 392,
+       "iid": "pickup-0367",
+       "width": 12,
+       "height": 12,
+       "defUid": 0,
+       "px": [
+        232,
+        392
+       ],
+       "fieldInstances": [
+        {
+         "__identifier": "kind",
+         "__type": "String",
+         "__value": "shotgun",
+         "__tile": null,
+         "defUid": 0,
+         "realEditorValues": []
+        },
+        {
+         "__identifier": "amount",
+         "__type": "Int",
+         "__value": 8,
+         "__tile": null,
+         "defUid": 0,
+         "realEditorValues": []
+        }
+       ]
+      },
+      {
+       "__identifier": "Pickup",
+       "__grid": [
+        17,
+        24
+       ],
+       "__pivot": [
+        0.5,
+        0.5
+       ],
+       "__tags": [],
+       "__tile": null,
+       "__smartColor": "#A2D266",
+       "__worldX": 280,
+       "__worldY": 392,
+       "iid": "pickup-0368",
+       "width": 12,
+       "height": 12,
+       "defUid": 0,
+       "px": [
+        280,
+        392
+       ],
+       "fieldInstances": [
+        {
+         "__identifier": "kind",
+         "__type": "String",
+         "__value": "grenade",
+         "__tile": null,
+         "defUid": 0,
+         "realEditorValues": []
+        },
+        {
+         "__identifier": "amount",
+         "__type": "Int",
+         "__value": 3,
+         "__tile": null,
+         "defUid": 0,
+         "realEditorValues": []
+        }
+       ]
+      },
+      {
+       "__identifier": "Pickup",
+       "__grid": [
+        20,
+        19
+       ],
+       "__pivot": [
+        0.5,
+        0.5
+       ],
+       "__tags": [],
+       "__tile": null,
+       "__smartColor": "#A2D266",
+       "__worldX": 328,
+       "__worldY": 312,
+       "iid": "pickup-0369",
+       "width": 12,
+       "height": 12,
+       "defUid": 0,
+       "px": [
+        328,
+        312
+       ],
+       "fieldInstances": [
+        {
+         "__identifier": "kind",
+         "__type": "String",
+         "__value": "smg",
+         "__tile": null,
+         "defUid": 0,
+         "realEditorValues": []
+        },
+        {
+         "__identifier": "amount",
+         "__type": "Int",
+         "__value": 60,
+         "__tile": null,
+         "defUid": 0,
+         "realEditorValues": []
+        }
+       ]
+      },
+      {
+       "__identifier": "Pickup",
+       "__grid": [
+        9,
+        33
+       ],
+       "__pivot": [
+        0.5,
+        0.5
+       ],
+       "__tags": [],
+       "__tile": null,
+       "__smartColor": "#A2D266",
+       "__worldX": 152,
+       "__worldY": 536,
+       "iid": "pickup-0370",
+       "width": 12,
+       "height": 12,
+       "defUid": 0,
+       "px": [
+        152,
+        536
+       ],
+       "fieldInstances": [
+        {
+         "__identifier": "kind",
+         "__type": "String",
+         "__value": "pistol",
+         "__tile": null,
+         "defUid": 0,
+         "realEditorValues": []
+        },
+        {
+         "__identifier": "amount",
+         "__type": "Int",
+         "__value": 34,
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []

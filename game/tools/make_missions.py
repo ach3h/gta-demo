@@ -104,7 +104,8 @@ M4 = {
         {"id": "s3", "type": "lose_gang", "text": "甩掉帮派的追车", "complete_text": "甩掉了！"},
         {"id": "s4", "type": "reach_zone", "target": {"zone_id": "ZN_AUTOWORLD_D"}, "require_vehicle_tag": "mission_car",
          "require_wanted_clear": True, "require_no_gang": True, "stop_speed": 20, "text": "把车开进 Randy 的车行",
-         "complete_text": "Randy：车况不错，钱照付。"}
+         "complete_text": "Randy：车况不错，钱照付。",
+         "on_complete": [{"action": "secure_vehicle", "tag": "mission_car", "seconds": 4.0}]}
     ],
     "fail_conditions": STD_FAIL + ["timer_zero", "vehicle_destroyed:mission_car", "vehicle_abandoned:mission_car:15"],
     "reward": {"base": 1500, "per_second_left": 5, "vehicle_hp_bonus_max": 500},

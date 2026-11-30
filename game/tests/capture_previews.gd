@@ -193,6 +193,60 @@ func _vice_city_shots() -> void:
 	await _frames(30)
 	await _shot("16_vice_m8_surround")
 	mm.abort_mission()
+	_game.wanted.clear()
+	_clear_cards()
+	await _traffic_and_weapon_shots()
+
+
+func _traffic_and_weapon_shots() -> void:
+	## 17 ambient NPC traffic (lanes, junction, horn at the player), key help expanded;
+	## 18 arsenal: Ammu-Nation menu + weapon HUD + grenade blast.
+	var p := _game.player
+	var c := _game.city
+	var tm := _game.population.traffic
+	if p.is_driving():
+		p.current_vehicle.velocity = Vector2.ZERO
+		p.force_exit()
+	tm.clear()
+	tm.enabled = false
+	var centre := c.tile_center([24, 21])
+	p.global_position = centre + Vector2(-26, -40)
+	_game.companion.global_position = p.global_position + Vector2(-14, 6)
+	_game.camera.snap_to_target()
+	var n := 0
+	for s: Array in tm.segments:
+		var a := String(s[0])
+		var b := String(s[1])
+		for t in [0.25, 0.7]:
+			var q := tm.lane_point(a, b, t)
+			if q.distance_to(centre) < 190.0 and n < 7:
+				tm.spawn_on_segment(a, b, t)
+				n += 1
+	await _frames(60)
+	# one car meets the player on the road -> stops and honks
+	if not tm.cars.is_empty():
+		var lead: VehicleController = tm.cars[0]
+		p.global_position = lead.global_position + lead.get_forward() * 46.0
+	_game.hud.help_user_expanded = true
+	await _frames(70)
+	await _shot("17_vice_traffic")
+	tm.enabled = true
+	_game.hud.help_user_expanded = null
+	# 18 weapons: Ammu-Nation + grenade
+	var shop := get_first_node_in_group(AmmuNation.GROUP) as AmmuNation
+	p.global_position = shop.global_position
+	p.rotation = 0.0
+	_game.companion.global_position = p.global_position + Vector2(-10, 14)
+	_game.camera.snap_to_target()
+	await _frames(5)
+	shop.open_menu()
+	p.select_weapon(4)
+	var dummy := VehicleFactory.create("compact", 1)
+	dummy.position = c.nearest_passable(shop.global_position + Vector2(70, -40), true)
+	_game.actors.add_child(dummy)
+	p.throw_grenade(dummy.global_position + Vector2(-10, 10))
+	await _frames(98)
+	await _shot("18_vice_weapons")
 
 
 func _release() -> void:
