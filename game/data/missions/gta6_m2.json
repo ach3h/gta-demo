@@ -1,0 +1,102 @@
+{
+ "id": "gta6_m2",
+ "max_wanted": 3,
+ "title": "早餐速抢",
+ "source": "设计 03 §9 · gta6_m2",
+ "time_of_day": "day",
+ "milestone": "G4",
+ "maps": [
+  "vice_city"
+ ],
+ "requires": [
+  "gta6_m10"
+ ],
+ "giver": "m2",
+ "giver_name": "Nina",
+ "briefing": {
+  "speaker": "Nina",
+  "portrait": "lucia",
+  "text": "Nina：三家收银台，天亮前开门最早。威胁收银员，别开枪，总共两分半。"
+ },
+ "trigger": {
+  "tile": [
+   20,
+   24
+  ],
+  "radius_px": 22,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "setup": [
+  {
+   "action": "start_timer",
+   "seconds": 150
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "type": "robbery",
+   "target_type": "store",
+   "count": 3,
+   "hold_sec": 3.0,
+   "radius_px": 18,
+   "targets": [
+    {
+     "id": "ST_STORAGE",
+     "point_id": "LM_STORAGE_ENTRY"
+    },
+    {
+     "id": "ST_AUTO",
+     "point_id": "LM_AUTOWORLD_ENTRY"
+    },
+    {
+     "id": "ST_PORT",
+     "point_id": "LM_PORT_WH_ENTRY"
+    }
+   ],
+   "cash_each": 600,
+   "star_floors": [
+    1,
+    1,
+    2
+   ],
+   "count_label": "收银台",
+   "vehicle_tag": "none",
+   "text": "威胁收银员（{count}/3）",
+   "complete_text": "三家收银台都空了！"
+  },
+  {
+   "id": "s2",
+   "type": "lose_wanted",
+   "text": "甩掉警察",
+   "on_start": [
+    {
+     "action": "stop_timer"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "type": "reach_zone",
+   "target": {
+    "point_id": "LM_SAFEHOUSE_ENTRY",
+    "size_tiles": 3
+   },
+   "require_wanted_clear": true,
+   "text": "回安全屋分钱"
+  }
+ ],
+ "fail_conditions": [
+  "wasted",
+  "busted",
+  "timer_zero"
+ ],
+ "reward": {
+  "base": 1200,
+  "cash_bag": true
+ },
+ "success_text": "Nina：早餐钱有了。",
+ "replay_cooldown_sec": 60,
+ "fail_retry_cooldown_sec": 10
+}

@@ -17,6 +17,9 @@ extends CharacterBody2D
 ## plays the J1 juice (muzzle flash, 2 px tracer, shell, hit flash + spark, knock-back,
 ## fire shake) + SFX; kills hit-stop 50 ms. Damage shows direction (`hit_from`) and is
 ## ignored while `invuln_timer` > 0 (2 s after respawn). Horn on `siren` in civilian cars.
+## gta6/05 P2: J5 magazines (R `reload`, auto reload on an empty mag, no shots while reloading,
+## reload SFX) and D7 passives from CharacterPerks (run speed, fist knock-down chance, the
+## driven car's damage / grip multipliers).
 
 signal prompt_changed(text: String)
 signal entered_vehicle(vehicle: VehicleController)
@@ -28,6 +31,7 @@ signal fired(target: Node)
 signal weapon_changed(id: String)
 signal grenade_thrown(grenade: Grenade)
 signal damaged(amount: float, from_dir: Vector2)
+signal reload_started(id: String, seconds: float)
 
 const PROMPT_ENTER := "[E] 上车"
 const PROMPT_EXIT := "[E] 下车"
@@ -79,6 +83,9 @@ var running: bool = false
 ## Touch controls: analog stick strength 0..1 (>= 0.95 runs).
 var touch_run: bool = false
 var _horn_cd: float = 0.0
+## Tests: fixed 0..1 roll for the fist knock-down chance (-1 = random).
+var knockdown_roll: float = -1.0
+var last_knockdown: bool = false
 
 var _anim_time: float = 0.0
 var _shape: CircleShape2D
@@ -104,7 +111,59 @@ func _ready() -> void:
 	add_child(visual)
 	set_character(character_id)
 	weapons.changed.connect(_on_weapon_slot_changed)
+	_wire_inventory()
 	_sync_weapon()
+
+
+func _wire_inventory() -> void:
+	if not weapons.reload_started.is_connected(_on_reload_started):
+		weapons.reload_started.connect(_on_reload_started)
+		weapons.reload_finished.connect(_on_reload_finished)
+		weapons.shell_loaded.connect(_on_shell_loaded)
+
+
+func _on_reload_started(id: String, seconds: float) -> void:
+	AudioManager.play(get_tree(), "reload_out" if id != "shotgun" else "shell_in", get_focus_body().global_position, AudioManager.PRIO_WEAPON)
+	reload_started.emit(id, seconds)
+
+
+func _on_reload_finished(_id: String) -> void:
+	AudioManager.play(get_tree(), "reload_in", get_focus_body().global_position, AudioManager.PRIO_WEAPON)
+
+
+func _on_shell_loaded(_id: String) -> void:
+	AudioManager.play(get_tree(), "shell_in", get_focus_body().global_position, AudioManager.PRIO_OTHER)
+
+
+func request_reload() -> bool:
+	## R / touch tap on the weapon box: reload the weapon the fire button uses right now.
+	var id := get_fire_weapon_id()
+	if id == "":
+		id = weapons.current_id()
+	if not WeaponInventory.uses_mag(id):
+		return false
+	if not weapons.needs_reload(id):
+		if weapons.get_reserve(id) <= 0 and weapons.get_mag(id) < WeaponInventory.mag_size(id):
+			_show_blocked("没有备弹")
+		return false
+	return weapons.start_reload(id, is_driving())
+
+
+func perks() -> Dictionary:
+	return CharacterPerks.of(character_id)
+
+
+func _apply_vehicle_perks() -> void:
+	if current_vehicle and is_instance_valid(current_vehicle):
+		var pk := perks()
+		current_vehicle.driver_damage_mult = float(pk["vehicle_damage"])
+		current_vehicle.driver_grip_mult = float(pk["drift_recovery"])
+
+
+static func _clear_vehicle_perks(v: VehicleController) -> void:
+	if v and is_instance_valid(v):
+		v.driver_damage_mult = 1.0
+		v.driver_grip_mult = 1.0
 
 
 func set_character(id: String) -> void:
@@ -114,14 +173,13 @@ func set_character(id: String) -> void:
 	uses_art = visual.uses_art
 	sprite = visual.sprite
 	stack = visual.stack
+	run_speed = float(CharacterPerks.of(id)["run_speed"])
+	_apply_vehicle_perks()
 	character_changed.emit(id)
 
 
 func get_display_name() -> String:
-	match character_id:
-		"jason": return "Cole"
-		"lucia", "lucia_prison": return "Nina"
-	return "玩家"
+	return String(CharacterPerks.of(character_id)["short"])
 
 
 func is_driving() -> bool:
@@ -151,6 +209,9 @@ func _physics_process(delta: float) -> void:
 	nearby_shop = null if current_vehicle else AmmuNation.find_near(get_tree(), global_position)
 	if input_enabled:
 		_handle_weapon_keys()
+		if Input.is_action_just_pressed("reload"):
+			request_reload()
+	weapons.tick(delta, is_driving())
 	_shot_cooldown = maxf(0.0, _shot_cooldown - delta)
 	if input_enabled and weapon_enabled and Input.is_action_pressed("fire") and _shot_cooldown <= 0.0:
 		fire_weapon()
@@ -238,9 +299,19 @@ func fire_weapon() -> bool:
 		return false
 	var cid := String(WeaponInventory.def(id)["combat_id"])
 	var w := Combat.weapon(cid)
+	if WeaponInventory.uses_mag(id) and not weapons.can_fire(id):
+		# empty mag -> auto reload; reloading -> no shot (J5)
+		_shot_cooldown = 0.1
+		if not weapons.is_reloading(id):
+			weapons.start_reload(id, is_driving())
+		return false
+	if weapons.is_reloading(id):
+		weapons.cancel_reload()      # shotgun: a loaded shell interrupts the shell-by-shell reload
 	_shot_cooldown = float(w["interval"])
 	if id != "fist" and not weapons.consume(1, id):
 		return false
+	if WeaponInventory.uses_mag(id) and weapons.get_mag(id) == 0 and weapons.get_reserve(id) > 0:
+		weapons.start_reload(id, is_driving())
 	match id:
 		"fist":
 			return melee()
@@ -276,9 +347,17 @@ func melee() -> bool:
 	AudioManager.play(get_tree(), "punch", global_position, AudioManager.PRIO_WEAPON)
 	Juice.flash_target(best)
 	var killed := bool(best.call("apply_damage", float(w["damage"]))) if best.has_method("apply_damage") else false
-	if best is PedestrianAI or killed:
-		if best.has_method("knock_down") and not (best is HostileNPC and not killed):
-			best.call("knock_down", (best.global_position - global_position).normalized() * float(w["push"]), true)
+	# D7: knock-down chance 25 % (Nina 35 %); a kill always drops the target
+	var roll := knockdown_roll if knockdown_roll >= 0.0 else randf()
+	last_knockdown = killed or roll < float(perks()["fist_knockdown"])
+	var push_dir := (best.global_position - global_position).normalized()
+	if last_knockdown and best.has_method("knock_down") and not (best is HostileNPC and not killed):
+		best.call("knock_down", push_dir * float(w["push"]), true)
+	elif last_knockdown and best is HostileNPC:
+		(best as HostileNPC).stun(1.6, push_dir * float(w["push"]))
+	elif best is PedestrianAI:
+		(best as PedestrianAI).global_position += push_dir * 4.0
+		(best as PedestrianAI).panic(global_position)
 	if best is PedestrianAI:
 		_report_civilian(best as PedestrianAI, killed)
 	if killed:
@@ -550,6 +629,7 @@ func interact() -> bool:
 func enter_vehicle(v: VehicleController) -> void:
 	current_vehicle = v
 	nearby_vehicle = null
+	_apply_vehicle_perks()
 	v.set_driver_mode(VehicleController.DriverMode.PLAYER)
 	AudioManager.play(get_tree(), "engine_start", v.global_position)
 	if v.is_police:
@@ -583,6 +663,7 @@ func exit_vehicle() -> bool:
 		_show_blocked(PROMPT_BLOCKED)
 		return false
 	v.set_driver_mode(VehicleController.DriverMode.NONE)
+	_clear_vehicle_perks(v)
 	current_vehicle = null
 	global_position = spot
 	rotation = v.rotation
@@ -603,6 +684,7 @@ func force_exit() -> void:
 	if is_instance_valid(v):
 		v.force_brake = false
 		v.set_driver_mode(VehicleController.DriverMode.NONE)
+		_clear_vehicle_perks(v)
 	current_vehicle = null
 	visible = true
 	collision_layer = PhysicsLayers.PLAYER

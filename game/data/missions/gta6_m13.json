@@ -1,0 +1,122 @@
+{
+ "id": "gta6_m13",
+ "max_wanted": 3,
+ "title": "保护性拘留",
+ "source": "设计 03 §9 · gta6_m13",
+ "time_of_day": "night",
+ "milestone": "G4",
+ "maps": [
+  "vice_city"
+ ],
+ "requires": [
+  "gta6_m10"
+ ],
+ "giver": "m13",
+ "giver_name": "Nina",
+ "briefing": {
+  "speaker": "Nina",
+  "portrait": "lucia",
+  "text": "Nina：Kroll 特遣队要来分局抢人。拿回证物柜里的枪，守住门口，然后冲出去。"
+ },
+ "trigger": {
+  "tile": [
+   26,
+   32
+  ],
+  "radius_px": 22,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "setup": [
+  {
+   "action": "set_busted_enabled",
+   "value": false
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "type": "interact_hold",
+   "target": {
+    "point_id": "LM_POLICE_ENTRY"
+   },
+   "radius_px": 22,
+   "hold_sec": 2.0,
+   "hold_label": "撬证物柜",
+   "text": "从 MBPD 证物柜取回武器",
+   "complete_text": "Kroll 的人来了！",
+   "on_complete": [
+    {
+     "action": "give_weapon",
+     "id": "smg",
+     "amount": 150
+    },
+    {
+     "action": "give_armor",
+     "amount": 50
+    },
+    {
+     "action": "spawn_wave",
+     "waves": [
+      {
+       "delay": 1.0,
+       "count": 3,
+       "faction": "swat",
+       "weapon": "smg",
+       "hp": 60,
+       "near_player": 150
+      },
+      {
+       "delay": 2.0,
+       "count": 3,
+       "faction": "swat",
+       "weapon": "smg",
+       "hp": 60,
+       "near_player": 150
+      },
+      {
+       "delay": 2.0,
+       "count": 2,
+       "faction": "swat",
+       "weapon": "smg",
+       "hp": 80,
+       "near_player": 150
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "type": "kill_hostiles",
+   "count": 8,
+   "text": "守住分局门口（3 波）",
+   "on_complete": [
+    {
+     "action": "set_min_wanted",
+     "stars": 2
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "type": "lose_wanted",
+   "text": "冲出去，甩掉追兵"
+  }
+ ],
+ "fail_conditions": [
+  "wasted"
+ ],
+ "reward": {
+  "base": 7000
+ },
+ "on_success": [
+  {
+   "action": "set_busted_enabled",
+   "value": true
+  }
+ ],
+ "success_text": "Nina：活着出来了。",
+ "replay_cooldown_sec": 60,
+ "fail_retry_cooldown_sec": 10
+}

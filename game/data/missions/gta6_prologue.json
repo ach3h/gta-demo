@@ -1,0 +1,75 @@
+{
+ "id": "gta6_prologue",
+ "max_wanted": 2,
+ "title": "序章：阳光带速取",
+ "source": "设计 03 §9 · gta6_prologue",
+ "milestone": "G4",
+ "maps": [
+  "vice_city"
+ ],
+ "giver": "prologue",
+ "giver_name": "Cole",
+ "briefing": {
+  "speaker": "Cole",
+  "portrait": "jason",
+  "text": "Cole：阳光带储蓄二号店。进去吓唬柜员，拿了钱就跑——先学会甩掉 MBPD。"
+ },
+ "trigger": {
+  "tile": [
+   16,
+   51
+  ],
+  "radius_px": 22,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "type": "robbery",
+   "target_type": "fleeca",
+   "targets": [
+    {
+     "id": "PRO_F2",
+     "point_id": "LM_FLEECA_2_ENTRY"
+    }
+   ],
+   "count": 1,
+   "hold_sec": 3.0,
+   "radius_px": 18,
+   "cash_each": 800,
+   "star_floors": [
+    1
+   ],
+   "count_label": "阳光带",
+   "text": "威胁柜员，抢走现金",
+   "complete_text": "钱到手！警报响了"
+  },
+  {
+   "id": "s2",
+   "type": "lose_wanted",
+   "text": "甩掉警察（出视线或去闪色喷漆铺）"
+  },
+  {
+   "id": "s3",
+   "type": "reach_zone",
+   "target": {
+    "point_id": "LM_SAFEHOUSE_ENTRY",
+    "size_tiles": 3
+   },
+   "require_wanted_clear": true,
+   "text": "回锈铁街区的安全屋"
+  }
+ ],
+ "fail_conditions": [
+  "wasted",
+  "busted"
+ ],
+ "reward": {
+  "base": 500,
+  "cash_bag": true
+ },
+ "success_text": "Cole：第一票，干净。",
+ "replay_cooldown_sec": 30,
+ "fail_retry_cooldown_sec": 5
+}

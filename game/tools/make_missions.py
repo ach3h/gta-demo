@@ -147,7 +147,7 @@ M7 = {
 RB4 = ["RB_CW1_W", "RB_CW1_E", "RB_CW2_W", "RB_CW2_E"]
 
 M3 = {
-    "id": "gta6_m3", "max_wanted": 3, "title": "阳光带三连取", "source": "设计 06 · gta6_m3",
+    "id": "gta6_m3", "max_wanted": 3, "title": "阳光带三连取", "source": "设计 06 · gta6_m3", "time_of_day": "day",
     "milestone": "G2", "maps": ["vice_city"], "requires": ["gta6_m7"], "giver": "raul", "giver_name": "Rocco",
     "protagonist": "jason", "partner": {"npc_id": "lucia", "role": "Follow"},
     "briefing": {"speaker": "Rocco", "portrait": "jason", "text": "Rocco：三家阳光带储蓄，一家都不能漏。车停门口，进去，出来，走人。"},
@@ -232,7 +232,7 @@ M6 = {
 }
 
 M10 = {
-    "id": "gta6_m10", "max_wanted": 3, "title": "金盾之夜", "source": "设计 06 · gta6_m10",
+    "id": "gta6_m10", "max_wanted": 3, "title": "金盾之夜", "source": "设计 06 · gta6_m10", "time_of_day": "night",
     "milestone": "G3", "maps": ["vice_city"], "requires": ["gta6_m6"], "requires_var": {"heist_towers": 1},
     "locked_text": "先装好基站", "giver": "raul", "giver_name": "Rocco",
     "protagonist": "jason", "partner": {"npc_id": "lucia", "role": "Gunner"},
@@ -273,7 +273,147 @@ M10 = {
     "replay_cooldown_sec": 60, "fail_retry_cooldown_sec": 10
 }
 
-for m in [m1(False), m1(True), M5, M4, M7, M3, M8, M6, M10]:
+# ---------------------------------------------------------------- gta6/05 P2 D8: remaining
+# ground missions that fit the existing vice_city map (lighter versions, existing step types
+# + kill_hostiles / inline robbery targets / make_fleeing). gta6_m14 and the chain missions
+# that need new levels (keys / port / freight area / retreat) stay deferred - see README.
+PROLOGUE = {
+    "id": "gta6_prologue", "max_wanted": 2, "title": "序章：阳光带速取", "source": "设计 03 §9 · gta6_prologue",
+    "milestone": "G4", "maps": ["vice_city"], "giver": "prologue", "giver_name": "Cole",
+    "briefing": {"speaker": "Cole", "portrait": "jason", "text": "Cole：阳光带储蓄二号店。进去吓唬柜员，拿了钱就跑——先学会甩掉 MBPD。"},
+    "trigger": {"tile": [16, 51], "radius_px": 22, "requires_on_foot": True, "requires_wanted_clear": True},
+    "steps": [
+        {"id": "s1", "type": "robbery", "target_type": "fleeca", "targets": [{"id": "PRO_F2", "point_id": "LM_FLEECA_2_ENTRY"}],
+         "count": 1, "hold_sec": 3.0, "radius_px": 18, "cash_each": 800, "star_floors": [1], "count_label": "阳光带",
+         "text": "威胁柜员，抢走现金", "complete_text": "钱到手！警报响了"},
+        {"id": "s2", "type": "lose_wanted", "text": "甩掉警察（出视线或去闪色喷漆铺）"},
+        {"id": "s3", "type": "reach_zone", "target": {"point_id": "LM_SAFEHOUSE_ENTRY", "size_tiles": 3}, "require_wanted_clear": True,
+         "text": "回锈铁街区的安全屋"}
+    ],
+    "fail_conditions": STD_FAIL,
+    "reward": {"base": 500, "cash_bag": True},
+    "success_text": "Cole：第一票，干净。", "replay_cooldown_sec": 30, "fail_retry_cooldown_sec": 5
+}
+
+M2 = {
+    "id": "gta6_m2", "max_wanted": 3, "title": "早餐速抢", "source": "设计 03 §9 · gta6_m2", "time_of_day": "day",
+    "milestone": "G4", "maps": ["vice_city"], "requires": ["gta6_m10"], "giver": "m2", "giver_name": "Nina",
+    "briefing": {"speaker": "Nina", "portrait": "lucia", "text": "Nina：三家收银台，天亮前开门最早。威胁收银员，别开枪，总共两分半。"},
+    "trigger": {"tile": [20, 24], "radius_px": 22, "requires_on_foot": True, "requires_wanted_clear": True},
+    "setup": [{"action": "start_timer", "seconds": 150}],
+    "steps": [
+        {"id": "s1", "type": "robbery", "target_type": "store", "count": 3, "hold_sec": 3.0, "radius_px": 18,
+         "targets": [{"id": "ST_STORAGE", "point_id": "LM_STORAGE_ENTRY"}, {"id": "ST_AUTO", "point_id": "LM_AUTOWORLD_ENTRY"},
+                     {"id": "ST_PORT", "point_id": "LM_PORT_WH_ENTRY"}],
+         "cash_each": 600, "star_floors": [1, 1, 2], "count_label": "收银台", "vehicle_tag": "none",
+         "text": "威胁收银员（{count}/3）", "complete_text": "三家收银台都空了！"},
+        {"id": "s2", "type": "lose_wanted", "text": "甩掉警察",
+         "on_start": [{"action": "stop_timer"}]},
+        {"id": "s3", "type": "reach_zone", "target": {"point_id": "LM_SAFEHOUSE_ENTRY", "size_tiles": 3}, "require_wanted_clear": True,
+         "text": "回安全屋分钱"}
+    ],
+    "fail_conditions": STD_FAIL + ["timer_zero"],
+    "reward": {"base": 1200, "cash_bag": True},
+    "success_text": "Nina：早餐钱有了。", "replay_cooldown_sec": 60, "fail_retry_cooldown_sec": 10
+}
+
+CONES = [{"id": "C1", "tile": [30, 48]}, {"id": "C2", "tile": [30, 49]}, {"id": "C3", "tile": [30, 50]}]
+M9 = {
+    "id": "gta6_m9", "max_wanted": 3, "title": "断电行动", "source": "设计 03 §9 · gta6_m9",
+    "milestone": "G4", "maps": ["vice_city"], "requires": ["gta6_m10"], "giver": "m9", "giver_name": "Rocco",
+    "briefing": {"speaker": "Rocco", "portrait": "jason", "text": "Rocco：运钞车走二号干道。摆三个路锥把它拦下，解决押运员，撬开它开去拆车厂。"},
+    "trigger": {"tile": [16, 46], "radius_px": 22, "requires_on_foot": True, "requires_wanted_clear": True},
+    "ensure_weapon": True,
+    "steps": [
+        {"id": "s1", "type": "interact_hold", "targets": CONES, "count": 3, "hold_sec": 1.0, "radius_px": 22,
+         "hold_label": "摆放路锥", "text": "在二号干道摆放路锥（{count}/3）", "complete_text": "运钞车被拦下了！",
+         "on_complete": [{"action": "spawn_vehicle", "tile": [25, 49], "vehicle_id": "armored", "angle_deg": 0, "tag": "armored"},
+                         {"action": "spawn_hostiles", "tiles": [[26, 47], [27, 51], [24, 51]], "faction": "cartel", "weapon": "pistol", "hp": 60, "start_alert": True}]},
+        {"id": "s2", "type": "kill_hostiles", "count": 3, "text": "解决黑兰卡特尔的押运员"},
+        {"id": "s3", "type": "interact_hold", "target": {"tile": [23, 49]}, "radius_px": 20, "hold_sec": 5.0,
+         "hold_label": "撬开后门", "text": "绕到运钞车后面撬开后门", "complete_text": "门开了！"},
+        {"id": "s4", "type": "enter_vehicle", "vehicle_tag": "armored", "text": "坐进运钞车",
+         "on_complete": [{"action": "set_min_wanted", "stars": 3}]},
+        {"id": "s5", "type": "lose_wanted", "text": "开着运钞车甩掉 3 星追捕"},
+        {"id": "s6", "type": "reach_zone", "target": {"zone_id": "ZN_CHOP_YARD"}, "require_vehicle_tag": "armored", "stop_speed": 20,
+         "require_wanted_clear": True, "text": "把运钞车开进拆车厂院子"}
+    ],
+    "fail_conditions": STD_FAIL + ["vehicle_destroyed:armored", "vehicle_abandoned:armored:20@s5,s6"],
+    "reward": {"base": 8000},
+    "success_text": "Rocco：钱箱拆好了，五五分。", "replay_cooldown_sec": 60, "fail_retry_cooldown_sec": 10
+}
+
+M11 = {
+    "id": "gta6_m11", "max_wanted": 3, "title": "出院时间", "source": "设计 03 §9 · gta6_m11",
+    "milestone": "G4", "maps": ["vice_city"], "requires": ["gta6_m10"], "giver": "m11", "giver_name": "Nina",
+    "briefing": {"speaker": "Nina", "portrait": "lucia", "text": "Nina：Tito 在米拉索综合医院，灰狗帮的人在门口等他。守住门口，把他抬上救护车。"},
+    "trigger": {"tile": [62, 24], "radius_px": 22, "requires_on_foot": True, "requires_wanted_clear": True},
+    "ensure_weapon": True,
+    "steps": [
+        {"id": "s1", "type": "kill_hostiles", "count": 6, "text": "守住医院门口",
+         "on_start": [{"action": "spawn_wave", "waves": [
+             {"delay": 1.0, "count": 3, "faction": "gang_salton", "weapon": "pistol", "hp": 50, "near_player": 150},
+             {"delay": 2.0, "count": 3, "faction": "gang_salton", "weapon": "smg", "hp": 60, "near_player": 150}]}]},
+        {"id": "s2", "type": "interact_hold", "target": {"point_id": "LM_HOSPITAL_ENTRY"}, "radius_px": 22, "hold_sec": 2.0,
+         "hold_label": "扶出 Tito", "text": "进门把 Tito 扶出来", "complete_text": "上救护车！",
+         "on_complete": [{"action": "spawn_vehicle", "tile": [57, 26], "vehicle_id": "ambulance", "angle_deg": 90, "tag": "amb"}]},
+        {"id": "s3", "type": "enter_vehicle", "vehicle_tag": "amb", "text": "坐进救护车",
+         "on_complete": [{"action": "set_min_wanted", "stars": 2}]},
+        {"id": "s4", "type": "lose_wanted", "text": "甩掉追兵"},
+        {"id": "s5", "type": "reach_zone", "target": {"point_id": "LM_SAFEHOUSE_ENTRY", "size_tiles": 3}, "require_vehicle_tag": "amb",
+         "require_wanted_clear": True, "stop_speed": 20, "text": "把 Tito 送回安全屋"}
+    ],
+    "fail_conditions": STD_FAIL + ["vehicle_destroyed:amb"],
+    "reward": {"base": 6000},
+    "success_text": "Tito：欠你们一条命。", "replay_cooldown_sec": 60, "fail_retry_cooldown_sec": 10
+}
+
+M12 = {
+    "id": "gta6_m12", "max_wanted": 3, "title": "码头游戏", "source": "设计 03 §9 · gta6_m12",
+    "milestone": "G4", "maps": ["vice_city"], "requires": ["gta6_m10"], "giver": "m12", "giver_name": "Bishop",
+    "briefing": {"speaker": "Bishop", "portrait": "jason", "text": "Bishop：灰狗帮在鹈鹕港作业区交易。清场，然后别让他们老大开车跑了。"},
+    "trigger": {"tile": [20, 65], "radius_px": 22, "requires_on_foot": True, "requires_wanted_clear": True},
+    "ensure_weapon": True,
+    "setup": [{"action": "spawn_vehicle", "tile": [24, 65], "vehicle_id": "muscle", "angle_deg": 0, "tag": "ride"}],
+    "steps": [
+        {"id": "s1", "type": "reach_zone", "target": {"zone_id": "ZN_PORT_APRON"}, "text": "进入鹈鹕港作业区",
+         "on_complete": [{"action": "spawn_hostiles", "tiles": [[22, 67], [25, 68], [28, 69], [31, 67], [34, 68]],
+                          "faction": "gang_salton", "weapon": "pistol", "hp": 60, "start_alert": True}]},
+        {"id": "s2", "type": "kill_hostiles", "count": 5, "text": "清理码头的灰狗帮",
+         "on_complete": [{"action": "spawn_vehicle", "tile": [38, 68], "vehicle_id": "compact", "angle_deg": 0, "tag": "boss"},
+                         {"action": "make_fleeing", "tag": "boss", "throttle": 0.8}]},
+        {"id": "s3", "type": "force_stop", "vehicle_tag": "boss", "text": "老大要跑！上车把他逼停", "complete_text": "逮住了！"}
+    ],
+    "fail_conditions": STD_FAIL,
+    "reward": {"base": 5000},
+    "success_text": "Bishop：这下码头归我们了。", "replay_cooldown_sec": 60, "fail_retry_cooldown_sec": 10
+}
+
+M13 = {
+    "id": "gta6_m13", "max_wanted": 3, "title": "保护性拘留", "source": "设计 03 §9 · gta6_m13", "time_of_day": "night",
+    "milestone": "G4", "maps": ["vice_city"], "requires": ["gta6_m10"], "giver": "m13", "giver_name": "Nina",
+    "briefing": {"speaker": "Nina", "portrait": "lucia", "text": "Nina：Kroll 特遣队要来分局抢人。拿回证物柜里的枪，守住门口，然后冲出去。"},
+    "trigger": {"tile": [26, 32], "radius_px": 22, "requires_on_foot": True, "requires_wanted_clear": True},
+    "setup": [{"action": "set_busted_enabled", "value": False}],
+    "steps": [
+        {"id": "s1", "type": "interact_hold", "target": {"point_id": "LM_POLICE_ENTRY"}, "radius_px": 22, "hold_sec": 2.0,
+         "hold_label": "撬证物柜", "text": "从 MBPD 证物柜取回武器", "complete_text": "Kroll 的人来了！",
+         "on_complete": [{"action": "give_weapon", "id": "smg", "amount": 150}, {"action": "give_armor", "amount": 50},
+                         {"action": "spawn_wave", "waves": [
+                             {"delay": 1.0, "count": 3, "faction": "swat", "weapon": "smg", "hp": 60, "near_player": 150},
+                             {"delay": 2.0, "count": 3, "faction": "swat", "weapon": "smg", "hp": 60, "near_player": 150},
+                             {"delay": 2.0, "count": 2, "faction": "swat", "weapon": "smg", "hp": 80, "near_player": 150}]}]},
+        {"id": "s2", "type": "kill_hostiles", "count": 8, "text": "守住分局门口（3 波）",
+         "on_complete": [{"action": "set_min_wanted", "stars": 2}]},
+        {"id": "s3", "type": "lose_wanted", "text": "冲出去，甩掉追兵"}
+    ],
+    "fail_conditions": ["wasted"],
+    "reward": {"base": 7000},
+    "on_success": [{"action": "set_busted_enabled", "value": True}],
+    "success_text": "Nina：活着出来了。", "replay_cooldown_sec": 60, "fail_retry_cooldown_sec": 10
+}
+
+for m in [m1(False), m1(True), M5, M4, M7, M3, M8, M6, M10, PROLOGUE, M2, M9, M11, M12, M13]:
     with open(D + m["id"] + ".json", "w", encoding="utf-8") as f:
         json.dump(m, f, ensure_ascii=False, indent=1)
 print(sorted(os.listdir(D)))

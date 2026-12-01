@@ -25,6 +25,11 @@ func _run() -> void:
 	GameSettings.persist = false
 	GameSettings.touch_detect_override = 0
 	TimeFX.enabled = false
+	if OS.get_environment("CAPTURE_ONLY_P2") == "1":
+		await _boot_vice()
+		await _p1p2_shots()
+		quit()
+		return
 	_game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	_game.ldtk_map_path = ""
 	_game.persist_progress = false
@@ -79,6 +84,8 @@ func _run() -> void:
 	await _frames(20)
 	await _shot("08_harbor_west_police")
 	await _vice_city_shots()
+	await _boot_vice()
+	await _p1p2_shots()
 	quit()
 
 
@@ -376,6 +383,138 @@ func _p0_shots() -> void:
 	await _frames(10)
 	await _shot("27_title_menu")
 	_game = null
+
+
+func _boot_vice() -> void:
+	if _game:
+		_game.queue_free()
+		await _frames(2)
+	_game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	_game.persist_progress = false
+	_game.penalty_slowmo_time = 0.05
+	_game.penalty_black_time = 0.02
+	_game.auto_pause_on_focus_loss = false
+	root.add_child(_game)
+	current_scene = _game
+	await _frames(20)
+	_clear_cards()
+	_game.missions.auto_start_enabled = false
+
+
+func _measure_fps(frames: int) -> float:
+	var t0 := Time.get_ticks_usec()
+	await _frames(frames)
+	return frames / maxf(0.001, (Time.get_ticks_usec() - t0) / 1000000.0)
+
+
+func _p1p2_shots() -> void:
+	## gta6/05 P1 night + P2: 28 night neon + headlight cones + siren halos, 29 dusk, 30 reload
+	## bar + mag/reserve, 31 character switch passive notice, 32 pause passive page,
+	## 33 traffic lights + taxi job chip, 34 collectibles (badge / ramp / rampage skull).
+	get_root().size = Vector2i(1440, 810)
+	var p := _game.player
+	var c := _game.city
+	_game.population.traffic.enabled = false
+	var car := VehicleFactory.create("taxi")
+	car.position = c.tile_center([31, 7])
+	_game.actors.add_child(car)
+	await _frames(1)
+	_drive_at(car, [31, 7], 0.0)
+	# a cruiser with its siren on + an AI car with lights
+	var cop := VehicleFactory.create("cruiser")
+	cop.position = c.tile_center([37, 6])
+	cop.rotation = PI
+	_game.actors.add_child(cop)
+	var npc := VehicleFactory.create("compact")
+	npc.position = c.tile_center([24, 8])
+	_game.actors.add_child(npc)
+	await _frames(2)
+	cop.set_driver_mode(VehicleController.DriverMode.AI)
+	cop.siren_on = true
+	npc.set_driver_mode(VehicleController.DriverMode.AI)
+	npc.force_brake = true
+	GameSettings.time_mode = "day"
+	await _frames(30)
+	var fps_day := await _measure_fps(120)
+	GameSettings.time_mode = "night"
+	await _frames(30)
+	var fps_night := await _measure_fps(120)
+	print("FPS day %.1f night %.1f (ADD sprites %d, cones %d)" % [fps_day, fps_night, _game.night_lights.total_visible(), _game.night_lights.visible_counts["cones"]])
+	await _shot("28_night_neon_cones_sirens")
+	# 29 dusk among the art deco blocks
+	GameSettings.time_mode = "dusk"
+	_drive_at(car, [58, 33], 90.0)
+	cop.global_position = c.tile_center([57, 38])
+	cop.rotation = -PI * 0.5
+	await _frames(30)
+	await _shot("29_dusk")
+	# 30 reload bar + mag/reserve (night, on foot)
+	GameSettings.time_mode = "night"
+	car.velocity = Vector2.ZERO
+	p.force_exit()
+	cop.siren_on = false
+	p.global_position = c.nearest_passable(c.tile_center([31, 9]), false)
+	_game.camera.snap_to_target()
+	p.weapons.give("pistol", 60)
+	p.weapons.select_id("pistol")
+	p.weapons.consume(7, "pistol")
+	p.request_reload()
+	await _frames(30)
+	await _shot("30_reload_bar_mag_reserve")
+	p.weapons.cancel_reload()
+	# 31 switch notice with the passive line + badge
+	GameSettings.time_mode = "day"
+	_game.companion.global_position = p.global_position + Vector2(-16, 6)
+	_game.switch_character_now()
+	await _frames(12)
+	await _shot("31_switch_passive_notice")
+	# 32 pause menu passive page
+	_game.open_pause()
+	_game.pause_menu.press("passives")
+	await _frames(10)
+	await _shot("32_pause_passives")
+	_game.close_pause()
+	_game.hud.notify("", 0.0)
+	_game.hud._perk_badge_time = 0.0
+	await _frames(5)
+	# 33 traffic lights + taxi job chip (G)
+	var tl := _game.traffic_lights
+	var j: Dictionary = tl.junctions[0]
+	for jj in tl.junctions:
+		if Vector2(jj["pos"]).distance_to(c.tile_center([31, 7])) < Vector2(j["pos"]).distance_to(c.tile_center([31, 7])):
+			j = jj
+	_drive_at(car, [0, 0], 0.0)
+	car.global_position = Vector2(j["pos"]) + Vector2(-70, 8)
+	_game.camera.snap_to_target()
+	await _frames(20)
+	await _shot("33_traffic_lights_job_chip")
+	# 34 collectibles: neon badge, stunt ramp, rampage skull
+	car.velocity = Vector2.ZERO
+	p.force_exit()
+	var col := _game.collectibles
+	var jp: Dictionary = col.jumps[0]
+	p.global_position = c.nearest_passable(Vector2(jp["pos"]) + Vector2(0, -40), false)
+	var pk: Dictionary = col.packages[0]
+	var best := 1.0e9
+	for k in col.packages:
+		var dd := Vector2(k["pos"]).distance_to(Vector2(jp["pos"]))
+		if dd < best:
+			best = dd
+			pk = k
+	_game.camera.snap_to_target()
+	_game.hud._car_name_time = 0.0
+	await _frames(20)
+	await _shot("34_stunt_ramp")
+	p.global_position = Vector2(col.rampages[0]["pos"]) + Vector2(-40, 0)
+	_game.camera.snap_to_target()
+	await _frames(20)
+	await _shot("35_rampage_marker")
+	p.global_position = Vector2(pk["pos"]) + Vector2(-30, 0)
+	_game.camera.snap_to_target()
+	await _frames(20)
+	await _shot("36_neon_badge_package")
+	GameSettings.time_mode = "auto"
+	get_root().size = Vector2i(480, 270)
 
 
 func _wait_penalty() -> void:

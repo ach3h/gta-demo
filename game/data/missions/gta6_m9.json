@@ -1,0 +1,159 @@
+{
+ "id": "gta6_m9",
+ "max_wanted": 3,
+ "title": "断电行动",
+ "source": "设计 03 §9 · gta6_m9",
+ "milestone": "G4",
+ "maps": [
+  "vice_city"
+ ],
+ "requires": [
+  "gta6_m10"
+ ],
+ "giver": "m9",
+ "giver_name": "Rocco",
+ "briefing": {
+  "speaker": "Rocco",
+  "portrait": "jason",
+  "text": "Rocco：运钞车走二号干道。摆三个路锥把它拦下，解决押运员，撬开它开去拆车厂。"
+ },
+ "trigger": {
+  "tile": [
+   16,
+   46
+  ],
+  "radius_px": 22,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "ensure_weapon": true,
+ "steps": [
+  {
+   "id": "s1",
+   "type": "interact_hold",
+   "targets": [
+    {
+     "id": "C1",
+     "tile": [
+      30,
+      48
+     ]
+    },
+    {
+     "id": "C2",
+     "tile": [
+      30,
+      49
+     ]
+    },
+    {
+     "id": "C3",
+     "tile": [
+      30,
+      50
+     ]
+    }
+   ],
+   "count": 3,
+   "hold_sec": 1.0,
+   "radius_px": 22,
+   "hold_label": "摆放路锥",
+   "text": "在二号干道摆放路锥（{count}/3）",
+   "complete_text": "运钞车被拦下了！",
+   "on_complete": [
+    {
+     "action": "spawn_vehicle",
+     "tile": [
+      25,
+      49
+     ],
+     "vehicle_id": "armored",
+     "angle_deg": 0,
+     "tag": "armored"
+    },
+    {
+     "action": "spawn_hostiles",
+     "tiles": [
+      [
+       26,
+       47
+      ],
+      [
+       27,
+       51
+      ],
+      [
+       24,
+       51
+      ]
+     ],
+     "faction": "cartel",
+     "weapon": "pistol",
+     "hp": 60,
+     "start_alert": true
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "type": "kill_hostiles",
+   "count": 3,
+   "text": "解决黑兰卡特尔的押运员"
+  },
+  {
+   "id": "s3",
+   "type": "interact_hold",
+   "target": {
+    "tile": [
+     23,
+     49
+    ]
+   },
+   "radius_px": 20,
+   "hold_sec": 5.0,
+   "hold_label": "撬开后门",
+   "text": "绕到运钞车后面撬开后门",
+   "complete_text": "门开了！"
+  },
+  {
+   "id": "s4",
+   "type": "enter_vehicle",
+   "vehicle_tag": "armored",
+   "text": "坐进运钞车",
+   "on_complete": [
+    {
+     "action": "set_min_wanted",
+     "stars": 3
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "type": "lose_wanted",
+   "text": "开着运钞车甩掉 3 星追捕"
+  },
+  {
+   "id": "s6",
+   "type": "reach_zone",
+   "target": {
+    "zone_id": "ZN_CHOP_YARD"
+   },
+   "require_vehicle_tag": "armored",
+   "stop_speed": 20,
+   "require_wanted_clear": true,
+   "text": "把运钞车开进拆车厂院子"
+  }
+ ],
+ "fail_conditions": [
+  "wasted",
+  "busted",
+  "vehicle_destroyed:armored",
+  "vehicle_abandoned:armored:20@s5,s6"
+ ],
+ "reward": {
+  "base": 8000
+ },
+ "success_text": "Rocco：钱箱拆好了，五五分。",
+ "replay_cooldown_sec": 60,
+ "fail_retry_cooldown_sec": 10
+}

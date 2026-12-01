@@ -71,6 +71,8 @@ static func settings_rows() -> Array[Dictionary]:
 	rows.append({"id": "shake", "text": "震屏  %s" % ("开" if GameSettings.screen_shake else "关")})
 	rows.append({"id": "touch", "text": "触屏操作  %s" % GameSettings.touch_mode_label()})
 	rows.append({"id": "perf", "text": "性能面板  %s" % ("开" if GameSettings.show_perf else "关")})
+	rows.append({"id": "time_mode", "text": "时段  %s" % GameSettings.time_mode_label()})
+	rows.append({"id": "night_fx", "text": "夜景特效  %s" % ("开" if GameSettings.night_fx else "关")})
 	return rows
 
 
@@ -87,8 +89,15 @@ static func apply_setting(id: String) -> void:
 			GameSettings.next_touch_mode()
 		"perf":
 			GameSettings.show_perf = not GameSettings.show_perf
+		"time_mode":
+			GameSettings.next_time_mode()
+		"night_fx":
+			GameSettings.night_fx = not GameSettings.night_fx
 	AudioManager.apply_volumes()
 	GameSettings.save()
+
+
+const SETTING_IDS: Array[String] = ["volume", "mute", "shake", "touch", "perf", "time_mode", "night_fx"]
 
 
 const CONTROL_LINES: Array[String] = [
@@ -96,7 +105,8 @@ const CONTROL_LINES: Array[String] = [
 	"Shift  奔跑      空格  手刹",
 	"E/F  上下车 · 互动   C  换人",
 	"J/Ctrl/鼠标左键  开火",
-	"1-5/滚轮/Tab  切换武器",
+	"1-5/滚轮/Tab  切换武器   R  换弹",
+	"G  载具支线（出租 / 急救 / 治安）",
 	"Q/H  警笛 · 喇叭   F6  帮助",
 	"Esc/P  暂停   F7  性能面板",
 ]

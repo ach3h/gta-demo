@@ -47,6 +47,12 @@ func _run() -> void:
 	GameSettings.touch_detect_override = 0
 	TimeFX.enabled = false
 	print("=== Pink Siren · 粉红警笛: smoke test (Godot %s) ===" % Engine.get_version_info().string)
+	if OS.get_environment("SMOKE_ONLY_P2") == "1":
+		# quick loop for the gta6/05 P1 night + P2 sections
+		await _test_p1_night()
+		await _test_p2_systems()
+		_report()
+		return
 	if OS.get_environment("SMOKE_ONLY_P0") == "1":
 		# quick loop while developing the P0 sections (the full run is the default)
 		await _test_p0_systems()
@@ -69,6 +75,8 @@ func _run() -> void:
 	await _test_traffic_harbor()
 	await _test_weapons()
 	await _test_p0_systems()
+	await _test_p1_night()
+	await _test_p2_systems()
 	await _test_touch_controls()
 	await _test_title_screen()
 	_report()
@@ -693,8 +701,8 @@ func _test_vice_game() -> void:
 	_check("Nina (lucia) companion follows (art sheet)", _game.companion != null and _game.companion.character_id == "lucia" and _game.companion.visual.uses_art)
 	_check("48x48 portraits jason / lucia / lucia_prison", ArtLibrary.get_portrait("jason") != null and ArtLibrary.get_portrait("lucia") != null and ArtLibrary.get_portrait("lucia_prison") != null and ArtLibrary.get_portrait("jason").get_size() == Vector2(48, 48))
 	var mm := _mm()
-	_check("8 Vice City missions loaded in chain order", mm.order == ["gta6_m1_vc", "gta6_m5", "gta6_m4", "gta6_m7", "gta6_m3", "gta6_m8", "gta6_m6", "gta6_m10"], str(mm.order))
-	_check("6 giver rings (raul brian boobie randy waxman impound)", mm.givers.size() == 6, "%d" % mm.givers.size())
+	_check("14 Vice City missions loaded in chain order (8 core + D8 six)", mm.order == ["gta6_m1_vc", "gta6_m5", "gta6_m4", "gta6_m7", "gta6_m3", "gta6_m8", "gta6_m6", "gta6_m10", "gta6_m11", "gta6_m12", "gta6_m13", "gta6_m2", "gta6_m9", "gta6_prologue"], str(mm.order))
+	_check("12 giver rings (6 core + 6 D8 givers)", mm.givers.size() == 12, "%d" % mm.givers.size())
 	_check("2 spray shops, 16 pickups (12 + 4 weapon), 1 Hot Lead gun shop", get_nodes_in_group(SprayShop.GROUP).size() == 2 and get_nodes_in_group(Pickup.GROUP).size() == 16 and get_nodes_in_group(AmmuNation.GROUP).size() == 1, "%d pickups" % get_nodes_in_group(Pickup.GROUP).size())
 	var mission_cars := 0
 	for n in get_nodes_in_group(VehicleController.GROUP):
@@ -1004,7 +1012,32 @@ func _satisfy(mm: MissionManager, opts: Dictionary) -> void:
 				await _wait_until(func() -> bool: return int(mm._step_state.get("count", 0)) > n0 or mm.step_index != _cur_index or mm.state != MissionManager.State.ACTIVE, 400)
 				if mm.state != MissionManager.State.ACTIVE:
 					break
+		"kill_hostiles":
+			for i in 40:
+				_kill_spawned(mm)
+				await _physics_frames(8)
+				if mm.step_index != _cur_index or mm.state != MissionManager.State.ACTIVE:
+					break
+		"force_stop":
+			var fv := mm.tagged_vehicle(String(st.get("vehicle_tag", "")))
+			if fv and fv.get_node_or_null("PursuitTarget"):
+				(fv.get_node("PursuitTarget") as PursuitTarget).stopped = true
 		"robbery":
+			if st.has("targets"):
+				# inline targets (gta6/05 D8 prologue / M2): walk up to each and hold
+				# (scripted: no arrest while holding - the chain checks the mission logic)
+				var was_busted := _game.population.busted_enabled
+				_game.population.busted_enabled = false
+				for tg: Dictionary in st["targets"]:
+					if mm.state != MissionManager.State.ACTIVE or (mm._step_state["done"] as Array).has(String(tg.get("id", ""))):
+						continue
+					_on_foot_at(mm.resolve_pos(tg))
+					wm.time_unseen = 10.0
+					mm.set_auto_hold(true)
+					var nr := int(mm._step_state["count"])
+					await _wait_until(func() -> bool: return int(mm._step_state.get("count", 0)) > nr or mm.state != MissionManager.State.ACTIVE, 400)
+				_game.population.busted_enabled = was_busted
+				return
 			var car := mm.tagged_vehicle(String(st.get("vehicle_tag", "mission_car")))
 			for e: Dictionary in c.get_entities("RobberyTarget"):
 				if String(e["fields"].get("type", "")) != "fleeca" or mm.state != MissionManager.State.ACTIVE:
@@ -1546,7 +1579,7 @@ func _test_weapons() -> void:
 	var hud := _game.hud
 	_check("HUD shows 拳头 无限", hud.get_weapon_text() == "拳头 无限", hud.get_weapon_text())
 	await _press_once("weapon_3")
-	_check("HUD shows the SMG name and ammo", hud.get_weapon_text() == "冲锋枪 %d" % inv.get_ammo("smg"), hud.get_weapon_text())
+	_check("HUD shows the SMG name and mag/reserve (J5)", hud.get_weapon_text() == "冲锋枪 %d/%d" % [inv.get_mag("smg"), inv.get_reserve("smg")], hud.get_weapon_text())
 	await _physics_frames(2)
 	var vp := hud.get_viewport_rect().size
 	var radar := Rect2(8, vp.y - 80, 72, 72)
@@ -1570,7 +1603,9 @@ func _test_weapons() -> void:
 	await _physics_frames(1)
 	ped.position = spot + Vector2(12, 0)
 	await _press_once("weapon_1")
+	p.knockdown_roll = 0.0   # D7: knock-down is a perk chance now; force the roll
 	_check("fist punch knocks a pedestrian down", p.fire_weapon() and ped.is_down())
+	p.knockdown_roll = -1.0
 	ped.queue_free()
 	var thug := _hostile_at(spot + Vector2(14, 0), 60.0)
 	await _physics_frames(1)
@@ -1812,7 +1847,8 @@ func _test_p0_systems() -> void:
 	_game.wanted.clear()
 	var cop: VehicleController = null
 	for n in get_nodes_in_group(VehicleController.GROUP):
-		if (n as VehicleController).is_police and not (n as VehicleController).is_destroyed():
+		# parked job cruisers (gta6/05 D5, no driver) never witness
+		if (n as VehicleController).is_police and not (n as VehicleController).is_destroyed() and (n as VehicleController).driver_mode == VehicleController.DriverMode.AI:
 			cop = n
 			break
 	var far_ok := cop == null or cop.global_position.distance_to(p.global_position) > 400.0
@@ -1949,6 +1985,547 @@ func _test_p0_systems() -> void:
 	var pending := _game._save_timer > 0.0
 	await _physics_frames(70)
 	_check("save requests are debounced (1 s)", pending and _game._save_timer < 0.0)
+
+
+# ================================================================== gta6/05 P1 night + P2
+func _find_light2d(n: Node) -> int:
+	var k := 1 if n is Light2D else 0
+	for ch in n.get_children():
+		k += _find_light2d(ch)
+	return k
+
+
+func _kill_spawned(mm: MissionManager) -> int:
+	var k := 0
+	for n in mm.spawned:
+		if is_instance_valid(n) and n is HostileNPC and not (n as HostileNPC).is_down():
+			(n as HostileNPC).apply_damage(9999.0)
+			k += 1
+	return k
+
+
+func _test_p1_night() -> void:
+	print("[19] gta6/05 P1: day/night cycle, colour grading, ADD glow layer, HUD clock")
+	await _boot("res://levels/vice_city.ldtk", 4)
+	var dn := _game.day_night
+	var gs_mode := GameSettings.time_mode
+	var gs_fx := GameSettings.night_fx
+	GameSettings.time_mode = "auto"
+	GameSettings.night_fx = true
+	_check("DayNightCycle: 14 min day (35 s / game hour), new game starts 10:00",
+		is_equal_approx(DayNightCycle.DAY_LENGTH, 840.0) and absf(dn.minutes - 600.0) < 5.0, dn.clock_text())
+	var m0 := dn.minutes
+	dn._physics_process(35.0)
+	_check("35 s real time = +1 game hour", absf(dn.minutes - m0 - 60.0) < 0.01, "%.1f -> %.1f" % [m0, dn.minutes])
+	var ok_cols := DayNightCycle.color_at(12.0).is_equal_approx(Color8(255, 255, 255)) and DayNightCycle.color_at(18.5).is_equal_approx(Color8(0xf2, 0xb8, 0xc6)) \
+		and DayNightCycle.color_at(23.0).is_equal_approx(Color8(0x5a, 0x6a, 0xa8)) and DayNightCycle.color_at(6.5).is_equal_approx(Color8(0xc8, 0xc0, 0xe0))
+	_check("4 moods: day #FFFFFF / dusk #F2B8C6 / night #5A6AA8 / dawn #C8C0E0", ok_cols)
+	var mid := DayNightCycle.color_at(17.5)
+	_check("mood change blends linearly over 1 game hour (17:30 = half day/dusk)", mid.is_equal_approx(Color8(255, 255, 255).lerp(Color8(0xf2, 0xb8, 0xc6), 0.5)), str(mid))
+	_check("glow fades in 19-20 h, out 05-06 h", is_equal_approx(DayNightCycle.glow_at(19.5), 0.5) and is_equal_approx(DayNightCycle.glow_at(5.5), 0.5) \
+		and DayNightCycle.glow_at(12.0) == 0.0 and DayNightCycle.glow_at(23.0) == 1.0 and DayNightCycle.glow_at(6.0) == 0.0)
+	await _physics_frames(2)
+	var cm := dn.modulate_node
+	_check("one CanvasModulate on the world canvas follows the clock", cm != null and cm.is_inside_tree() and cm.get_parent() == _game and cm.color.is_equal_approx(dn.current_color()))
+	_check("no Light2D / PointLight2D anywhere in the game tree", _find_light2d(_game) == 0)
+	var nl := _game.night_lights
+	var mat := GlowTextures.add_material()
+	_check("glow layer: own CanvasLayer (follow viewport) + ADD / UNSHADED material", nl.follow_viewport_enabled and nl.layer != 0 \
+		and mat.blend_mode == CanvasItemMaterial.BLEND_MODE_ADD and mat.light_mode == CanvasItemMaterial.LIGHT_MODE_UNSHADED)
+	var art_ok: bool = GlowTextures.sources.get("headlight_cone", "") == "art" and GlowTextures.sources.get("siren_glow_sheet", "") == "art" and GlowTextures.sources.get("streetlight_glow", "") == "art"
+	_check("official night ADD pack loaded (manifest 1.3.0 vfx/night)", art_ok, str(GlowTextures.sources))
+	var kinds := {}
+	for s: Dictionary in nl.static_lights:
+		var k := String(s.get("kind", ""))
+		if k == "neon" and int(s.get("layer", 0)) > 0:
+			k = "building_art"
+		kinds[k] = int(kinds.get(k, 0)) + 1
+	_check("static lights: street lamps + building neon art (L10-L14) + shop / landmark windows", int(kinds.get("lamp", 0)) > 10 and int(kinds.get("building_art", 0)) > 0 \
+		and int(kinds.get("window", 0)) > 0, str(kinds))
+	# --- night: cones / tails / sirens
+	GameSettings.time_mode = "night"
+	await _physics_frames(2)
+	_check("time mode 夜晚 freezes at 22:00", dn.clock_text() == "22:00" and not dn.is_flowing(), dn.clock_text())
+	var p := _game.player
+	var spot := _open_road_spot()
+	var car := VehicleFactory.create("taxi")
+	car.position = spot
+	_game.actors.add_child(car)
+	await _physics_frames(1)
+	_put_player_in(car)
+	car.rotation = 0.7
+	_game.camera.snap_to_target()
+	var cop := VehicleFactory.create("cruiser")
+	cop.position = spot + Vector2(40, 30)
+	_game.actors.add_child(cop)
+	await _physics_frames(1)
+	cop.set_driver_mode(VehicleController.DriverMode.AI)
+	cop.siren_on = true
+	await _physics_frames(3)
+	var cone_ok := false
+	for c in nl.cones:
+		if c.visible and c.global_position.distance_to(car.global_position) < 20.0 and absf(angle_difference(c.rotation, car.rotation)) < 0.05:
+			cone_ok = true
+	_check("night: headlight cone on the player's car, rotates with it", cone_ok and nl.lit_vehicles.has(car), "cones %d" % nl.visible_counts["cones"])
+	_check("night: police siren halo (red/blue sheet frame)", nl.visible_counts["sirens"] >= 1)
+	_check("ADD budget: <= 40 sprites on screen, <= 10 cones", nl.total_visible() <= 40 and nl.visible_counts["cones"] <= 10, "%d total %s" % [nl.total_visible(), str(nl.visible_counts)])
+	_check("night: street lamps / neon visible near the camera", nl.visible_counts["statics"] > 0 and nl.static_alpha() > 0.7, str(nl.visible_counts["statics"]))
+	car.force_brake = true
+	car.velocity = car.get_forward() * 60.0
+	await _physics_frames(2)
+	var tail_a := 0.0
+	for t in nl.tails:
+		if t.visible and t.global_position.distance_to(car.global_position) < 20.0:
+			tail_a = maxf(tail_a, t.modulate.a)
+	_check("brake lights: brighter while braking (alpha 1.0)", car.light_state() == "brake" and tail_a >= 0.99, "%s %.2f" % [car.light_state(), tail_a])
+	car.force_brake = false
+	car.velocity = -car.get_forward() * 30.0
+	car.throttle_input = -1.0
+	var rev := car.light_state()
+	car.throttle_input = 0.0
+	car.velocity = Vector2.ZERO
+	_check("reverse lights: white (#F2F0E6)", rev == "reverse")
+	cop.apply_damage(cop.max_hp * 2.0)
+	await _physics_frames(3)
+	_check("wrecked cars lose their lights", not nl.lit_vehicles.has(cop))
+	# --- night effects off
+	GameSettings.night_fx = false
+	await _physics_frames(2)
+	_check("夜景特效 关: only grading, night lifted to #8090C0, no ADD sprites", dn.modulate_node.color.is_equal_approx(Color8(0x80, 0x90, 0xc0)) and nl.total_visible() == 0 and not nl.visible)
+	GameSettings.night_fx = true
+	GameSettings.time_mode = "dusk"
+	await _physics_frames(2)
+	_check("time mode 黄昏 = 18:30, headlights on, neon still off", dn.clock_text() == "18:30" and dn.headlight_factor() > 0.4 and dn.glow_factor() == 0.0)
+	GameSettings.time_mode = "day"
+	await _physics_frames(2)
+	_check("time mode 白天 = 12:00, no cones", dn.clock_text() == "12:00" and nl.visible_counts["cones"] == 0)
+	GameSettings.time_mode = "auto"
+	# --- mission lock
+	var mm := _mm()
+	p.force_exit()
+	mm.debug_skip_prereq = true
+	var started := _game.debug_menu.debug_start("gta6_m10")
+	mm.debug_skip_prereq = false
+	await _physics_frames(2)
+	var locked_night := dn.mission_lock == "night" and dn.clock_text() == "21:00"
+	dn._physics_process(70.0)
+	var frozen := dn.clock_text() == "21:00"
+	_game.abandon_mission()
+	await _wait_until(func() -> bool: return mm.state == MissionManager.State.IDLE, 400)
+	dn._physics_process(35.0)
+	_check("M10 time_of_day=night: locked at 21:00 while running, flows again after", started and locked_night and frozen and dn.mission_lock == "" and dn.is_flowing() and dn.minutes >= 21.0 * 60.0 + 59.0, dn.clock_text())
+	mm.debug_skip_prereq = true
+	_game.debug_menu.debug_start("gta6_m3")
+	mm.debug_skip_prereq = false
+	await _physics_frames(2)
+	_check("M3 time_of_day=day: locked at 11:00", dn.mission_lock == "day" and dn.clock_text() == "11:00", dn.clock_text())
+	_game.abandon_mission()
+	await _wait_until(func() -> bool: return mm.state == MissionManager.State.IDLE, 400)
+	# --- settings rows + save
+	var ids: Array[String] = []
+	for row in UIStyle.settings_rows():
+		ids.append(String(row["id"]))
+	GameSettings.time_mode = "auto"
+	UIStyle.apply_setting("time_mode")
+	var after := GameSettings.time_mode
+	UIStyle.apply_setting("night_fx")
+	var fx_after := GameSettings.night_fx
+	UIStyle.apply_setting("night_fx")
+	var gd := GameSettings.to_dict()
+	_check("settings: 时段 (auto/day/dusk/night) + 夜景特效, saved in settings.json", ids.has("time_mode") and ids.has("night_fx") and after == "day" \
+		and not fx_after and gd.has("time_mode") and gd.has("night_fx"), "%s %s" % [after, str(gd.keys())])
+	GameSettings.time_mode = "auto"
+	dn.set_time(20, 15)
+	_game._collect_save()
+	_check("save v2 stores the clock (minutes)", absf(mm.vars.clock - 1215.0) < 0.01, str(mm.vars.clock))
+	# --- HUD clock: never overlaps
+	await _physics_frames(2)
+	var hud := _game.hud
+	hud.queue_redraw()
+	await process_frame
+	var cr := hud.clock_rect
+	var vp := hud.get_viewport_rect().size
+	var others: Array[Rect2] = [hud.radar_frame_rect(), Rect2(hud.portraits_origin(), Vector2(42, 20)), Rect2(vp.x * 0.5 - 140, vp.y - 54, 280, 37),
+		Rect2(vp.x - 90, 0, 90, 90), Rect2(0, 0, 120, 40)]
+	var clear := cr.size != Vector2.ZERO
+	for r in others:
+		clear = clear and not cr.intersects(r)
+	_check("HUD 24 h pixel clock (HH:MM) overlaps nothing (desktop)", clear and hud.clock_text() == "20:15", "%s %s" % [str(cr), hud.clock_text()])
+	GameSettings.touch_detect_override = 1
+	hud.queue_redraw()
+	await process_frame
+	var cr2 := hud.clock_rect
+	var tclear := not cr2.intersects(hud.radar_frame_rect()) and not cr2.intersects(Rect2(hud.portraits_origin(), Vector2(42, 20))) and cr2.position.y > hud.radar_frame_rect().end.y
+	GameSettings.touch_detect_override = 0
+	_check("HUD clock under the radar in the touch layout", tclear, str(cr2))
+	var font: Font = load("res://fonts/ui_pixel_font.otf") if ResourceLoader.exists("res://fonts/ui_pixel_font.otf") else null
+	var glyphs := true
+	if font:
+		for t in ["自动循环白天黄昏夜晚时段夜景特效开关", "霓虹徽章特技飞跃火力狂欢夜班出租急救快车治安巡逻主角被动", "接乘客停稳送到目的地伤员逼停嫌犯车辆落网",
+				"车损漂移回正奔跑拳头击倒换弹没有备弹支线", "米拉索综合医院安全屋军火补给已解锁全部枚弹药全满护甲", "早餐速抢断电行动出院时间码头游戏保护性拘留序章"]:
+			for ch in t:
+				glyphs = glyphs and font.has_char(ch.unicode_at(0))
+	_check("new P1/P2 texts are in the UI font subset", glyphs)
+	GameSettings.time_mode = gs_mode
+	GameSettings.night_fx = gs_fx
+
+
+func _test_p2_systems() -> void:
+	print("[20] gta6/05 P2: traffic lights, ambience, magazines, side jobs, collectibles, passives, missions")
+	await _boot("res://levels/vice_city.ldtk", 4)
+	GameSettings.time_mode = "day"
+	var p := _game.player
+	var c := _game.city
+	var mm := _mm()
+	# ---------------- V4 traffic lights
+	var tl := _game.traffic_lights
+	_check("V4: traffic lights on every road-graph junction (>= 3 links)", tl.junctions.size() >= 3, "%d junctions" % tl.junctions.size())
+	var ph_ok := TrafficLights.phase_at(1.0, "ew") == "green" and TrafficLights.phase_at(1.0, "ns") == "red" and TrafficLights.phase_at(8.5, "ew") == "yellow" \
+		and TrafficLights.phase_at(10.5, "ew") == "red" and TrafficLights.phase_at(10.5, "ns") == "green" and TrafficLights.phase_at(18.5, "ns") == "yellow"
+	_check("V4: green 8 s / yellow 2 s / red 10 s, crossing axes opposed", ph_ok)
+	var tm := _game.population.traffic
+	_clear_traffic(tm)
+	tm.enabled = false
+	var jid := ""
+	var from_id := ""
+	for j in tl.junctions:
+		for a: String in c.road_graph:
+			if (c.road_graph[a].get("next", []) as Array).has(String(j["id"])):
+				var seg_len := Vector2(c.road_graph[a]["position"]).distance_to(Vector2(j["pos"]))
+				if seg_len > 140.0:
+					jid = String(j["id"])
+					from_id = a
+					break
+		if jid != "":
+			break
+	var stop_ok := false
+	var go_ok := false
+	if jid != "":
+		var dir := (Vector2(c.road_graph[jid]["position"]) - Vector2(c.road_graph[from_id]["position"])).normalized()
+		var axis := TrafficLights.axis_of(dir)
+		var off := float(tl._by_id[jid]["offset"])
+		tl.clock = (12.0 if axis == "ew" else 2.0) - off   # this axis red for ~8 s
+		var tcar := _traffic_car(tm, from_id, jid, 0.35)
+		await _physics_frames(1)
+		_move_focus(tcar.global_position + Vector2(0, 120))
+		var brain := _brain(tcar)
+		await _physics_frames(240)
+		var to_c := (Vector2(c.road_graph[jid]["position"]) - tcar.global_position).dot(dir)
+		stop_ok = brain.waiting_light and tcar.get_speed() < 8.0 and to_c > TrafficLights.STOP_LINE - 10.0
+		_check("V4: NPC car waits at the stop line on red", stop_ok, "to centre %.0f speed %.1f waiting %s" % [to_c, tcar.get_speed(), brain.waiting_light])
+		tl.clock = (2.0 if axis == "ew" else 12.0) - off
+		await _physics_frames(150)
+		go_ok = brain.from_id != from_id or (not brain.waiting_light and tcar.get_speed() > 20.0)
+		_check("V4: ... and drives on when green (no lower-id deadlock rule needed)", go_ok, "%s->%s speed %.0f" % [brain.from_id, brain.to_id, tcar.get_speed()])
+	else:
+		_check("V4: found a junction approach for the red-light test", false)
+	# player runs a red light in police sight
+	var j0: Dictionary = tl.junctions[0]
+	var jpos: Vector2 = j0["pos"]
+	var pcar := VehicleFactory.create("compact")
+	pcar.position = jpos + Vector2(-60, 0)
+	_game.actors.add_child(pcar)
+	await _physics_frames(1)
+	_put_player_in(pcar)
+	pcar.rotation = 0.0
+	tl.clock = 12.0 - float(j0["offset"])   # east-west red
+	var wcop := VehicleFactory.create("cruiser")
+	wcop.position = jpos + Vector2(0, -60)
+	_game.actors.add_child(wcop)
+	await _physics_frames(1)
+	wcop.set_driver_mode(VehicleController.DriverMode.AI)
+	_game.wanted.clear()
+	var runs0 := tl.red_runs
+	tl._player_in = ""
+	pcar.global_position = jpos + Vector2(-10, 0)
+	pcar.velocity = Vector2(120, 0)
+	tl._check_player()
+	_check("V4: running a red light in police sight = +3 heat (hit_vehicle level)", tl.red_runs == runs0 + 1 and is_equal_approx(_game.wanted.heat, 3.0), "runs %d heat %.1f" % [tl.red_runs, _game.wanted.heat])
+	wcop.queue_free()
+	pcar.velocity = Vector2.ZERO
+	_game.wanted.clear()
+	# ---------------- A6 ambience
+	var am := _game.audio
+	am.unlock()
+	am.shore_override = 0
+	await _physics_frames(10)
+	var city_on := am.city_bed.playing
+	am.shore_override = 1
+	await _physics_frames(60)
+	var waves_full := am.waves_gain >= AudioManager.WAVES_GAIN * 0.99 and am.waves.playing
+	am.shore_override = 0
+	await _physics_frames(70)
+	_check("A6: city bed loop + surf fades in within 1 s near the shore (and out again)", city_on and waves_full and am.waves_gain < 0.01, "gain %.2f" % am.waves_gain)
+	am.shore_override = -1
+	var radio0 := am.radio_played
+	am._last_radio = -100.0
+	_game._on_crime_radio("hit_vehicle", 1)
+	_check("A6: police radio chirp on a witnessed crime (throttled)", am.radio_played == radio0 + 1 and not am.radio_chirp())
+	_check("A6: voice pool stays 12 (beds use their own loop players)", am.voices.size() == AudioManager.MAX_VOICES and AudioManager.MAX_VOICES == 12 and am.has_all_sounds())
+	# ---------------- J5 magazines
+	p.force_exit()
+	_on_foot_at(_open_road_spot())
+	var inv := p.weapons
+	inv.give("pistol", 40)
+	inv.select_id("pistol")
+	var total0 := inv.get_ammo("pistol")
+	_check("J5: pistol 12-round mag, rest in reserve", inv.get_mag("pistol") == 12 and inv.get_reserve("pistol") == total0 - 12, inv.ammo_text())
+	_check("J5: HUD shows mag/reserve", _game.hud.get_weapon_text() == "手枪 12/%d" % (total0 - 12), _game.hud.get_weapon_text())
+	var fired := 0
+	for i in 12:
+		if p.fire_weapon():
+			fired += 1
+		await _physics_frames(12)
+	_check("J5: empty mag reloads automatically", inv.is_reloading() and inv.get_mag("pistol") == 0, "fired %d mag %d" % [fired, inv.get_mag("pistol")])
+	_check("J5: no firing while reloading", not inv.can_fire("pistol") and not p.fire_weapon())
+	await process_frame
+	_game.hud.queue_redraw()
+	await process_frame
+	_check("J5: progress bar under the weapon box + over the head", _game.hud.reload_bar_rect.size.x > 0.0 and _game.hud.head_bar_rect.size.x > 0.0)
+	await _physics_frames(int(1.15 * 60) + 4)
+	_check("J5: pistol reload 1.1 s", not inv.is_reloading() and inv.get_mag("pistol") == 12 and inv.get_reserve("pistol") == total0 - 24, inv.ammo_text())
+	inv.consume(1, "pistol")
+	inv.consume(1, "pistol")
+	await _press_once("reload")
+	_check("J5: R reloads by hand", inv.is_reloading())
+	inv.cancel_reload()
+	_check("J5: reload x1.5 in a car (pistol 1.65 s, SMG 2.4 s)", is_equal_approx(WeaponInventory.reload_time("pistol", true), 1.65) and is_equal_approx(WeaponInventory.reload_time("smg", true), 2.4) \
+		and WeaponInventory.mag_size("smg") == 30 and is_equal_approx(WeaponInventory.reload_time("smg", false), 1.6))
+	inv.give("shotgun", 20)
+	inv.select_id("shotgun")
+	inv.mag["shotgun"] = 2
+	inv.start_reload("shotgun", false)
+	await _physics_frames(int(0.45 * 60))
+	var shells := inv.get_mag("shotgun")
+	var can_interrupt := inv.can_fire("shotgun")
+	p.fire_weapon()
+	var shot := inv.get_mag("shotgun") == shells - 1
+	_check("J5: shotgun loads 1 shell / 0.4 s, firing interrupts the reload", shells == 3 and can_interrupt and shot and not inv.is_reloading(), "shells %d" % shells)
+	_check("J5: fists / grenades have no magazine", not WeaponInventory.uses_mag("fist") and not WeaponInventory.uses_mag("grenade"))
+	inv.select_id("pistol")
+	inv.consume(1, "pistol")
+	GameSettings.touch_detect_override = 1
+	_game.hud.queue_redraw()
+	await process_frame
+	var wr := _game.hud.weapon_rect
+	_game.touch.touch(7, wr.get_center(), true)
+	_game.touch.touch(7, wr.get_center(), false)
+	_check("J5: touch tap on the weapon box reloads", inv.is_reloading(), str(wr))
+	GameSettings.touch_detect_override = 0
+	inv.cancel_reload()
+	var d := inv.to_dict()
+	var inv2 := WeaponInventory.new()
+	inv2.from_dict(d)
+	var legacy := d.duplicate(true)
+	legacy.erase("mag")
+	var inv3 := WeaponInventory.new()
+	inv3.from_dict(legacy)
+	_check("J5: save keeps mag + reserve; old saves migrate to a full mag", inv2.get_mag("pistol") == inv.get_mag("pistol") and inv2.get_reserve("pistol") == inv.get_reserve("pistol") \
+		and inv3.get_mag("pistol") == mini(12, inv.get_ammo("pistol")), "%s / %s" % [str(d.get("mag", {})), inv3.ammo_text("pistol")])
+	# ---------------- D7 passives
+	var was := p.character_id
+	p.set_character("jason")
+	var cole_run := p.run_speed
+	p.set_character("lucia")
+	var nina_run := p.run_speed
+	_check("D7: Nina runs +8% (96 -> 104 px/s)", is_equal_approx(cole_run, 96.0) and is_equal_approx(nina_run, 104.0), "%.0f / %.0f" % [cole_run, nina_run])
+	p.set_character("jason")
+	var dcar := VehicleFactory.create("compact")
+	dcar.position = _open_road_spot() + Vector2(0, 40)
+	_game.actors.add_child(dcar)
+	await _physics_frames(1)
+	_put_player_in(dcar)
+	var hp0 := dcar.hp
+	dcar.apply_damage(100.0)
+	var cole_loss := hp0 - dcar.hp
+	var cole_grip := dcar.driver_grip_mult
+	p.force_exit()
+	var npc_mult := dcar.driver_damage_mult
+	_check("D7: Cole Ryder car damage -10%, drift recovery +10% (only while he drives)", is_equal_approx(cole_loss, 90.0) and is_equal_approx(cole_grip, 1.1) and is_equal_approx(npc_mult, 1.0), "loss %.0f grip %.2f" % [cole_loss, cole_grip])
+	var kspot := _open_road_spot() + Vector2(0, -40)
+	var kd := {}
+	for cid in ["jason", "lucia"]:
+		p.set_character(cid)
+		_on_foot_at(kspot)
+		p.rotation = 0.0
+		var ped := PedestrianAI.new()
+		ped.setup(c, c.world_to_cell(kspot), 91)
+		ped.position = kspot + Vector2(12, 0)
+		_game.actors.add_child(ped)
+		await _physics_frames(1)
+		ped.position = kspot + Vector2(12, 0)
+		inv.select_id("fist")
+		p.knockdown_roll = 0.30
+		p.fire_weapon()
+		kd[cid] = ped.is_down()
+		p.knockdown_roll = -1.0
+		ped.queue_free()
+		await _physics_frames(30)
+	_check("D7: fist knock-down 25% (Cole) vs 35% (Nina) - roll 0.30", not bool(kd["jason"]) and bool(kd["lucia"]), str(kd))
+	p.set_character(was)
+	_game.companion.set_character("lucia" if was == "jason" else "jason")
+	_on_foot_at(_open_road_spot())
+	_game.companion.global_position = p.global_position + Vector2(-16, 0)
+	_game.switch_character_now()
+	var note := _game.hud.notice_text + " · " + _game.hud.notice_sub
+	_check("D7: switch notice names the passives (C key)", note.contains("Nina Solís") and note.contains("奔跑 +8%") and note.contains("拳头击倒 35%") and _game.hud.perk_badge_id == "lucia", note)
+	_game.switch_character_now()
+	_check("D7: ... and for Cole Ryder", _game.hud.notice_text.contains("Cole Ryder") and _game.hud.notice_sub.contains("车损 -10%") and _game.switch_notice().contains("漂移回正 +10%"), _game.hud.notice_text)
+	_game.open_pause()
+	_game.pause_menu.press("passives")
+	await process_frame
+	var rows := 0
+	var badges := 0
+	for ch in _game.pause_menu._box.get_children():
+		if ch is HBoxContainer and String(ch.name).begins_with("Passive_"):
+			rows += 1
+			for sub in ch.get_children():
+				if sub is TextureRect and (sub as TextureRect).texture != null:
+					badges += 1
+	_check("D7: pause menu 主角被动 page lists both passives with badges", rows == 2 and badges == 2, "rows %d badges %d" % [rows, badges])
+	_game.pause_menu.close()
+	await _physics_frames(2)
+	# ---------------- D5 side jobs
+	var sj := _game.side_jobs
+	var amb: VehicleController = null
+	var cruiser: VehicleController = null
+	for n in get_nodes_in_group(VehicleController.GROUP):
+		var vv := n as VehicleController
+		if vv.mission_tag == "job_park_ambulance":
+			amb = vv
+		elif vv.mission_tag == "job_park_cruiser":
+			cruiser = vv
+	_check("D5: ambulance parked at the hospital, cruiser at MBPD", amb != null and cruiser != null)
+	var taxi := VehicleFactory.create("taxi")
+	taxi.position = _open_road_spot()
+	_game.actors.add_child(taxi)
+	await _physics_frames(1)
+	_put_player_in(taxi)
+	_check("D5: in a taxi the HUD offers the job (G / tap chip)", sj.available_kind() == "taxi" and sj.chip_text().begins_with("G "), sj.chip_text())
+	var money0 := p.money
+	await _press_once("side_job")
+	_check("D5: G starts 夜班出租 level 1 (GPS target set)", mm.mission_id == "job_taxi_1" and mm.is_running() and mm.nav_target != null, mm.mission_id)
+	p.invuln_timer = 1.0e6
+	var guard := 0
+	while (mm.state == MissionManager.State.ACTIVE or mm.state == MissionManager.State.OBJECTIVE_COMPLETE) and guard < 8:
+		guard += 1
+		if mm.state == MissionManager.State.ACTIVE:
+			_cur_index = mm.step_index
+			await _satisfy(mm, {})
+			await _wait_until(func() -> bool: return mm.step_index != _cur_index or mm.state != MissionManager.State.ACTIVE, 200)
+		else:
+			await _wait_until(func() -> bool: return mm.state != MissionManager.State.OBJECTIVE_COMPLETE, 300)
+	var lvl1_ok := mm.state == MissionManager.State.SUCCESS
+	await _wait_until(func() -> bool: return mm.mission_id == "job_taxi_2" and mm.state == MissionManager.State.ACTIVE, 500)
+	_check("D5: taxi level done -> $100, chains into level 2", lvl1_ok and p.money - money0 >= 100 and mm.mission_id == "job_taxi_2" and int(mm.vars.get_var("job_taxi_best", 0)) == 1, "%s +%d" % [mm.mission_id, p.money - money0])
+	mm.timer_left = 0.05
+	await _wait_until(func() -> bool: return mm.state == MissionManager.State.FAILED, 60)
+	var failed_ok := mm.state == MissionManager.State.FAILED and sj.kind == ""
+	await _wait_until(func() -> bool: return mm.state == MissionManager.State.IDLE, 400)
+	_check("D5: time running out fails the job run", failed_ok)
+	var m10 := sj.build_mission("ambulance", 10)
+	_check("D5: 10 levels, reward $100 x level", int(m10["reward"]["base"]) == 1000 and SideJobs.MAX_LEVEL == 10)
+	# ambulance
+	_put_player_in(amb)
+	await _physics_frames(2)
+	var m_amb0 := p.money
+	var amb_ok := sj.request_start() and mm.mission_id == "job_ambulance_1"
+	guard = 0
+	while (mm.state == MissionManager.State.ACTIVE or mm.state == MissionManager.State.OBJECTIVE_COMPLETE) and guard < 8:
+		guard += 1
+		if mm.state == MissionManager.State.ACTIVE:
+			_cur_index = mm.step_index
+			await _satisfy(mm, {})
+			await _wait_until(func() -> bool: return mm.step_index != _cur_index or mm.state != MissionManager.State.ACTIVE, 200)
+		else:
+			await _wait_until(func() -> bool: return mm.state != MissionManager.State.OBJECTIVE_COMPLETE, 300)
+	amb_ok = amb_ok and mm.state == MissionManager.State.SUCCESS
+	_check("D5: 急救快车 level 1 delivers to the hospital", amb_ok and p.money - m_amb0 >= 100, "+%d" % (p.money - m_amb0))
+	p.force_exit()
+	await _wait_until(func() -> bool: return mm.state == MissionManager.State.IDLE, 400)
+	# vigilante
+	_put_player_in(cruiser)
+	await _physics_frames(2)
+	var vig_ok := sj.request_start() and mm.mission_id == "job_vigilante_1"
+	await _physics_frames(5)
+	var suspect := mm.tagged_vehicle("suspect")
+	vig_ok = vig_ok and suspect != null and suspect.get_node_or_null("PursuitTarget") != null
+	if suspect:
+		(suspect.get_node("PursuitTarget") as PursuitTarget).stopped = true
+	await _wait_until(func() -> bool: return mm.state == MissionManager.State.SUCCESS, 200)
+	_check("D5: 治安巡逻 level 1: suspect flees, force-stop settles it", vig_ok and mm.state == MissionManager.State.SUCCESS and int(mm.vars.get_var("job_vigilante_best", 0)) == 1)
+	p.force_exit()
+	await _wait_until(func() -> bool: return mm.state == MissionManager.State.IDLE, 400)
+	await _physics_frames(5)
+	if mm.is_running():
+		mm.abort_mission()
+		await _wait_until(func() -> bool: return mm.state == MissionManager.State.IDLE, 400)
+	p.invuln_timer = 0.0
+	# ---------------- D6 collectibles
+	var col := _game.collectibles
+	_check("D6: 20 packages, 6 stunt jumps, 4 rampages placed", col.packages.size() == 20 and col.jumps.size() == 6 and col.rampages.size() == 4)
+	var walk_ok := true
+	for pk in col.packages:
+		walk_ok = walk_ok and c.is_walkable(c.world_to_cell(Vector2(pk["pos"])))
+	_check("D6: packages sit on walkable cells", walk_ok)
+	var mp := p.money
+	_on_foot_at(Vector2(col.packages[0]["pos"]))
+	await _physics_frames(3)
+	_check("D6: picking up a 霓虹徽章 pays $100 and counts", col.count("badges") == 1 and p.money - mp == 100, "%d +%d" % [col.count("badges"), p.money - mp])
+	mp = p.money
+	for i in range(1, 20):
+		col.collect_package(String(col.packages[i]["id"]))
+	_check("D6: all 20 -> $5,000 bonus + full weapon kit", col.count("badges") == 20 and p.money - mp == 19 * 100 + 5000 and inv.get_ammo("smg") >= int(WeaponInventory.def("smg")["max"]) - 1 \
+		and bool(mm.vars.get_var("badges_all", false)), "+%d" % (p.money - mp))
+	inv.ammo["smg"] = 1
+	var sh: Variant = c.get_point("LM_SAFEHOUSE_ENTRY")
+	col._safehouse_cd = 0.0
+	_on_foot_at(Vector2(sh))
+	await _physics_frames(3)
+	_check("D6: the safehouse restocks the full kit afterwards", inv.get_ammo("smg") > 1)
+	# stunt jump
+	var jp: Dictionary = col.jumps[0]
+	var jcar := VehicleFactory.create("muscle")
+	jcar.position = Vector2(jp["pos"]) - Vector2(jp["dir"]) * 30.0
+	_game.actors.add_child(jcar)
+	await _physics_frames(1)
+	_put_player_in(jcar)
+	jcar.global_position = Vector2(jp["pos"]) - Vector2(jp["dir"]) * 4.0
+	jcar.rotation = Vector2(jp["dir"]).angle()
+	jcar.velocity = Vector2(jp["dir"]) * 200.0
+	var mj := p.money
+	await _physics_frames(2)
+	var air := col.jump_active
+	await _wait_until(func() -> bool: return not col.jump_active, 200)
+	_check("D6: stunt jump: air time (slow-mo) + $50-300, counted once", air and col.count("jumps") == 1 and p.money - mj >= 50 and p.money - mj <= 300 and jcar.scale == Vector2.ONE, "+%d" % (p.money - mj))
+	p.force_exit()
+	jcar.velocity = Vector2.ZERO
+	# rampage
+	_game.wanted.clear()
+	_on_foot_at(Vector2(col.rampages[0]["pos"]))
+	await _physics_frames(3)
+	var rp_started := mm.mission_id.begins_with("rampage_") and mm.is_running()
+	p.invuln_timer = 1.0e6
+	for i in 20:
+		_kill_spawned(mm)
+		await _physics_frames(10)
+		if mm.state != MissionManager.State.ACTIVE:
+			break
+	await _wait_until(func() -> bool: return mm.state == MissionManager.State.SUCCESS, 120)
+	_check("D6: rampage 火力狂欢: timed kill count -> settled", rp_started and mm.state == MissionManager.State.SUCCESS and col.count("rampages") == 1 and mm.kill_count >= 10, "%s kills %d" % [mm.mission_id, mm.kill_count])
+	await _wait_until(func() -> bool: return mm.state == MissionManager.State.IDLE, 400)
+	p.invuln_timer = 0.0
+	var vd := mm.vars.to_dict()
+	var mv := MissionVars.new()
+	mv.from_dict(JSON.parse_string(JSON.stringify(vd)))
+	_check("D6: counts saved (badges / jumps / rampages in save v2)", (mv.get_var("badges", []) as Array).size() == 20 and (mv.get_var("jumps", []) as Array).size() == 1 and (mv.get_var("rampages", []) as Array).size() == 1)
+	# ---------------- D8 missions
+	for mid in ["gta6_prologue", "gta6_m2", "gta6_m9", "gta6_m11", "gta6_m12", "gta6_m13"]:
+		var m := mm.get_mission(mid)
+		var ok := not m.is_empty() and await _play_mission(mid, {"skip_prereq": true})
+		_check("D8: %s %s playable to the result card" % [mid, String(m.get("title", ""))], ok)
+	_check("D8: M13 restores busted after the shoot-out", _game.population.busted_enabled)
+	GameSettings.time_mode = "auto"
 
 
 func HUD_DEBUG_LINE() -> String:

@@ -7,6 +7,9 @@ extends Node
 ## squeal while drifting, police siren (nearest pursuing cruiser). Low HP heartbeat.
 ## Nothing plays before unlock() on the Web (first click on the title screen = browser
 ## user gesture); unlock() plays ui_confirm as the audible proof.
+## gta6/05 P2 A6 ambience: a low city bed loop everywhere, a surf loop that fades in (<= 1 s)
+## near sand / water / causeway cells, and a police radio chirp on crimes the police saw
+## (throttled). Both beds are dedicated loop players, so the 12 voice pool is untouched.
 ## Static helpers find the node through the "audio_manager" group, so callers never need a
 ## reference: AudioManager.play(tree, "pistol", pos, AudioManager.PRIO_WEAPON).
 
@@ -22,8 +25,14 @@ const PRIO_WEAPON := 5
 ## 16 core SFX of gta6/05 §2 Q1 (wasted + busted = #16), the A3 loops and extras.
 const CORE_SFX: Array[String] = ["pistol", "smg", "shotgun", "punch", "explosion", "crash_light", "crash_heavy",
 	"glass", "siren_loop", "horn", "engine_start", "pickup", "ui_confirm", "ui_cancel", "mission_passed", "wasted", "busted"]
-const LOOPS: Array[String] = ["engine_loop", "drift_loop", "siren_loop"]
-const EXTRA_SFX: Array[String] = ["swing", "cash", "wanted_up", "hurt", "heartbeat", "mission_failed"]
+const LOOPS: Array[String] = ["engine_loop", "drift_loop", "siren_loop", "city_loop", "waves_loop"]
+const EXTRA_SFX: Array[String] = ["swing", "cash", "wanted_up", "hurt", "heartbeat", "mission_failed",
+	"reload_out", "reload_in", "shell_in", "radio_chirp", "stunt"]
+const CITY_GAIN := 0.22
+const WAVES_GAIN := 0.5
+## linear gain per second: 0 -> full surf in 0.8 s
+const WAVES_FADE := 1.25
+const RADIO_THROTTLE := 5.0
 const UI_SOUNDS: Array[String] = ["ui_confirm", "ui_cancel", "mission_passed", "mission_failed", "wasted", "busted", "cash", "pickup", "wanted_up", "heartbeat", "hurt"]
 const ENGINE_FACTOR := {"muscle": 0.90, "van": 0.85, "bus": 0.85, "compact": 1.10, "taxi": 1.0, "cruiser": 1.0}
 
@@ -41,6 +50,15 @@ var dropped: int = 0
 var _streams: Dictionary = {}
 var _prio: Dictionary = {}
 var _heart_timer: float = 0.0
+var city_bed: AudioStreamPlayer
+var waves: AudioStreamPlayer
+var waves_gain: float = 0.0
+var near_shore: bool = false
+var radio_played: int = 0
+var _last_radio: float = -100.0
+var _shore_check: float = 0.0
+## Test hook: >= 0 forces near_shore.
+var shore_override: int = -1
 
 
 static func find(tree: SceneTree) -> AudioManager:
@@ -84,6 +102,8 @@ func _ready() -> void:
 	engine = _loop_player("Engine", "engine_loop")
 	drift = _loop_player("Drift", "drift_loop")
 	siren = _loop_player("Siren", "siren_loop")
+	city_bed = _loop_player("CityBed", "city_loop")
+	waves = _loop_player("Waves", "waves_loop")
 
 
 func _loop_player(n: String, sfx: String) -> AudioStreamPlayer:
@@ -154,6 +174,56 @@ func active_voices() -> int:
 		if u.playing:
 			n += 1
 	return n
+
+
+static func radio(tree: SceneTree) -> bool:
+	var am := find(tree)
+	return am.radio_chirp() if am else false
+
+
+func radio_chirp() -> bool:
+	## A6: police radio "reporting the position" after a witnessed crime (once per 5 s).
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_radio < RADIO_THROTTLE:
+		return false
+	_last_radio = now
+	radio_played += 1
+	return play_ui("radio_chirp")
+
+
+func _shore_near(at: Vector2) -> bool:
+	if shore_override >= 0:
+		return shore_override == 1
+	var city := CityMap.find(get_tree())
+	if city == null:
+		return false
+	for k in 9:
+		var p := at + (Vector2.ZERO if k == 8 else Vector2.from_angle(TAU * k / 8.0) * 56.0)
+		var cell := city.get_cell_at(p)
+		if cell == CityMap.Cell.WATER or cell == CityMap.Cell.SAND or cell == CityMap.Cell.CAUSEWAY or cell == CityMap.Cell.BOARDWALK:
+			return true
+	return false
+
+
+func _tick_ambience(delta: float, live: bool, at: Vector2) -> void:
+	if live:
+		if not city_bed.playing:
+			city_bed.play()
+		city_bed.volume_db = linear_to_db(CITY_GAIN)
+		_shore_check -= delta
+		if _shore_check <= 0.0:
+			_shore_check = 0.15
+			near_shore = _shore_near(at)
+	elif city_bed.playing:
+		city_bed.stop()
+	var target := WAVES_GAIN if live and near_shore else 0.0
+	waves_gain = move_toward(waves_gain, target, WAVES_FADE * WAVES_GAIN * delta)
+	if waves_gain > 0.001:
+		waves.volume_db = linear_to_db(waves_gain)
+		if not waves.playing:
+			waves.play()
+	elif waves.playing:
+		waves.stop()
 
 
 func _count(sfx: String) -> void:
@@ -275,6 +345,8 @@ func _process(delta: float) -> void:
 			siren.play()
 	elif siren.playing:
 		siren.stop()
+	# --- A6 ambience
+	_tick_ambience(delta, live, p.get_focus_body().global_position if live else Vector2.ZERO)
 	# --- heartbeat under 30 HP (J3)
 	if live and p.health > 0.0 and p.health < 30.0:
 		_heart_timer -= delta

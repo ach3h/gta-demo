@@ -38,13 +38,15 @@ godot --path /workspace/gta-demo/game          # 编辑器: godot -e --path ...
 | J / Ctrl / 鼠标左键 | 用当前武器攻击（枪 60° 锥形自动瞄准 / 拳头挥击 / 霰弹扇形 / 手雷抛投） | 车内射击：手枪 / 冲锋枪（当前武器不能车内用时自动改用冲锋枪→手枪） |
 | 1 2 3 4 5 | 拳头 / 手枪 / 冲锋枪 / 霰弹枪 / 手雷（Ammu-Nation 菜单打开时 = 购买对应项） | 同左 |
 | 鼠标滚轮 / Tab | 上一把 / 下一把武器（跳过未拥有或没子弹的） | 同左 |
+| R | 换弹（手枪 12 发 / 1.1 s，冲锋枪 30 / 1.6 s，霰弹 6 发逐发 0.4 s；打空自动换弹） | 同左（车内换弹 ×1.5） |
+| G | — | 在出租车 / 救护车 / 警车里开始载具支线（夜班出租 / 急救快车 / 治安巡逻，各 10 关） |
 | F6 | 展开 / 折叠左上角按键帮助 | 同左 |
 | C | 切换 Cole / Nina（两人都步行，或同车） | 同左 |
 | Enter | 跳过剧情卡 / 任务失败后重试 | 同左 |
-| Shift | 奔跑（96 px/s，无体力） | — |
+| Shift | 奔跑（Cole 96 px/s，Nina 104 px/s，无体力） | — |
 | Esc / P | 暂停菜单（继续 / 重开任务 / 放弃任务 / 卡住脱困 / 设置 / 按键说明 / 重新载入 / 返回标题） | 同左 |
 | F7 | 性能面板（FPS / 帧时 / DrawCall / 粒子 / 车·人 / 音频声部；也可 `?perf=1` 或暂停菜单开关） | 同左 |
-| R / F1–F5 | **仅调试构建**（`OS.is_debug_build()`、`--debug-menu`、Web `?debug=1`）：R 重新载入，F1 任务菜单 / F2 完成目标 / F3 传送导航点 / F4 囚服 / F5 重置进度；正式包中无效（“重新载入”在暂停菜单里，有星或任务中禁用） | 同左 |
+| F8 / F1–F5 | **仅调试构建**（`OS.is_debug_build()`、`--debug-menu`、Web `?debug=1`）：F8 重新载入（原 R，R 现在是换弹），F1 任务菜单 / F2 完成目标 / F3 传送导航点 / F4 囚服 / F5 重置进度；正式包中无效（“重新载入”在暂停菜单里，有星或任务中禁用） | 同左 |
 
 **手机触屏**（自动检测触屏 / 移动端 Web，设置里可 自动 / 开 / 关）：左下浮动摇杆（步行 360°、推满奔跑；驾驶时为转向辅助：
 摇杆方向 = 目标车头方向，背后则倒车），右下 开火 / 上下车 / 手刹 / 切枪 / 换人，顶部中间暂停键；触屏模式下雷达与头像移到左上、
@@ -52,7 +54,9 @@ godot --path /workspace/gta-demo/game          # 编辑器: godot -e --path ...
 
 HUD（设计 04 §6.3）：左上生命条 / 车况条 + 按键帮助（开局 12 s 后自动折叠为一行“F6 按键帮助”，
 剧情卡 / 金库浮层打开时隐藏，中央提示会挡到时临时折叠）；右上 5 颗通缉星（逃脱中闪烁）、金钱，其下是武器框
-（像素图标 + 武器名 + 弹药，拳头显示“无限”，5 个槽位指示点；剧情卡打开时隐藏）；Ammu-Nation 菜单在右侧；
+（像素图标 + 武器名 + `弹匣/备弹`，拳头显示“无限”，5 个槽位指示点；换弹时左侧闪烁 `ui/icon_reload.png`、框下 2 px 进度条、
+人物头顶进度条；触屏点武器框 = 换弹；剧情卡打开时隐藏），其下是载具支线提示条（如 “G 出租 Lv1”，触屏可点）；
+雷达右侧（触屏：雷达下方）是 24 小时像素时钟 + 日/月图标（任务锁定时段时变橙色）；Ammu-Nation 菜单在右侧；
 左下 64×64 雷达（1 px = 8 世界 px，红蓝闪烁的是追捕警车）；右下 KM/H（`use_mph` 切 MPH）+ 车名弹出；
 底部中间交互提示；中央通知；死亡 / 被捕演出为 `LIGHTS OUT` / `CUFFED` 横幅（原创改名，美术 v1.3 横幅）。
 
@@ -179,8 +183,10 @@ Web 单线程导出已在 box 上实测（见 §14）。
 ```bash
 tests/run_tests.sh                       # 4.3：导入 → 严格 lint（全部警告视为错误）→ 无头启动 600 帧 → 冒烟测试
 tests/run_tests.sh ~/.local/bin/godot-4.4
-godot --headless --path . -s res://tests/smoke_test.gd      # 仅冒烟（339 项）
+godot --headless --path . -s res://tests/smoke_test.gd      # 仅冒烟（416 项）
 SMOKE_ONLY_P0=1 godot --headless --path . -s res://tests/smoke_test.gd   # 只跑 [15]–[17] P0 / 触屏 / 主菜单（77 项）
+SMOKE_ONLY_P2=1 godot --headless --path . -s res://tests/smoke_test.gd   # 只跑 [19]–[20] P1 夜景 + P2（77 项）
+CAPTURE_ONLY_P2=1 xvfb-run -a godot --path . --rendering-driver opengl3 -s res://tests/capture_previews.gd   # 只截 28–36
 xvfb-run -a godot --path . --rendering-driver opengl3 -s res://tests/capture_previews.gd   # 截图到 previews/
 ```
 冒烟测试覆盖：脚本编译、5 种车切片规格、美术条带/碰撞/警灯/回退、LDtk 解析（IntGrid、pivot、EntityRef）、
@@ -294,8 +300,41 @@ LDtk 描述经 `docs/design-notes/gen_vice_city_map.py` → `vice_city_entities.
 **自测与工具备注**
 - `tests/run_tests.sh`：Godot 4.3 首次重新导入**改动过的**项目字体时会刷一批 `Parameter "fd" is null`，第二遍导入是干净的。
   所以第一遍导入报错时脚本会自动再导入一次，然后只检查第二遍的日志。
-- `tools/make_ui_font.py` 会扫描全部脚本、JSON 和 LDtk 文本，并报告缺字数（当前 720 字、0 缺字）。字体内容不变时不会重写文件，避免无谓地重新导入。
-- 音效：A2 的 16 个核心 SFX 加上循环音和提示音，共 25 个 WAV（约 684 KB，≤1.5 MB），全部由 `tools/gen_sfx.py` 原创合成。
+- `tools/make_ui_font.py` 会扫描全部脚本、JSON 和 LDtk 文本，并报告缺字数（当前 793 字、0 缺字）。字体内容不变时不会重写文件，避免无谓地重新导入。
+- 音效：A2 的 16 个核心 SFX 加上循环音和提示音，共 25 个 WAV（P2 后为 32 个，约 945 KB，≤1.5 MB），全部由 `tools/gen_sfx.py` 原创合成。
   这里没有使用 Kenney 等外部素材，许可见 `assets/audio/LICENSES.md`。
 - Web 导出（4.3，单线程 `thread_support=false`）：`godot --headless --path . --export-release "Web" /tmp/gta-web-export/index.html`，
   主要体积是 `index.wasm` ≈ 35.4 MB（引擎）和 `index.pck` ≈ 2.2 MB（游戏数据）。
+
+## 15. P1 夜景 / 日夜循环 + P2 全部 7 项（`docs/design/gta6/05` §3.2–3.3）
+
+**P1 夜景（V1–V3，不做车载电台，不用 `Light2D`）**
+- `DayNightCycle`（`scripts/core/day_night_cycle.gd`）：1 游戏小时 = 35 s，一天 14 min（840 s），新游戏 10:00 开始；
+  世界画布上 1 个 `CanvasModulate` 分级调色：白天 07–17 `#FFFFFF`、黄昏 17–20 `#F2B8C6`、夜 20–05 `#5A6AA8`、黎明 05–07 `#C8C0E0`，
+  每次切换线性过渡 1 游戏小时；霓虹 / 路灯 19:00 起淡入、05:00 起淡出（06:00 前消失），车灯 18:00 起亮。时钟存进存档 v2 `clock`。
+- 任务 JSON `time_of_day`：M10 金盾之夜 = 夜 21:00，M3 阳光带三连取 = 白天 11:00，M2 = 白天，M13 = 夜；任务进行中时钟冻结，结束 / 失败 / 放弃后继续走。
+- 设置（暂停菜单 + 主菜单，存 `settings.json`）：“时段 自动循环 / 白天 12:00 / 黄昏 18:30 / 夜晚 22:00”，“夜景特效 开/关”
+  （关 = 只保留调色，夜色提亮到 `#8090C0`，ADD 层全部隐藏）。
+- `NightLights`（`scripts/vfx/night_lights.gd`）：独立 `CanvasLayer`（layer 1，`follow_viewport_enabled = true`，不受 CanvasModulate 影响），
+  全部精灵用共享 `CanvasItemMaterial`（`BLEND_MODE_ADD` + `LIGHT_MODE_UNSHADED`）。素材全部用 GTA-美术 manifest 1.3.0 官方图
+  （`assets/vfx/night/headlight_cone / taillight_glow / siren_glow_sheet / streetlight_glow / window_warm_glow.png`、
+  `assets/buildings/glow/*_glow.png` 按 manifest `layer_index` L10–L14 贴到 SpriteStack 对应层并随堆叠旋转）；缺图时 `GlowTextures` 才用程序化兜底。
+  车头灯锥（黄昏 / 夜，随车旋转，燃烧 / 报废熄灭）、尾灯（刹车 1.0 亮、倒车白 `#F2F0E6`）、警车红蓝警灯光晕（2 帧表，白天 0.35）、
+  路灯（路网每 112 px 交替两侧人行道）、建筑霓虹（丝绒王牌、阳光带储蓄、金盾、装饰艺术楼）、热铅枪械红霓虹、闪色喷漆粉霓虹、商店 / 地标暖窗。
+  预算：屏内 ADD 精灵 ≤ 40（锥 10 + 尾灯 8 + 警灯 4 + 静态 18），按离镜头距离取最近的。
+- HUD 24 小时像素时钟：桌面在雷达右侧底边，触屏在雷达下方，不压任何 HUD 元素（冒烟测试校验）。
+
+**P2（7 项全部落地）**
+| 项 | 实现 |
+|---|---|
+| A6 环境音 | `AudioManager` 新增两个专用循环播放器：城市底噪 `city_loop`，靠近沙滩 / 水 / 堤道 / 木栈道 56 px 内 0.8 s 淡入海浪 `waves_loop`；警察目击犯罪（或已有星）时播放警用无线电 `radio_chirp`（5 s 节流）。12 声部池不变，环境音不占用。 |
+| V4 红绿灯 | `TrafficLights`：路网中连 ≥3 条路的节点即路口，东西向 绿 8 / 黄 2 / 红 10 s，南北向相反（每个路口有错相偏移），四角像素信号灯；`TrafficAI` 在停止线（离路口中心 38 px）前红灯停车，黄灯能停则停；排队等灯不算“卡死”。玩家在警察视线内闯红灯会触发 `run_red_light` 并 +3 热度（与 hit_vehicle 同级）。原来“实例 id 小的先走”的互锁规则只作为无灯时的兜底。 |
+| J5 弹匣 | `WeaponInventory.mag`：手枪 12 / 1.1 s，冲锋枪 30 / 1.6 s，霰弹 6 发，逐发 0.4 s 装填（开火会打断装填）；拳头和手雷没有弹匣。换弹时不能开火，车内换弹时间 ×1.5；R 手动换弹，打空自动换弹；没有备弹时提示“没有备弹”。HUD 显示 `弹匣/备弹`，并有换弹图标、进度条和头顶进度条；`gen_sfx.py` 新增 `reload_out / reload_in / shell_in`。触屏会自动换弹，点武器框也能换弹。存档 v2 会写入 `mag`，旧存档读入时补满弹匣（取弹匣容量与携带弹药的较小值）。 |
+| D5 载具支线 | `SideJobs`：开局在医院停一辆救护车、MBPD 门口停一辆警车，坐进出租车 / 救护车 / 警车后按 G 或点提示条开始。每关都是运行时生成的 MissionManager 任务，共用 GPS、目标、计时器和结算卡，奖励为 $100 × 关数，共 10 关，难度递增（距离更远、时间更紧、嫌犯车更快）。成功后只要人还在车上就自动接下一关；超时、车毁、弃车 8 s、LIGHTS OUT 或 CUFFED 都算失败，本轮结束。夜班出租：接客停稳后送到目的地。急救快车：接伤员送米拉索综合医院。治安巡逻：嫌犯车逃逸，逼停即算落网。最高关数存入 `job_<kind>_best`。 |
+| D6 收集 / 特技 / 狂欢 | `Collectibles`：20 枚霓虹徽章（按地图固定种子分布在可步行格，每枚 $100）。集齐后奖励 $5,000 和全武器满弹 + 护甲，之后回安全屋门口还会补给（120 s 冷却）。6 个特技坡道（最长的直路中点，车速 ≥120 px/s 冲上去会腾空，0.45 倍慢动作，车身放大表现离地，按车速奖励 $50–300，每个坡道只计一次）。4 个火力狂欢点（步行、0★ 时走进骷髅标记即开始：发放武器，60 s 内击倒 10 个灰狗帮，奖励 $1,000）。进度存进 `values.badges / jumps / rampages`。 |
+| D7 双主角被动 | `CharacterPerks`：Cole Ryder 车损 −10%、漂移回正（侧向抓地）+10%，只在他亲自开车时生效；Nina Solís 奔跑 +8%（96→104 px/s），拳头击倒率 35%（Cole 为 25%；击杀一定倒地；被击倒但未死的敌人倒地 1.6 s 后起身，没击倒的行人被推开并惊逃）。按 C 或点触屏换人时，通知分两行：“切换到 Nina Solís”和“奔跑 +8% · 拳头击倒 35%”，前面带徽章 `ui/badge_passive_*.png`。暂停菜单新增“主角被动”页，列出两人的被动、徽章、收集进度和各支线最高关数。 |
+| D8 其余地面主线（轻量版） | `tools/make_missions.py` 新增 6 个任务：`gta6_prologue` 序章：阳光带速取（无前置）、`gta6_m2` 早餐速抢（3 处收银台连抢 + 计时 + 甩警）、`gta6_m9` 断电行动（摆 3 个路锥 → 打掉押运员 → 撬后门 → 3★ 开运钞车去拆车厂）、`gta6_m11` 出院时间（医院门口两波守点 → 接人 → 救护车 2★ → 回安全屋）、`gta6_m12` 码头游戏（鹈鹕港清场 → 逼停逃跑的头目）、`gta6_m13` 保护性拘留（夜，关闭被捕，取回武器 → 3 波 Kroll 特遣队 → 冲出去甩掉追兵）。新增步骤 `kill_hostiles`、动作 `make_fleeing` / `give_weapon`、内联抢劫目标 `targets` 和世界坐标 `world`。**简化说明**：M9 的路锥只做读条，没有放置道具；M11 没做“背人减速”；M12 用码头作业区代替水泥厂。`gta6_m14`（需要新的货运区关卡）以及 donnie / tourist_trap / moses / afternoon / 货运区突袭 / end_road 这些任务都需要新关卡，本轮暂缓。 |
+
+**其他**：调试重载从 R 改到 F8（R = 换弹）；新增冒烟 [19]–[20]（P1 夜景 + P2，共 77 项）；
+新增预览 28–36：夜景霓虹 + 车灯锥 + 警灯、黄昏、换弹条 + 弹匣/备弹、换人被动通知、暂停“主角被动”页、红绿灯 + 支线提示条、特技坡道、火力狂欢标记、霓虹徽章。
+xvfb 软件渲染（llvmpipe，1440×810）下同一场景白天 / 夜景各测 120 帧：白天 52.8 / 夜景 52.0 FPS（降 0.8，≤5；ADD 精灵 24、锥光 4）。软件渲染本身就低于 55 FPS，多次运行在 52–58 之间波动；在 GPU 上 ≥55 FPS 仍需真机复测。

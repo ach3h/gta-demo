@@ -301,7 +301,7 @@ func _on_pressed(id: String) -> void:
 			show_page(id)
 		"back":
 			show_page("menu")
-		"volume", "mute", "shake", "touch", "perf":
+		"volume", "mute", "shake", "touch", "perf", "time_mode", "night_fx":
 			UIStyle.apply_setting(id)
 			show_page("settings")
 			_focus_id.call_deferred(id)

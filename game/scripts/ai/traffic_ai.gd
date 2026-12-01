@@ -11,7 +11,10 @@ extends Node
 ##   hostile NPCs inside the lane band ahead -> follow / stop with `stop_gap`; a short ray
 ##   in the steering direction catches static obstacles (cones, walls, boardwalk barriers).
 ##   A player blocking the road gets a horn ("嘀!") instead of being run over.
-## * Deadlock breaker: two cars blocking each other -> the lower instance id goes first.
+## * gta6/05 V4 traffic lights: before a junction waypoint the car asks TrafficLights.must_stop
+##   and waits at the stop line on red (and on yellow when it can still stop).
+## * Deadlock breaker (fallback, e.g. no lights): two cars blocking each other -> the lower
+##   instance id goes first.
 ## * Stuck: reverse-and-steer after `stuck_reverse_after` s; `wants_recycle()` tells the
 ##   manager to drop it when stuck for long and out of view.
 ## * Carjack: when the player takes the seat (driver mode != AI) the brain releases the car
@@ -57,6 +60,9 @@ var target_speed: float = 0.0
 var lost: bool = false
 var is_released: bool = false
 var spawn_driver_on_carjack: bool = true
+## True while waiting at a red light (tests / debug).
+var waiting_light: bool = false
+var lights_stops: int = 0
 
 var _sense_timer: float = 0.0
 var _reverse_left: float = 0.0
@@ -253,6 +259,17 @@ func _drive(delta: float) -> void:
 		desired = minf(desired, 50.0)
 	if _priority_pass:
 		desired = minf(desired, 35.0)   # right of way, but crawl (no damage if bumping)
+	var was_waiting := waiting_light
+	waiting_light = false
+	var tl := _lights()
+	if tl and _valid(from_id) and tl.is_junction(to_id):
+		var jd := (node_pos(to_id) - node_pos(from_id)).normalized()
+		var to_center := (node_pos(to_id) - pos).dot(jd)
+		if tl.must_stop(to_id, jd, to_center):
+			waiting_light = true
+			desired = minf(desired, maxf(0.0, to_center - TrafficLights.STOP_LINE) * 1.8)
+			if not was_waiting:
+				lights_stops += 1
 	if blocker_dist < INF:
 		desired = minf(desired, maxf(0.0, blocker_dist - stop_gap) * 1.8)
 	target_speed = desired
@@ -263,7 +280,9 @@ func _drive(delta: float) -> void:
 		vehicle.set_ai_input(-0.8, _reverse_steer, false)
 		return
 	var speed := vehicle.get_speed()
-	if speed < 4.0 and (desired > 20.0 or blocker_kind == "static" or blocker_kind == "vehicle"):
+	if waiting_light or _queued_at_light():
+		stuck_time = 0.0
+	elif speed < 4.0 and (desired > 20.0 or blocker_kind == "static" or blocker_kind == "vehicle"):
 		stuck_time += delta
 		if desired > 20.0 and stuck_time > stuck_reverse_after and fmod(stuck_time, stuck_reverse_after) < delta * 1.5:
 			_reverse_left = 0.8
@@ -284,6 +303,34 @@ func _drive(delta: float) -> void:
 		if throttle < 0.0 and fwd_speed < 6.0:
 			throttle = 0.0
 	vehicle.set_ai_input(throttle, steer, handbrake)
+
+
+var _tl_cache: TrafficLights = null
+
+
+func _queued_at_light() -> bool:
+	## Queued behind a car that waits at a red light: patience, not "stuck".
+	if blocker_kind != "vehicle" or blocker == null or not is_instance_valid(blocker):
+		return false
+	var other := blocker.get_node_or_null("TrafficAI") as TrafficAI
+	return other != null and (other.waiting_light or other._queued_depth() < 4)
+
+
+func _queued_depth() -> int:
+	var n := 0
+	var cur: TrafficAI = self
+	while cur and n < 4 and not cur.waiting_light:
+		if cur.blocker_kind != "vehicle" or cur.blocker == null or not is_instance_valid(cur.blocker):
+			return 99
+		cur = cur.blocker.get_node_or_null("TrafficAI") as TrafficAI
+		n += 1
+	return n if cur and cur.waiting_light else 99
+
+
+func _lights() -> TrafficLights:
+	if _tl_cache == null or not is_instance_valid(_tl_cache):
+		_tl_cache = TrafficLights.find(get_tree())
+	return _tl_cache
 
 
 # ---------------------------------------------------------------- sensing

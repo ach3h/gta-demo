@@ -6,9 +6,13 @@ extends RefCounted
 ##    on the command line, or `?debug=1` in the Web URL. Tests force it with debug_override.
 ##  * perf panel: F7 / pause menu / `?perf=1` / `--perf`.
 ##  * touch controls: "auto" (touch screen / mobile Web) | "on" | "off".
+##  * gta6/05 P1 V1/V2: time of day "auto" (14 min cycle) | "day" | "dusk" | "night" and the
+##    night glow switch (off = colour grading only, night lifted to #8090C0).
 
 const PATH := "user://settings.json"
 const TOUCH_MODES: Array[String] = ["auto", "on", "off"]
+const TIME_MODES: Array[String] = ["auto", "day", "dusk", "night"]
+const TIME_MODE_LABELS := {"auto": "自动循环", "day": "白天", "dusk": "黄昏", "night": "夜晚"}
 
 static var master_volume: float = 0.8
 static var music_volume: float = 0.6
@@ -19,6 +23,8 @@ static var screen_shake: bool = true
 static var touch_mode: String = "auto"
 static var show_perf: bool = false
 static var mobile_hint_dismissed: bool = false
+static var time_mode: String = "auto"
+static var night_fx: bool = true
 ## -1 = automatic, 0 = force release behaviour, 1 = force debug keys (tests).
 static var debug_override: int = -1
 ## -1 = automatic, 0 / 1 = force touch detection result (tests).
@@ -31,7 +37,7 @@ static var _url_cache: String = "?"
 static func to_dict() -> Dictionary:
 	return {"master": master_volume, "music": music_volume, "sfx": sfx_volume, "ui": ui_volume,
 		"muted": muted, "shake": screen_shake, "touch": touch_mode, "perf": show_perf,
-		"mobile_hint_dismissed": mobile_hint_dismissed}
+		"mobile_hint_dismissed": mobile_hint_dismissed, "time_mode": time_mode, "night_fx": night_fx}
 
 
 static func from_dict(d: Dictionary) -> void:
@@ -45,6 +51,9 @@ static func from_dict(d: Dictionary) -> void:
 	touch_mode = t if TOUCH_MODES.has(t) else "auto"
 	show_perf = bool(d.get("perf", show_perf))
 	mobile_hint_dismissed = bool(d.get("mobile_hint_dismissed", mobile_hint_dismissed))
+	var tm := String(d.get("time_mode", time_mode))
+	time_mode = tm if TIME_MODES.has(tm) else "auto"
+	night_fx = bool(d.get("night_fx", night_fx))
 
 
 static func ensure_loaded() -> void:
@@ -120,3 +129,12 @@ static func touch_mode_label() -> String:
 		"on": return "开"
 		"off": return "关"
 	return "自动"
+
+
+static func next_time_mode() -> String:
+	time_mode = TIME_MODES[(TIME_MODES.find(time_mode) + 1) % TIME_MODES.size()]
+	return time_mode
+
+
+static func time_mode_label() -> String:
+	return String(TIME_MODE_LABELS.get(time_mode, "自动循环"))

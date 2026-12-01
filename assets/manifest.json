@@ -1,12 +1,13 @@
 {
   "project": "Pink Siren · Art",
   "engine": "Godot 4.x",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "generator": [
     "assets/scripts/generate_assets.py",
     "assets/scripts/generate_gta6_assets.py",
     "assets/scripts/generate_p0_touch_assets.py",
-    "assets/scripts/generate_rebrand_assets.py"
+    "assets/scripts/generate_rebrand_assets.py",
+    "assets/scripts/generate_p1_p2_assets.py"
   ],
   "coordinate_system": "Godot 2D: +X 向右, +Y 向下; rotation 正值顺时针; 角度 0 = 朝 +X",
   "base_resolution": {
@@ -35,7 +36,7 @@
   "pixel_rules": {
     "filter": "nearest",
     "antialias": false,
-    "alpha": "binary 0/255（world/VFX/横幅）；ui_touch / ui_overlay 为离散阶梯 alpha，见各条目 alpha_levels",
+    "alpha": "binary 0/255（world/VFX/横幅/UI 图标）；ui_touch / ui_overlay / night_add_glow 为离散阶梯 alpha，见 alpha_exceptions 与各条目 alpha_levels",
     "palette": "palettes/gta_gba_v1_1.hex",
     "palette_version": "v1.1",
     "palette_size": 40,
@@ -57,6 +58,16 @@
         88,
         128,
         168
+      ],
+      "night_add_glow": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
       ]
     }
   },
@@ -3529,6 +3540,976 @@
       "brand": "闪色喷漆铺 Flash Coat",
       "desc": "FLASH COAT 字牌",
       "usage": "喷漆铺门头副牌"
+    },
+    {
+      "id": "headlight_cone",
+      "type": "add_glow",
+      "set": "p1_night",
+      "path": "res://assets/vfx/night/headlight_cone.png",
+      "file": "vfx/night/headlight_cone.png",
+      "frame_size": [
+        64,
+        32
+      ],
+      "frames": 1,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "车头 ADD 光锥：暖白核心 → sand_l → peach → sand，半角约 16.5°，近亮远暗，阶梯间棋盘格过渡",
+      "usage": "车辆 stack 根节点的子 Sprite2D（不在切片里），position = 车头 (+half_len-1, 0)，offset/pivot 使光源点对齐，随车身 rotation；镜头内车辆 ≤10 个；夜间 + 车灯开启时显示",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        64,
+        32
+      ],
+      "cell_size": [
+        64,
+        32
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "pivot": [
+        2,
+        16
+      ],
+      "centered": false,
+      "offset": [
+        -2,
+        -16
+      ],
+      "default_facing": "+X",
+      "source_px": [
+        2,
+        16
+      ],
+      "attach": {
+        "node": "vehicle_root",
+        "local_position": "(+15, 0) for 32x16 cars",
+        "z_index": 1,
+        "rotate_with_vehicle": true
+      },
+      "budget_group": "vehicle_headlight"
+    },
+    {
+      "id": "taillight_glow",
+      "type": "add_glow",
+      "set": "p1_night",
+      "path": "res://assets/vfx/night/taillight_glow.png",
+      "file": "vfx/night/taillight_glow.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "尾灯红色光晕：salmon 2x2 高光核心 + red_l / red / maroon 离散衰减",
+      "usage": "车尾左右各 1：local (-15, ±4)；刹车时 modulate.a 1.0，常态 0.55；倒车时 modulate = Color(#F2F0E6) 变白（roadmap V3）",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        16,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "attach": {
+        "node": "vehicle_root",
+        "local_position": [
+          "(-15, -4)",
+          "(-15, 4)"
+        ],
+        "z_index": 1,
+        "rotate_with_vehicle": true
+      },
+      "states": {
+        "tail": 0.55,
+        "brake": 1.0,
+        "reverse_modulate": "#F2F0E6"
+      },
+      "budget_group": "vehicle_tail"
+    },
+    {
+      "id": "siren_glow_red",
+      "type": "add_glow",
+      "set": "p1_night",
+      "path": "res://assets/vfx/night/siren_glow_red.png",
+      "file": "vfx/night/siren_glow_red.png",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "警灯红：pink_l 核心 → red_l → magenta → magenta_d + 十字星芒",
+      "usage": "警车车顶（顶层 y-9）左侧；与 siren_glow_blue 交替 4Hz；白天也可 0.35 alpha 显示",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        32,
+        32
+      ],
+      "cell_size": [
+        32,
+        32
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "pivot": [
+        16,
+        16
+      ],
+      "centered": true,
+      "budget_group": "siren"
+    },
+    {
+      "id": "siren_glow_blue",
+      "type": "add_glow",
+      "set": "p1_night",
+      "path": "res://assets/vfx/night/siren_glow_blue.png",
+      "file": "vfx/night/siren_glow_blue.png",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "警灯蓝：ice 核心 → cyan（迈阿密青）→ sky → blue + 十字星芒",
+      "usage": "警车车顶右侧；与红灯交替",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        32,
+        32
+      ],
+      "cell_size": [
+        32,
+        32
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "pivot": [
+        16,
+        16
+      ],
+      "centered": true,
+      "budget_group": "siren"
+    },
+    {
+      "id": "siren_glow_sheet",
+      "type": "add_glow",
+      "set": "p1_night",
+      "path": "res://assets/vfx/night/siren_glow_sheet.png",
+      "file": "vfx/night/siren_glow_sheet.png",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "警灯 2 帧条：frame 0 红 / frame 1 蓝",
+      "usage": "AnimatedSprite2D（hframes 2），material = ADD；挂在警车车顶中心，animation 'flash' 4 fps 循环",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        64,
+        32
+      ],
+      "cell_size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "hframes": 2,
+      "vframes": 1,
+      "pivot": [
+        16,
+        16
+      ],
+      "centered": true,
+      "animations": {
+        "flash": {
+          "frames": [
+            0,
+            1
+          ],
+          "fps": 4,
+          "loop": true
+        }
+      },
+      "budget_group": "siren"
+    },
+    {
+      "id": "streetlight_glow",
+      "type": "add_glow",
+      "set": "p1_night",
+      "path": "res://assets/vfx/night/streetlight_glow.png",
+      "file": "vfx/night/streetlight_glow.png",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "路灯暖黄地面光晕：sand_l → sand → yellow → ochre 同心圆阶梯 + 棋盘抖动外缘",
+      "usage": "按路灯 prop 坐标放在地面层（z 高于路面瓦片、低于车辆）；建议人行道每 64px 一盏、交错排布",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        48,
+        48
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "pivot": [
+        24,
+        24
+      ],
+      "centered": true,
+      "budget_group": "streetlight"
+    },
+    {
+      "id": "window_warm_glow",
+      "type": "add_glow",
+      "set": "p1_night",
+      "path": "res://assets/vfx/night/window_warm_glow.png",
+      "file": "vfx/night/window_warm_glow.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "通用窗格暖光：2x2 窗格（十字窗棂留暗）+ 暖光外晕 + 窗台 1px 洋红霓虹点缀",
+      "usage": "程序生成的普通街区建筑：在顶层 / 指定层沿立面边缘每 16px 放 1 张；可用 modulate 微调色相（只降不升，避免过曝）",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        16,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "budget_group": "building_glow"
+    },
+    {
+      "id": "art_deco_pink_glow",
+      "type": "building_glow",
+      "set": "p1_night",
+      "path": "res://assets/buildings/glow/art_deco_pink_glow.png",
+      "file": "buildings/glow/art_deco_pink_glow.png",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "粉彩 Art Deco 粉楼夜间霓虹发光层：洋红 #FF5FA2 屋顶霓虹框 + 塔楼粉框 + 顶冠洋红灯 + 竖鳍招牌光晕 + 南立面两排暖窗",
+      "usage": "作为 art_deco_pink stack 的同尺寸、同旋转额外 Sprite2D（material = ADD），position 与第 13 层切片完全相同（y = -13 * layer_offset），z 高于整栋 stack；南缘 1–5px 为沿街窗 / 门廊暖光，落在立面上沿",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        48,
+        48
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "building_id": "art_deco_pink",
+      "slice_size": [
+        48,
+        48
+      ],
+      "layer_index": 13,
+      "mount": "same_size_overlay_at_layer_index",
+      "rotate_with_stack": true,
+      "z_index_offset": 1,
+      "pivot": [
+        24,
+        24
+      ],
+      "centered": true,
+      "budget_group": "building_glow"
+    },
+    {
+      "id": "art_deco_mint_glow",
+      "type": "building_glow",
+      "set": "p1_night",
+      "path": "res://assets/buildings/glow/art_deco_mint_glow.png",
+      "file": "buildings/glow/art_deco_mint_glow.png",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "粉彩 Art Deco 薄荷楼夜间霓虹发光层：迈阿密青绿屋顶霓虹边 + 屋顶泳池水光（teal/mint 波纹）+ 洋红小招牌 + 楼梯间暖窗 + 南立面暖窗",
+      "usage": "作为 art_deco_mint stack 的同尺寸、同旋转额外 Sprite2D（material = ADD），position 与第 12 层切片完全相同（y = -12 * layer_offset），z 高于整栋 stack；南缘 1–5px 为沿街窗 / 门廊暖光，落在立面上沿",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        48,
+        48
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "building_id": "art_deco_mint",
+      "slice_size": [
+        48,
+        48
+      ],
+      "layer_index": 12,
+      "mount": "same_size_overlay_at_layer_index",
+      "rotate_with_stack": true,
+      "z_index_offset": 1,
+      "pivot": [
+        24,
+        24
+      ],
+      "centered": true,
+      "budget_group": "building_glow"
+    },
+    {
+      "id": "art_deco_cream_glow",
+      "type": "building_glow",
+      "set": "p1_night",
+      "path": "res://assets/buildings/glow/art_deco_cream_glow.png",
+      "file": "buildings/glow/art_deco_cream_glow.png",
+      "frame_size": [
+        48,
+        32
+      ],
+      "frames": 1,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "粉彩 Art Deco 奶油楼夜间霓虹发光层：珊瑚 salmon + 暖黄双线霓虹檐口 + 南立面整排橱窗暖光（向人行道漫射）",
+      "usage": "作为 art_deco_cream stack 的同尺寸、同旋转额外 Sprite2D（material = ADD），position 与第 13 层切片完全相同（y = -13 * layer_offset），z 高于整栋 stack；南缘 1–5px 为沿街窗 / 门廊暖光，落在立面上沿",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        48,
+        32
+      ],
+      "cell_size": [
+        48,
+        32
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "building_id": "art_deco_cream",
+      "slice_size": [
+        48,
+        32
+      ],
+      "layer_index": 13,
+      "mount": "same_size_overlay_at_layer_index",
+      "rotate_with_stack": true,
+      "z_index_offset": 1,
+      "pivot": [
+        24,
+        16
+      ],
+      "centered": true,
+      "budget_group": "building_glow"
+    },
+    {
+      "id": "jack_of_hearts_glow",
+      "type": "building_glow",
+      "set": "p1_night",
+      "path": "res://assets/buildings/glow/jack_of_hearts_glow.png",
+      "file": "buildings/glow/jack_of_hearts_glow.png",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "The Velvet Ace 丝绒王牌俱乐部夜间霓虹发光层：The Velvet Ace：洋红扑克 A + 青绿灯管框 + 金色皇冠顶光 + 屋顶洋红跑马灯 + 入口雨棚洋红光带（无红心）",
+      "usage": "作为 jack_of_hearts stack 的同尺寸、同旋转额外 Sprite2D（material = ADD），position 与第 11 层切片完全相同（y = -11 * layer_offset），z 高于整栋 stack；南缘 1–5px 为沿街窗 / 门廊暖光，落在立面上沿",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        48,
+        48
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "building_id": "jack_of_hearts",
+      "slice_size": [
+        48,
+        48
+      ],
+      "layer_index": 11,
+      "mount": "same_size_overlay_at_layer_index",
+      "rotate_with_stack": true,
+      "z_index_offset": 1,
+      "pivot": [
+        24,
+        24
+      ],
+      "centered": true,
+      "budget_group": "building_glow"
+    },
+    {
+      "id": "fleeca_bank_glow",
+      "type": "building_glow",
+      "set": "p1_night",
+      "path": "res://assets/buildings/glow/fleeca_bank_glow.png",
+      "file": "buildings/glow/fleeca_bank_glow.png",
+      "frame_size": [
+        48,
+        32
+      ],
+      "frames": 1,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "Sunbelt Savings 阳光带储蓄夜间霓虹发光层：Sunbelt Savings：珊瑚橙霓虹招牌带 + 落日徽暖光 + 南侧玻璃门廊暖光（无绿色）",
+      "usage": "作为 fleeca_bank stack 的同尺寸、同旋转额外 Sprite2D（material = ADD），position 与第 10 层切片完全相同（y = -10 * layer_offset），z 高于整栋 stack；南缘 1–5px 为沿街窗 / 门廊暖光，落在立面上沿",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        48,
+        32
+      ],
+      "cell_size": [
+        48,
+        32
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "building_id": "fleeca_bank",
+      "slice_size": [
+        48,
+        32
+      ],
+      "layer_index": 10,
+      "mount": "same_size_overlay_at_layer_index",
+      "rotate_with_stack": true,
+      "z_index_offset": 1,
+      "pivot": [
+        24,
+        16
+      ],
+      "centered": true,
+      "budget_group": "building_glow"
+    },
+    {
+      "id": "sinfrontera_bank_glow",
+      "type": "building_glow",
+      "set": "p1_night",
+      "path": "res://assets/buildings/glow/sinfrontera_bank_glow.png",
+      "file": "buildings/glow/sinfrontera_bank_glow.png",
+      "frame_size": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "blend_mode": "add",
+      "material": {
+        "class": "CanvasItemMaterial",
+        "blend_mode": "BLEND_MODE_ADD",
+        "light_mode": "LIGHT_MODE_UNSHADED"
+      },
+      "alpha_mode": "night_add_glow",
+      "alpha_levels": [
+        0,
+        32,
+        64,
+        96,
+        136,
+        176,
+        216,
+        255
+      ],
+      "collision": null,
+      "desc": "Escudo National Bank 金盾国民银行夜间霓虹发光层：Escudo National Bank：金色檐口洗墙光 + 顶层金盾徽 + 停机坪红色航空灯 + ESCUDO 金字门匾洗墙 + 大厅玻璃冷蓝微光",
+      "usage": "作为 sinfrontera_bank stack 的同尺寸、同旋转额外 Sprite2D（material = ADD），position 与第 14 层切片完全相同（y = -14 * layer_offset），z 高于整栋 stack；南缘 1–5px 为沿街窗 / 门廊暖光，落在立面上沿",
+      "night_only": true,
+      "fade": {
+        "in": "19:00 淡入（1 游戏小时）",
+        "out": "05:00 起淡出，06:00 前归零"
+      },
+      "sheet_size": [
+        64,
+        48
+      ],
+      "cell_size": [
+        64,
+        48
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless",
+        "premult_alpha": false
+      },
+      "building_id": "sinfrontera_bank",
+      "slice_size": [
+        64,
+        48
+      ],
+      "layer_index": 14,
+      "mount": "same_size_overlay_at_layer_index",
+      "rotate_with_stack": true,
+      "z_index_offset": 1,
+      "pivot": [
+        32,
+        24
+      ],
+      "centered": true,
+      "budget_group": "building_glow"
+    },
+    {
+      "id": "icon_reload",
+      "type": "ui_texture",
+      "set": "p2",
+      "path": "res://assets/ui/icon_reload.png",
+      "file": "ui/icon_reload.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "desc": "弹匣换弹图标：银灰弹匣 + 黄弹头，外圈亮黄 → 青绿环形刷新箭头（mint 箭头），1px ink 描边",
+      "usage": "HUD 武器框旁；换弹期间显示并 0.5s 闪烁，下方 1px 进度条（roadmap J5：手枪 12/1.1s、冲锋枪 30/1.6s、霰弹枪 6/每发 0.4s，车内 ×1.5）",
+      "sheet_size": [
+        16,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "badge_passive_cole",
+      "type": "ui_texture",
+      "set": "p2",
+      "path": "res://assets/ui/badge_passive_cole.png",
+      "file": "ui/badge_passive_cole.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "desc": "Cole 被动徽章：青绿护盾 + 银白三辐方向盘（驾驶稳控 / 车盾：碰撞伤害 −10%、漂移回正 +10%）",
+      "usage": "HUD 头像角标 / 切换角色提示；驾驶时常亮，步行时 modulate.a 0.5",
+      "sheet_size": [
+        16,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "badge_passive_nina",
+      "type": "ui_texture",
+      "set": "p2",
+      "path": "res://assets/ui/badge_passive_nina.png",
+      "file": "ui/badge_passive_nina.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "desc": "Nina 被动徽章：红色拳套 + 白护腕，洋红电光轮廓与速度线（疾跑 +8%、拳头击倒率 35%）",
+      "usage": "HUD 头像角标 / 切换角色提示；奔跑或近战命中时闪 1 次",
+      "sheet_size": [
+        16,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
     }
   ],
   "palette": [
@@ -3863,7 +4844,9 @@
     "previews/world_and_ui_preview.png",
     "previews/p0_vfx_and_touch_ui_preview.png",
     "previews/p0_mobile_layout_sim_480x270.png",
-    "previews/pink_siren_rebrand_preview.png"
+    "previews/pink_siren_rebrand_preview.png",
+    "previews/p1_night_and_p2_ui_preview.png",
+    "previews/p1_night_scene_480x270.png"
   ],
   "touch_ui": {
     "logical_resolution": [
@@ -3971,5 +4954,61 @@
     "police": "MBPD",
     "spec": "docs/design/gta6/06_original_ip_rename.md",
     "rule": "内部文件名 / 资源 ID / building_id 保留（§0 L3）；画面、text、desc 已替换为原创名"
+  },
+  "night_lighting": {
+    "spec": "docs/design/gta6/05_optimization_roadmap.md Q2 / V1–V3",
+    "method": "CanvasModulate 全局调色 + BLEND_MODE_ADD 发光精灵；禁用 Light2D / PointLight2D",
+    "canvas_modulate": {
+      "day": {
+        "time": "07:00–17:00",
+        "color": "#FFFFFF"
+      },
+      "dusk": {
+        "time": "17:00–20:00",
+        "color": "#F2B8C6",
+        "warm_alt": "#D88A78"
+      },
+      "night": {
+        "time": "20:00–05:00",
+        "color": "#5A6AA8",
+        "note": "roadmap 定稿下限：不低于此亮度，保证道路可读"
+      },
+      "midnight_deep": {
+        "time": "23:00–03:00（可选峰值 / 任务锁定 night 特写）",
+        "color": "#384470",
+        "note": "预览用此值；若 Web 端道路可读性不足，回退 #5A6AA8"
+      },
+      "dawn": {
+        "time": "05:00–07:00",
+        "color": "#C8C0E0"
+      },
+      "effects_off_night": "#8090C0"
+    },
+    "interpolation": "时段之间 1 游戏小时线性插值；1 游戏小时 = 35s，一昼夜 14 分钟",
+    "glow_fade": {
+      "in": "19:00 起 1 游戏小时 0→1",
+      "out": "05:00 起 1 游戏小时 1→0"
+    },
+    "glow_layer": "发光精灵放在独立 CanvasLayer（follow_viewport_enabled = true，无 CanvasModulate），否则 ADD 光会被夜色一起压暗；或同层时把 glow 的 modulate 设为 1/夜色补偿",
+    "material": {
+      "class": "CanvasItemMaterial",
+      "blend_mode": "BLEND_MODE_ADD",
+      "light_mode": "LIGHT_MODE_UNSHADED"
+    },
+    "budget": {
+      "add_sprites_on_screen_max": 40,
+      "headlight_cones_max": 10
+    },
+    "alpha_levels": [
+      0,
+      32,
+      64,
+      96,
+      136,
+      176,
+      216,
+      255
+    ],
+    "preview": "previews/p1_night_and_p2_ui_preview.png"
   }
 }

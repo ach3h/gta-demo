@@ -339,6 +339,99 @@ def sfx_busted():
     return melody([(523, 0.5), (392, 0.5), (523, 0.5), (392, 0.5), (262, 1), (196, 2)], 170, 0.5)
 
 
+# ------------------------------------------------------------------ gta6/05 P2 (J5 reload, A6 ambience, D6)
+def sfx_reload_out():
+    # magazine release: short metallic clack + slide
+    nz = Noise(31, 5000)
+    out = []
+    for i in range(n_of(0.16)):
+        t = i / RATE
+        click = square(1900 * t, 0.3) * env_exp(t, 60) * 0.6
+        slide = nz.next() * env_exp(max(0.0, t - 0.03), 30) * (0.5 if t > 0.03 else 0.0)
+        out.append(click + slide)
+    return lowpass(out, 0.6)
+
+
+def sfx_reload_in():
+    # magazine seated + slide rack: two clicks
+    nz = Noise(32, 6000)
+    out = []
+    for i in range(n_of(0.22)):
+        t = i / RATE
+        a = square(1500 * t, 0.4) * env_exp(t, 70)
+        t2 = max(0.0, t - 0.11)
+        b = (square(2300 * t2, 0.25) * 0.7 + nz.next() * 0.5) * env_exp(t2, 55) if t >= 0.11 else 0.0
+        out.append(a * 0.7 + b)
+    return lowpass(out, 0.55)
+
+
+def sfx_shell_in():
+    nz = Noise(33, 4000)
+    out = []
+    for i in range(n_of(0.09)):
+        t = i / RATE
+        out.append((tri(900 * t) * 0.6 + nz.next() * 0.4) * env_exp(t, 45))
+    return lowpass(out, 0.5)
+
+
+def loop_city():
+    # 2.0 s distant traffic rumble + soft hiss, integer-cycle hums for a seamless loop
+    d = 2.0
+    nz = Noise(41, 600)
+    nz2 = Noise(42, 3000)
+    out = []
+    for i in range(n_of(d)):
+        t = i / RATE
+        hum = math.sin(math.tau * 55 * t) * 0.25 + math.sin(math.tau * 82.5 * t) * 0.12
+        swell = 0.75 + 0.25 * math.sin(math.tau * t / d)
+        out.append((nz.next() * 0.45 + nz2.next() * 0.12 + hum) * swell)
+    out = lowpass(out, 0.18)
+    for i in range(256):
+        k = i / 256
+        out[i] *= k
+        out[-1 - i] *= k
+    return out
+
+
+def loop_waves():
+    # 3.0 s surf: one wash in, one hiss out
+    d = 3.0
+    nz = Noise(43, 9000)
+    out = []
+    for i in range(n_of(d)):
+        t = i / RATE
+        env = 0.2 + 0.8 * (0.5 - 0.5 * math.cos(math.tau * t / d)) ** 1.5
+        out.append(nz.next() * env)
+    out = lowpass(out, 0.22)
+    for i in range(256):
+        k = i / 256
+        out[i] *= k
+        out[-1 - i] *= k
+    return out
+
+
+def sfx_radio_chirp():
+    # police radio: squelch burst + two-tone chirp + garbled "voice"
+    nz = Noise(44, 4500)
+    out = []
+    for i in range(n_of(0.55)):
+        t = i / RATE
+        if t < 0.06:
+            s = nz.next() * 0.8
+        elif t < 0.16:
+            s = square((1800 if t < 0.11 else 1350) * t, 0.5) * 0.5
+        else:
+            f = 300 + 160 * math.sin(math.tau * 9 * t) + 80 * math.sin(math.tau * 23 * t)
+            s = (square(f * t, 0.3) * 0.35 + nz.next() * 0.25) * (0.5 + 0.5 * math.sin(math.tau * 7 * t))
+            s *= env_exp(max(0.0, t - 0.4), 20) if t > 0.4 else 1.0
+        out.append(s)
+    return crush(lowpass(out, 0.4), 24)
+
+
+def sfx_stunt():
+    return arp([523, 659, 784, 1047, 1319], 0.05, duty=0.25, decay=5.0, tail=0.15)
+
+
 SOUNDS = {
     # 16 core SFX (gta6/05 §2 Q1 A2 list: #16 = wasted + busted jingles)
     "pistol": sfx_pistol,
@@ -368,6 +461,14 @@ SOUNDS = {
     "hurt": sfx_hurt,
     "heartbeat": sfx_heartbeat,
     "mission_failed": sfx_mission_failed,
+    # gta6/05 P2: J5 reload, A6 ambience, D6 stunt jump
+    "reload_out": sfx_reload_out,
+    "reload_in": sfx_reload_in,
+    "shell_in": sfx_shell_in,
+    "city_loop": loop_city,
+    "waves_loop": loop_waves,
+    "radio_chirp": sfx_radio_chirp,
+    "stunt": sfx_stunt,
 }
 
 

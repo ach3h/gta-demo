@@ -10,6 +10,9 @@ extends Node2D
 ## hit-stop, death / arrest penalties with the classic slow-mo + desaturate + banner show
 ## (LIGHTS OUT -10 % cash keeps guns / CUFFED -5 % cash confiscates guns), save v2 with a
 ## 1 s debounce and touch controls.
+## gta6/05 P1/P2: day/night clock + CanvasModulate grading (DayNightCycle), the ADD glow layer
+## (NightLights, its own CanvasLayer, no Light2D), traffic lights (V4), vehicle side jobs (D5),
+## collectibles / stunt jumps / rampages (D6) and character passives in the switch notice (D7).
 
 ## .ldtk file to load; "" = built-in test district.
 @export_file("*.ldtk", "*.json") var ldtk_map_path: String = "res://levels/vice_city.ldtk"
@@ -59,6 +62,11 @@ var last_penalty: Dictionary = {}
 var _save_timer: float = -1.0
 var _web_poll: float = 0.0
 var _penalty_serial: int = 0
+var day_night: DayNightCycle
+var night_lights: NightLights
+var traffic_lights: TrafficLights
+var side_jobs: SideJobs
+var collectibles: Collectibles
 
 
 func _ready() -> void:
@@ -111,6 +119,14 @@ func build_world() -> void:
 	fx_root.name = "FX"
 	fx_root.add_to_group("fx_root")
 	add_child(fx_root)
+
+	day_night = DayNightCycle.new()
+	day_night.name = "DayNight"
+	add_child(day_night)
+	traffic_lights = TrafficLights.new()
+	traffic_lights.name = "TrafficLights"
+	add_child(traffic_lights)
+	traffic_lights.setup(city)
 
 	for e: Dictionary in city.get_entities("CarSpawn"):
 		if not bool(e["fields"].get("mission_only", false)):
@@ -202,7 +218,19 @@ func build_world() -> void:
 	missions.vars.before_save = _collect_save
 	add_child(missions)
 	missions.setup(self, map_key)
+	side_jobs = SideJobs.new()
+	side_jobs.name = "SideJobs"
+	add_child(side_jobs)
+	side_jobs.setup(self, missions)
+	collectibles = Collectibles.new()
+	collectibles.name = "Collectibles"
+	add_child(collectibles)
+	collectibles.setup(city, missions)
 	_apply_save()
+	night_lights = NightLights.new()
+	add_child(night_lights)
+	night_lights.setup(city, day_night)
+	wanted.crime_reported.connect(_on_crime_radio)
 	hud.setup_missions(missions, companion)
 	debug_menu = DebugMenu.new()
 	debug_menu.name = "DebugMenu"
@@ -439,6 +467,8 @@ func _collect_save() -> void:
 	v.armor = player.armor
 	v.character = player.character_id
 	v.settings = GameSettings.to_dict()
+	if day_night:
+		v.clock = day_night.to_save()
 
 
 func _apply_save() -> void:
@@ -448,6 +478,8 @@ func _apply_save() -> void:
 	if not v.weapons.is_empty():
 		player.weapons.from_dict(v.weapons)
 	player.armor = clampf(v.armor, 0.0, player.max_armor)
+	if day_night and v.clock >= 0.0:
+		day_night.from_save(v.clock)
 	if v.character.begins_with("lucia") and companion and player.character_id == "jason":
 		player.set_character(v.character)
 		companion.set_character("jason")
@@ -514,7 +546,19 @@ func switch_character_now() -> void:
 		get_tree().create_timer(0.4).timeout.connect(_restore_camera_speed)
 	player.set_character(b)
 	companion.set_character(a)
-	hud.notify("切换到 %s" % player.get_display_name(), 1.2)
+	hud.notify("切换到 %s" % CharacterPerks.full_name(player.character_id), 2.4, CharacterPerks.summary(player.character_id))
+	hud.show_perk_badge(player.character_id, 2.4)
+
+
+func switch_notice() -> String:
+	## D7: "切换到 Cole Ryder · 车损 -10% · 漂移回正 +10%" (HUD shows it on 2 lines)
+	return "切换到 %s · %s" % [CharacterPerks.full_name(player.character_id), CharacterPerks.summary(player.character_id)]
+
+
+func _on_crime_radio(_kind: String, level: int) -> void:
+	# A6: dispatch chirp when the police saw it (or already chase the player)
+	if wanted.last_crime_seen or level > 0:
+		AudioManager.radio(get_tree())
 
 
 func _restore_camera_speed() -> void:

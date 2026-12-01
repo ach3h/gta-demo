@@ -1,0 +1,123 @@
+{
+ "id": "gta6_m12",
+ "max_wanted": 3,
+ "title": "码头游戏",
+ "source": "设计 03 §9 · gta6_m12",
+ "milestone": "G4",
+ "maps": [
+  "vice_city"
+ ],
+ "requires": [
+  "gta6_m10"
+ ],
+ "giver": "m12",
+ "giver_name": "Bishop",
+ "briefing": {
+  "speaker": "Bishop",
+  "portrait": "jason",
+  "text": "Bishop：灰狗帮在鹈鹕港作业区交易。清场，然后别让他们老大开车跑了。"
+ },
+ "trigger": {
+  "tile": [
+   20,
+   65
+  ],
+  "radius_px": 22,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "ensure_weapon": true,
+ "setup": [
+  {
+   "action": "spawn_vehicle",
+   "tile": [
+    24,
+    65
+   ],
+   "vehicle_id": "muscle",
+   "angle_deg": 0,
+   "tag": "ride"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "type": "reach_zone",
+   "target": {
+    "zone_id": "ZN_PORT_APRON"
+   },
+   "text": "进入鹈鹕港作业区",
+   "on_complete": [
+    {
+     "action": "spawn_hostiles",
+     "tiles": [
+      [
+       22,
+       67
+      ],
+      [
+       25,
+       68
+      ],
+      [
+       28,
+       69
+      ],
+      [
+       31,
+       67
+      ],
+      [
+       34,
+       68
+      ]
+     ],
+     "faction": "gang_salton",
+     "weapon": "pistol",
+     "hp": 60,
+     "start_alert": true
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "type": "kill_hostiles",
+   "count": 5,
+   "text": "清理码头的灰狗帮",
+   "on_complete": [
+    {
+     "action": "spawn_vehicle",
+     "tile": [
+      38,
+      68
+     ],
+     "vehicle_id": "compact",
+     "angle_deg": 0,
+     "tag": "boss"
+    },
+    {
+     "action": "make_fleeing",
+     "tag": "boss",
+     "throttle": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "type": "force_stop",
+   "vehicle_tag": "boss",
+   "text": "老大要跑！上车把他逼停",
+   "complete_text": "逮住了！"
+  }
+ ],
+ "fail_conditions": [
+  "wasted",
+  "busted"
+ ],
+ "reward": {
+  "base": 5000
+ },
+ "success_text": "Bishop：这下码头归我们了。",
+ "replay_cooldown_sec": 60,
+ "fail_retry_cooldown_sec": 10
+}

@@ -1,0 +1,125 @@
+{
+ "id": "gta6_m11",
+ "max_wanted": 3,
+ "title": "出院时间",
+ "source": "设计 03 §9 · gta6_m11",
+ "milestone": "G4",
+ "maps": [
+  "vice_city"
+ ],
+ "requires": [
+  "gta6_m10"
+ ],
+ "giver": "m11",
+ "giver_name": "Nina",
+ "briefing": {
+  "speaker": "Nina",
+  "portrait": "lucia",
+  "text": "Nina：Tito 在米拉索综合医院，灰狗帮的人在门口等他。守住门口，把他抬上救护车。"
+ },
+ "trigger": {
+  "tile": [
+   62,
+   24
+  ],
+  "radius_px": 22,
+  "requires_on_foot": true,
+  "requires_wanted_clear": true
+ },
+ "ensure_weapon": true,
+ "steps": [
+  {
+   "id": "s1",
+   "type": "kill_hostiles",
+   "count": 6,
+   "text": "守住医院门口",
+   "on_start": [
+    {
+     "action": "spawn_wave",
+     "waves": [
+      {
+       "delay": 1.0,
+       "count": 3,
+       "faction": "gang_salton",
+       "weapon": "pistol",
+       "hp": 50,
+       "near_player": 150
+      },
+      {
+       "delay": 2.0,
+       "count": 3,
+       "faction": "gang_salton",
+       "weapon": "smg",
+       "hp": 60,
+       "near_player": 150
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "type": "interact_hold",
+   "target": {
+    "point_id": "LM_HOSPITAL_ENTRY"
+   },
+   "radius_px": 22,
+   "hold_sec": 2.0,
+   "hold_label": "扶出 Tito",
+   "text": "进门把 Tito 扶出来",
+   "complete_text": "上救护车！",
+   "on_complete": [
+    {
+     "action": "spawn_vehicle",
+     "tile": [
+      57,
+      26
+     ],
+     "vehicle_id": "ambulance",
+     "angle_deg": 90,
+     "tag": "amb"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "type": "enter_vehicle",
+   "vehicle_tag": "amb",
+   "text": "坐进救护车",
+   "on_complete": [
+    {
+     "action": "set_min_wanted",
+     "stars": 2
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "type": "lose_wanted",
+   "text": "甩掉追兵"
+  },
+  {
+   "id": "s5",
+   "type": "reach_zone",
+   "target": {
+    "point_id": "LM_SAFEHOUSE_ENTRY",
+    "size_tiles": 3
+   },
+   "require_vehicle_tag": "amb",
+   "require_wanted_clear": true,
+   "stop_speed": 20,
+   "text": "把 Tito 送回安全屋"
+  }
+ ],
+ "fail_conditions": [
+  "wasted",
+  "busted",
+  "vehicle_destroyed:amb"
+ ],
+ "reward": {
+  "base": 6000
+ },
+ "success_text": "Tito：欠你们一条命。",
+ "replay_cooldown_sec": 60,
+ "fail_retry_cooldown_sec": 10
+}

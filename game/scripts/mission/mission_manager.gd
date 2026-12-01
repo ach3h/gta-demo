@@ -10,7 +10,10 @@ extends Node
 ## unlocked mission of that giver (chain order, `requires` + `requires_var`).
 ## Step types: enter_vehicle, leave_zone, reach_zone, interact_hold, robbery,
 ## spray_vehicle, lose_wanted, lose_gang, swap_vehicle, reach_npc, force_stop,
-## heist_overlay, wait, branch. Actions: see _run_action().
+## heist_overlay, wait, branch, kill_hostiles (gta6/05 D6 rampages / D8 shoot-outs).
+## Actions: see _run_action(). gta6/05 P1 V1: optional `time_of_day` ("day" / "dusk" /
+## "night") locks the DayNightCycle while the mission runs. Runtime missions (side jobs D5,
+## rampages D6) are registered with add_runtime_mission() and have no giver ring.
 ## MissionVars (heist_towers, heist_outcome, completed list) persist to
 ## user://gta6_progress.json.
 
@@ -65,6 +68,9 @@ var cooldowns: Dictionary = {}
 var debug_skip_prereq: bool = false
 var auto_start_enabled: bool = true
 var allow_switch: bool = true
+## Hostiles killed during the running mission (kill_hostiles steps).
+var kill_count: int = 0
+var runtime_ids: Array[String] = []
 
 var _pause_timer: float = 0.0
 var _hint_timer: float = 0.0
@@ -128,6 +134,18 @@ func load_missions(dir: String = MISSION_DIR) -> void:
 	for id in all_ids:
 		if not order.has(id):
 			order.append(id)
+
+
+func add_runtime_mission(m: Dictionary) -> void:
+	## Side job / rampage level generated at runtime (no giver ring, not in the chain).
+	var id := String(m["id"])
+	missions[id] = m
+	if not runtime_ids.has(id):
+		runtime_ids.append(id)
+
+
+func is_runtime(id: String = "") -> bool:
+	return runtime_ids.has(id if id != "" else mission_id)
 
 
 func get_mission(id: String) -> Dictionary:
@@ -242,6 +260,8 @@ func resolve_pos(d: Dictionary) -> Variant:
 			return ent["position"]
 	if d.has("tile"):
 		return c.tile_center(d["tile"])
+	if d.has("world"):
+		return Vector2(float(d["world"][0]), float(d["world"][1]))
 	if d.has("zone_id"):
 		var r := c.get_zone_rect(String(d["zone_id"]))
 		if r.size != Vector2.ZERO:
@@ -334,6 +354,10 @@ func start_mission(id: String, force: bool = false) -> bool:
 	cash_bag = 0
 	hold_progress = 0.0
 	allow_switch = bool(mission.get("allow_switch", true))
+	kill_count = 0
+	var dn := DayNightCycle.find(get_tree())
+	if dn and String(mission.get("time_of_day", "")) != "":
+		dn.lock_for_mission(String(mission["time_of_day"]))
 	if mission.has("max_wanted"):
 		wanted().max_level = int(mission["max_wanted"])
 	_apply_cast()
@@ -460,6 +484,9 @@ func _cleanup(success: bool) -> void:
 	_set_world_paused(false)
 	_set_companion_active(companion() != null)
 	allow_switch = true
+	var dn := DayNightCycle.find(get_tree())
+	if dn:
+		dn.unlock()
 
 
 func _enter_step(index: int) -> void:
@@ -472,6 +499,8 @@ func _enter_step(index: int) -> void:
 	_step_state = {"count": 0, "done": [], "hold": 0.0, "time": 0.0}
 	hold_progress = 0.0
 	state = State.ACTIVE
+	if String(step.get("type", "")) == "kill_hostiles" and not bool(step.get("keep_kills", false)):
+		kill_count = 0
 	for a: Dictionary in step.get("on_start", []):
 		_run_action(a)
 	if String(step.get("type", "")) == "spray_vehicle" and step.has("cost_override"):
@@ -794,6 +823,7 @@ func _tick_active(delta: float) -> void:
 		"reach_npc": _st_reach_npc()
 		"force_stop": _st_force_stop()
 		"heist_overlay": pass
+		"kill_hostiles": _st_kill_hostiles()
 		"wait":
 			if float(_step_state["time"]) >= float(step.get("seconds", 1.0)):
 				complete_step()
@@ -1011,9 +1041,16 @@ func _st_robbery(delta: float) -> void:
 	var kind := String(step.get("target_type", "fleeca"))
 	var car := tagged_vehicle(String(step.get("vehicle_tag", "mission_car")))
 	var near_id := ""
-	for e: Dictionary in c.get_entities("RobberyTarget"):
+	var targets: Array = []
+	if step.has("targets"):
+		# inline targets (gta6/05 D8: shops without a RobberyTarget entity)
+		for tg: Dictionary in step["targets"]:
+			targets.append({"fields": {"target_id": String(tg.get("id", "")), "type": kind}, "position": resolve_pos(tg)})
+	else:
+		targets = c.get_entities("RobberyTarget")
+	for e: Dictionary in targets:
 		var id := String(e["fields"].get("target_id", ""))
-		if String(e["fields"].get("type", "")) != kind or done.has(id):
+		if String(e["fields"].get("type", "")) != kind or done.has(id) or e["position"] == null:
 			continue
 		var pos: Vector2 = e["position"]
 		nav_targets.append(pos)
@@ -1042,7 +1079,7 @@ func _st_robbery(delta: float) -> void:
 		cash_bag += int(step.get("cash_each", 1500))
 		var floors: Array = step.get("star_floors", [1, 2, 3])
 		wanted().raise_to(int(floors[mini(n, floors.size()) - 1]))
-		hint("+$%d  阳光带 %d/%d" % [int(step.get("cash_each", 1500)), n, total])
+		hint("+$%d  %s %d/%d" % [int(step.get("cash_each", 1500)), String(step.get("count_label", "阳光带")), n, total])
 		var on_n: Dictionary = step.get("on_count", {})
 		for a: Dictionary in on_n.get(str(n), []):
 			_run_action(a)
@@ -1131,6 +1168,28 @@ func _st_swap_vehicle() -> void:
 	if bool(step.get("clears_wanted", true)):
 		wanted().clear()
 	complete_step()
+
+
+func _st_kill_hostiles() -> void:
+	var need := int(step.get("count", 1))
+	objective_text = "%s  %d/%d" % [_text(step), mini(kill_count, need), need]
+	for n in spawned:
+		if is_instance_valid(n) and n is HostileNPC and not (n as HostileNPC).is_down():
+			nav_targets.append((n as Node2D).global_position)
+	if not nav_targets.is_empty():
+		var p := player().get_focus_body().global_position
+		var best := nav_targets[0]
+		for t in nav_targets:
+			if t.distance_to(p) < best.distance_to(p):
+				best = t
+		nav_target = best
+	if kill_count >= need:
+		complete_step()
+
+
+func on_hostile_died(_h: HostileNPC) -> void:
+	if state == State.ACTIVE or state == State.OBJECTIVE_COMPLETE:
+		kill_count += 1
 
 
 func _st_reach_npc() -> void:
@@ -1306,6 +1365,15 @@ func _run_action(a: Dictionary) -> void:
 				dv.add_child(runner)
 				tags.erase(String(a.get("tag", "")))
 				spawned.append(dv)
+		"make_fleeing":
+			# D5 / D8: tagged car flees along the road graph until rammed to a halt (force_stop)
+			var fv := tagged_vehicle(String(a.get("tag", "")))
+			if fv and fv.get_node_or_null("PursuitTarget") == null:
+				var flee := PursuitTarget.new()
+				flee.name = "PursuitTarget"
+				flee.cruise_throttle = float(a.get("throttle", 0.85))
+				fv.faction = String(a.get("faction", "suspect"))
+				fv.add_child(flee)
 		"open_heist":
 			_set_world_paused(true)
 			var hud := _hud()
@@ -1334,6 +1402,12 @@ func _run_action(a: Dictionary) -> void:
 				fail(String(a.get("text", "条件不足")))
 		"ensure_weapon":
 			ensure_weapon(int(a.get("amount", 34)))
+		"give_weapon":
+			var gp := player()
+			if gp:
+				gp.weapons.give(String(a.get("id", "smg")), int(a.get("amount", 90)))
+				if bool(a.get("select", true)):
+					gp.weapons.select_id(String(a.get("id", "smg")))
 		"alert_hostiles":
 			for n in spawned:
 				if is_instance_valid(n) and n is HostileNPC:
@@ -1449,6 +1523,7 @@ func _make_hostile(a: Dictionary, pos: Vector2) -> HostileNPC:
 	h.rotation = deg_to_rad(float(a.get("angle_deg", _rng.randf_range(0, 360))))
 	h.position = pos
 	h.alerted.connect(_on_hostile_alerted)
+	h.died.connect(on_hostile_died)
 	(game.get("actors") as Node).add_child(h)
 	spawned.append(h)
 	return h

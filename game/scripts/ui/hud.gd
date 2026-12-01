@@ -21,13 +21,15 @@ const C_STAR_OFF := Color8(0x2f, 0x2f, 0x45)
 const HELP_LINES: Array[String] = [
 	"WASD/方向键 移动·驾驶",
 	"Shift 奔跑  空格 手刹",
-	"E/F 上下车  C 换人",
+	"E/F 上下车  C 换人  G 支线",
 	"J/Ctrl 开枪  Q/H 警笛",
-	"1-5/滚轮/Tab 切换武器",
+	"1-5/滚轮/Tab 换武器  R 换弹",
 	"Esc/P 暂停  F6 收起帮助",
 ]
 ## Only in debug builds / --debug-menu / ?debug=1 (gta6/05 U3).
-const HELP_DEBUG := "F1 任务  R 重置 (调试)"
+const HELP_DEBUG := "F1 任务  F8 重置 (调试)"
+const ART_RELOAD := "res://assets/ui/icon_reload.png"
+const ART_BADGE := {"jason": "res://assets/ui/badge_passive_cole.png", "lucia": "res://assets/ui/badge_passive_nina.png"}
 const HELP_COLLAPSED := "F6 按键帮助"
 const ART_ARROW := "res://assets/ui/objective_arrow.png"
 const ART_VIGNETTE := "res://assets/ui/damage_vignette_480x270.png"
@@ -65,6 +67,15 @@ var help_user_expanded: Variant = null
 var help_rect: Rect2 = Rect2()
 ## Last drawn weapon box / shop menu rectangles (layout tests).
 var weapon_rect: Rect2 = Rect2()
+## gta6/05 P1 clock (24 h, pixel font) and P2 J5 reload bars / D5 job chip.
+var clock_rect: Rect2 = Rect2()
+var reload_bar_rect: Rect2 = Rect2()
+var head_bar_rect: Rect2 = Rect2()
+var job_rect: Rect2 = Rect2()
+var job_text: String = ""
+var perk_badge_id: String = ""
+var _perk_badge_time: float = 0.0
+var _tex_cache: Dictionary = {}
 var shop_rect: Rect2 = Rect2()
 
 var player: PlayerController
@@ -77,6 +88,8 @@ var heist: HeistOverlay
 var _switch_flip: float = 0.0
 var message: String = ""
 var notice_text: String = ""
+## Optional 2nd notice line (D7 passive summary under "切换到 …").
+var notice_sub: String = ""
 var car_name: String = ""
 var _message_time: float = 0.0
 var _notify_time: float = 0.0
@@ -310,9 +323,83 @@ func show_message(text: String, duration: float = 2.5) -> void:
 	_message_time = duration
 
 
-func notify(text: String, duration: float = 1.5) -> void:
-	## Small notice_text at (240, 72).
+func show_perk_badge(character_id: String, duration: float = 2.4) -> void:
+	perk_badge_id = CharacterPerks.key(character_id)
+	_perk_badge_time = duration
+
+
+func _tex(path: String) -> Texture2D:
+	if not _tex_cache.has(path):
+		_tex_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return _tex_cache[path]
+
+
+func clock_text() -> String:
+	var dn := DayNightCycle.find(get_tree())
+	return dn.clock_text() if dn else ""
+
+
+func _draw_clock(vp: Vector2) -> void:
+	## 24 h clock right of the radar (desktop) / under it (touch); sun / moon pip by mood.
+	clock_rect = Rect2()
+	var dn := DayNightCycle.find(get_tree())
+	if dn == null:
+		return
+	var txt := dn.clock_text()
+	var tw := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var rf := radar_frame_rect()
+	var origin := Vector2(rf.end.x + 4, vp.y - 16) if not touch_layout() else Vector2(rf.position.x, rf.end.y + 3)
+	clock_rect = Rect2(origin, Vector2(tw + 16, 13))
+	draw_rect(clock_rect, Color(GBAPalette.UI_BG, 0.6))
+	var m := dn.mood()
+	var pip := clock_rect.position + Vector2(6, 6.5)
+	if m == "night":
+		draw_circle(pip, 3.0, GBAPalette.ICE)
+		draw_circle(pip + Vector2(1.5, -1.0), 2.4, GBAPalette.UI_BG)
+	else:
+		draw_circle(pip, 3.0, GBAPalette.YELLOW if m == "day" else (GBAPalette.ORANGE if m == "dusk" else GBAPalette.PINK_L))
+	var col := C_TEXT if dn.mission_lock == "" else GBAPalette.ORANGE
+	_text(clock_rect.position + Vector2(12, 10), txt, font_size, col)
+
+
+func _draw_reload() -> void:
+	## J5: blinking reload icon left of the weapon box, a 2 px bar under it and one over the head.
+	reload_bar_rect = Rect2()
+	head_bar_rect = Rect2()
+	var inv := player.weapons
+	if not inv.is_reloading():
+		return
+	var k := inv.reload_progress()
+	if weapon_rect.size != Vector2.ZERO:
+		reload_bar_rect = Rect2(weapon_rect.position + Vector2(0, weapon_rect.size.y + 1), Vector2(weapon_rect.size.x, 3))
+		draw_rect(reload_bar_rect, Color(GBAPalette.INK, 0.8))
+		draw_rect(Rect2(reload_bar_rect.position + Vector2(1, 1), Vector2((reload_bar_rect.size.x - 2) * k, 1)), GBAPalette.YELLOW)
+		var icon := _tex(ART_RELOAD)
+		if icon and int(_clock * 6.0) % 2 == 0:
+			draw_texture(icon, weapon_rect.position + Vector2(-18, 5))
+	var head := world_to_screen(player.get_focus_body().global_position) + Vector2(-9, -17)
+	head_bar_rect = Rect2(head.floor(), Vector2(18, 3))
+	draw_rect(head_bar_rect, Color(GBAPalette.INK, 0.85))
+	draw_rect(Rect2(head_bar_rect.position + Vector2(1, 1), Vector2(16.0 * k, 1)), GBAPalette.YELLOW)
+
+
+func _draw_job_chip(vp: Vector2) -> void:
+	job_rect = Rect2()
+	var sj := SideJobs.find(get_tree())
+	job_text = sj.chip_text() if sj else ""
+	if job_text == "" or is_help_hidden():
+		return
+	var tw := _font.get_string_size(job_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	job_rect = Rect2(vp.x - 8 - tw - 10, 92, tw + 10, 14)
+	draw_rect(job_rect, Color(GBAPalette.UI_BG, 0.7))
+	draw_rect(job_rect, GBAPalette.TEAL, false, 1.0)
+	_text(job_rect.position + Vector2(5, 11), job_text, font_size, GBAPalette.MINT)
+
+
+func notify(text: String, duration: float = 1.5, sub: String = "") -> void:
+	## Small notice_text at (240, 72), optional `sub` line under it.
 	notice_text = text
+	notice_sub = sub
 	_notify_time = duration
 
 
@@ -372,8 +459,10 @@ func _process(delta: float) -> void:
 	if _message_time <= 0.0:
 		message = ""
 	_notify_time = maxf(0.0, _notify_time - delta)
+	_perk_badge_time = maxf(0.0, _perk_badge_time - delta)
 	if _notify_time <= 0.0:
 		notice_text = ""
+		notice_sub = ""
 	_car_name_time = maxf(0.0, _car_name_time - delta)
 	_star_flash = maxf(0.0, _star_flash - delta)
 	_switch_flip = maxf(0.0, _switch_flip - delta)
@@ -594,7 +683,7 @@ func _draw_help(help_y: float) -> void:
 	full_w += 8.0
 	if is_help_expanded():
 		var full := Rect2(6, help_y - 2, full_w, all.size() * 13 + 4)
-		for r in [_centre_text_rect(notice_text, 72.0), _centre_text_rect(missions.hint_text if missions else "", 88.0)]:
+		for r in [_centre_text_rect(notice_text, 72.0), _centre_text_rect(notice_sub, 85.0), _centre_text_rect(missions.hint_text if missions else "", 88.0)]:
 			if r.size.x > 0.0 and full.intersects(r):
 				lines = [HELP_COLLAPSED]
 				break
@@ -731,10 +820,20 @@ func _draw() -> void:
 		_text(Vector2(box.position.x + 6, box.position.y + 13), player.prompt, font_size)
 	_draw_mission_hud(vp)
 	_draw_weapon(vp)
+	_draw_reload()
+	_draw_clock(vp)
+	_draw_job_chip(vp)
 	_draw_shop(vp)
 	# --- notifications / titles
 	if notice_text != "":
 		_text_center(vp.x * 0.5, 72.0, notice_text, font_size, GBAPalette.UI_STAR)
+		if notice_sub != "":
+			_text_center(vp.x * 0.5, 85.0, notice_sub, font_size, GBAPalette.MINT)
+		if _perk_badge_time > 0.0 and ART_BADGE.has(perk_badge_id):
+			var badge := _tex(String(ART_BADGE[perk_badge_id]))
+			var nw := _font.get_string_size(notice_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			if badge:
+				draw_texture(badge, Vector2(floorf(vp.x * 0.5 - nw * 0.5) - 19, 60))
 	if message != "":
 		_text_center(vp.x * 0.5, vp.y * 0.42, message, title_font_size, GBAPalette.SIREN_RED)
 	if result_title != "" and penalty_kind == "":

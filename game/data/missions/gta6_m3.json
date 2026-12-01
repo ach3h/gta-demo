@@ -3,6 +3,7 @@
  "max_wanted": 3,
  "title": "阳光带三连取",
  "source": "设计 06 · gta6_m3",
+ "time_of_day": "day",
  "milestone": "G2",
  "maps": [
   "vice_city"

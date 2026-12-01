@@ -38,6 +38,8 @@ const CRIMES := {
 	"robbery_seen": [10.0, 10.0, 0],
 	"plant_seen": [40.0, 40.0, 1],
 	"kill_police": [40.0, 50.0, 2],
+	# gta6/05 P2 V4: crossing a red light in police sight (hit_vehicle level)
+	"run_red_light": [0.0, 3.0, 0],
 }
 
 @export var max_level: int = MAX_LEVEL

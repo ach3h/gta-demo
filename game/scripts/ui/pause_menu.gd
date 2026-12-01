@@ -116,6 +116,7 @@ func show_page(p: String) -> void:
 			_add("unstuck", "卡住脱困")
 			_add("settings", "设置")
 			_add("controls", "按键说明")
+			_add("passives", "主角被动")
 			var rb := _add("reload", "重新载入")
 			if game and not game.can_reload():
 				rb.disabled = true
@@ -134,12 +135,54 @@ func show_page(p: String) -> void:
 				l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 				_box.add_child(l)
 			_add("back", "返回")
+		"passives":
+			_box.add_child(UIStyle.label("主角被动", UIStyle.NEON_PINK))
+			for cid in ["jason", "lucia"]:
+				_box.add_child(passive_row(cid))
+			if game:
+				for line in progress_lines():
+					var pl := UIStyle.label(line, GBAPalette.SKY)
+					pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+					_box.add_child(pl)
+			_add("back", "返回")
 		"reload":
 			_box.add_child(UIStyle.label("重新载入当前进度？", UIStyle.NEON_PINK))
 			_box.add_child(UIStyle.label("金钱、武器与任务进度已保存", GBAPalette.SKY))
 			_add("reload_yes", "确定")
 			_add("back", "取消")
 	_focus_first.call_deferred()
+
+
+func passive_row(cid: String) -> HBoxContainer:
+	## D7: [badge] Cole Ryder  车损 -10% · 漂移回正 +10%   (current character highlighted)
+	var row := HBoxContainer.new()
+	row.name = "Passive_" + cid
+	row.add_theme_constant_override("separation", 6)
+	var tex := CharacterPerks.badge(cid)
+	if tex:
+		var badge := TextureRect.new()
+		badge.texture = tex
+		badge.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		badge.custom_minimum_size = Vector2(16, 16)
+		row.add_child(badge)
+	var current := game != null and CharacterPerks.key(game.player.character_id) == cid
+	var l := UIStyle.label("%s%s  %s" % [CharacterPerks.full_name(cid), " (当前)" if current else "", CharacterPerks.summary(cid)],
+		GBAPalette.YELLOW if current else GBAPalette.WHITE)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	row.add_child(l)
+	return row
+
+
+func progress_lines() -> Array[String]:
+	var out: Array[String] = []
+	var c := game.collectibles
+	if c:
+		out.append("霓虹徽章 %d/%d   特技飞跃 %d/%d   火力狂欢 %d/%d" % [c.count("badges"), Collectibles.PACKAGES,
+			c.count("jumps"), Collectibles.JUMPS, c.count("rampages"), Collectibles.RAMPAGES])
+	var v := game.missions.vars
+	out.append("支线最高  出租 %d  急救 %d  治安 %d  (各 %d 关)" % [int(v.get_var("job_taxi_best", 0)),
+		int(v.get_var("job_ambulance_best", 0)), int(v.get_var("job_vigilante_best", 0)), SideJobs.MAX_LEVEL])
+	return out
 
 
 func _focus_first() -> void:
@@ -177,6 +220,8 @@ func _on_pressed(id: String) -> void:
 			show_page("settings")
 		"controls":
 			show_page("controls")
+		"passives":
+			show_page("passives")
 		"reload":
 			show_page("reload")
 		"reload_yes":
@@ -188,7 +233,7 @@ func _on_pressed(id: String) -> void:
 			game.get_parent().call("return_to_title")
 		"back":
 			show_page("main")
-		"volume", "mute", "shake", "touch", "perf":
+		"volume", "mute", "shake", "touch", "perf", "time_mode", "night_fx":
 			UIStyle.apply_setting(id)
 			show_page("settings")
 			_focus_id.call_deferred(id)

@@ -3,6 +3,7 @@
  "max_wanted": 3,
  "title": "金盾之夜",
  "source": "设计 06 · gta6_m10",
+ "time_of_day": "night",
  "milestone": "G3",
  "maps": [
   "vice_city"

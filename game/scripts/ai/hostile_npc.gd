@@ -36,6 +36,8 @@ var _shot_timer: float = 0.0
 var _burst_left: int = 0
 var _look_timer: float = 0.0
 var _down_timer: float = 0.0
+## gta6/05 D7: a fist knock-down that did not kill floors the NPC for a moment (not fatal).
+var stun_timer: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -96,7 +98,27 @@ func can_see_player() -> bool:
 	return Combat.has_line_of_sight(get_world_2d(), global_position, target)
 
 
+func stun(seconds: float, push: Vector2 = Vector2.ZERO) -> void:
+	if killed:
+		return
+	stun_timer = maxf(stun_timer, seconds)
+	velocity = push * 0.5
+	visual.set_down(true)
+
+
+func is_stunned() -> bool:
+	return stun_timer > 0.0
+
+
 func _physics_process(delta: float) -> void:
+	if stun_timer > 0.0 and not killed:
+		stun_timer -= delta
+		velocity = velocity.move_toward(Vector2.ZERO, 300.0 * delta)
+		move_and_slide()
+		if stun_timer <= 0.0:
+			visual.set_down(false)
+			alert()
+		return
 	match state:
 		State.IDLE:
 			_look_timer -= delta

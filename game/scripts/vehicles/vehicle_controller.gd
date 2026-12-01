@@ -68,6 +68,11 @@ const DAMAGE_NAMES := ["Intact", "Intact", "DamagedSmoke", "DamagedSmoke", "Burn
 @export var mission_tag: String = ""
 ## True after a spray shop respray (M1 delivery condition).
 var sprayed: bool = false
+## gta6/05 D7 driver perks (set by the PlayerController while it drives; 1.0 = none):
+## collision / gunfire damage taken x driver_damage_mult, grip recovery after a slide
+## (handbrake released) x driver_grip_mult. Cole Ryder: 0.9 / 1.1.
+var driver_damage_mult: float = 1.0
+var driver_grip_mult: float = 1.0
 ## Driven by a TrafficAI civilian brain (ambient traffic): the player may carjack it.
 var traffic_controlled: bool = false
 ## Seconds during which apply_damage() is ignored (secured mission delivery, see secure_after_delivery).
@@ -409,7 +414,7 @@ func _simulate(delta: float) -> void:
 	_spin = move_toward(_spin, 0.0, 360.0 * delta)
 	# 3) lateral grip (exponential decay). Velocity is re-projected on the new heading so
 	#    turning creates slip that grip then removes -> natural drifts with low grip.
-	var g := (handbrake_grip if handbrake_input else grip) * float(surf["grip"])
+	var g := (handbrake_grip if handbrake_input else grip * driver_grip_mult) * float(surf["grip"])
 	if not handbrake_input and absf(v_lat) > DRIFT_LATERAL:
 		g *= slide_grip_factor
 	v_lat *= exp(-g * delta)
@@ -484,6 +489,8 @@ func apply_damage(amount: float) -> void:
 	## HP no longer changes once Burning (design 02 §2.3).
 	if amount <= 0.0 or damage_stage >= DamageStage.BURNING or damage_lock > 0.0:
 		return
+	if driver_mode == DriverMode.PLAYER:
+		amount *= driver_damage_mult
 	hp = maxf(0.0, hp - amount)
 	var r := get_health_ratio()
 	var stage := DamageStage.INTACT
@@ -608,6 +615,18 @@ func _update_lightbar() -> void:
 	if siren_on:
 		frame = _lightbar_frames[_siren_phase]
 	stack.set_layer_texture(_lightbar_layer, frame)
+
+
+func light_state() -> String:
+	## gta6/05 V3 rear lights: "brake" (braking / handbrake while moving), "reverse", "" (normal).
+	if is_destroyed() or driver_mode == DriverMode.NONE:
+		return ""
+	var fs := get_forward_speed()
+	if throttle_input < -0.05 and fs < -2.0:
+		return "reverse"
+	if (throttle_input < -0.05 and fs > 5.0) or (handbrake_input and get_speed() > 5.0) or force_brake:
+		return "brake"
+	return ""
 
 
 func get_siren_phase() -> int:

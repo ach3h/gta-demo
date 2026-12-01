@@ -166,6 +166,24 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+func _tap_hud(pos: Vector2) -> bool:
+	## gta6/05 J5: tap the weapon box to reload; D5: tap the job chip to start a side job.
+	if game == null or game.get("hud") == null:
+		return false
+	var hud := game.get("hud") as GameHUD
+	if hud.weapon_rect.size != Vector2.ZERO and hud.weapon_rect.grow(3).has_point(pos):
+		var p := game.get("player") as PlayerController
+		if p:
+			p.request_reload()
+		return true
+	if hud.job_rect.size != Vector2.ZERO and hud.job_rect.grow(3).has_point(pos):
+		var sj := SideJobs.find(get_tree())
+		if sj:
+			sj.request_start()
+		return true
+	return false
+
+
 func touch(index: int, pos: Vector2, is_pressed: bool) -> bool:
 	## One finger down / up (public for tests). Returns true when the touch was used.
 	if is_pressed:
@@ -174,6 +192,8 @@ func touch(index: int, pos: Vector2, is_pressed: bool) -> bool:
 				game.open_pause()
 			return true
 		if _tap_shop(pos):
+			return true
+		if _tap_hud(pos):
 			return true
 		for id: String in BUTTONS:
 			if button_center(id).distance_to(pos) <= BTN_RADIUS:
