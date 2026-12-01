@@ -1,8 +1,8 @@
 {
  "id": "gta6_m3",
  "max_wanted": 3,
- "title": "三连 Fleeca",
- "source": "GTA VI #51 Credit Check",
+ "title": "阳光带三连取",
+ "source": "设计 06 · gta6_m3",
  "milestone": "G2",
  "maps": [
   "vice_city"
@@ -11,16 +11,16 @@
   "gta6_m7"
  ],
  "giver": "raul",
- "giver_name": "Raul",
+ "giver_name": "Rocco",
  "protagonist": "jason",
  "partner": {
   "npc_id": "lucia",
   "role": "Follow"
  },
  "briefing": {
-  "speaker": "Raul",
+  "speaker": "Rocco",
   "portrait": "jason",
-  "text": "Raul：三家 Fleeca，一家都不能漏。车停门口，进去，出来，走人。"
+  "text": "Rocco：三家阳光带储蓄，一家都不能漏。车停门口，进去，出来，走人。"
  },
  "trigger": {
   "point_id": "TRIG_RAUL",
@@ -66,7 +66,7 @@
    ],
    "car_within_px": 64,
    "vehicle_tag": "mission_car",
-   "text": "抢劫 Fleeca（{count}/3）",
+   "text": "抢劫阳光带储蓄（{count}/3）",
    "on_count": {
     "3": [
      {
@@ -80,7 +80,7 @@
      },
      {
       "action": "notify",
-      "text": "堤道被封了！冲卡或者先去快喷",
+      "text": "堤道被封了！冲卡或者先去喷漆",
       "seconds": 3.0
      }
     ]
@@ -113,7 +113,7 @@
   "per_second_left": 5,
   "cash_bag": true
  },
- "success_text": "Andrea：干净利落。下次玩大的。",
+ "success_text": "Gigi：干净利落。下次玩大的。",
  "story_cards_after": [
   "card_52_59"
  ],

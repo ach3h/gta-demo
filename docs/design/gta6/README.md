@@ -30,6 +30,8 @@
 | 2 | [`02_characters_and_factions.md`](02_characters_and_factions.md) | Jason / Lucia 设定与（相同的）手感数值、按里程碑的操控与切换规则、核心配角表（含坐标）、阵营与关系矩阵、角色像素资产清单 | 开发、美术 |
 | 3 | [`03_ground_missions_spec.md`](03_ground_missions_spec.md) | 任务链/JSON 扩展/经济；**M1**（对位《限时黑货递送》）；**M5 → M4 → M7 → M3 → M8 → M6 → M10** 完整规格；P2 摘要；**飞行任务核对表（5 + 7）** | 开发、QA |
 | 4 | [`04_art_and_dev_alignment.md`](04_art_and_dev_alignment.md) | **分辨率与 `#FF5FA2` 色板决议**；GTA 6 美术增量清单（G1–G4）；开发增量；G1–G4 验收 Checklist | 美术、开发、QA |
+| 5 | [`05_optimization_roadmap.md`](05_optimization_roadmap.md) | **优化路线图（待用户拍板）**：基于代码实查审计的 43 项候选池评审定档（P0 18 / P1 18 / P2 7）、5 个拍板问题与数值定稿（音频/电台、夜景、触屏、平民受击、死亡与被捕惩罚、开枪热度、换弹、双主角被动）、P0 分批排期与 DoD | 用户、开发、美术、QA |
+| 6 | [`06_original_ip_rename.md`](06_original_ip_rename.md) | **原创 IP 去敏改名（公开上线 / 广告版，用户已拍板）**：新标题《粉红警笛》PINK SIREN、城市米拉索湾 Mirasol Bay；城市/区域/22 处地标、双主角与全部配角、警局/银行/帮派/品牌/系统词映射表；9 个任务文件逐字段重写表；`story_cards.json` 完整替换文案；美术改图与开发改文件清单；**“只改显示名、不改内部 ID”原则**；敏感词清零验收 | 美术、开发、QA、用户 |
 
 **辅助文件（`docs/design-notes/`）**
 
@@ -40,8 +42,10 @@
 | [`vice_city_entities.json`](../../design-notes/vice_city_entities.json) | 生成的坐标数据（给转换器 / 校验脚本） |
 | [`gta6_01_template.md`](../../design-notes/gta6_01_template.md) + [`render_gta6_01.py`](../../design-notes/render_gta6_01.py) | 01 文档模板与渲染器（坐标表、ASCII、校验结果都从 JSON 渲染，**不要手改 01 里的表格**） |
 | [`check_gta6_design.py`](../../design-notes/check_gta6_design.py) | 01–04 文档坐标 ↔ JSON、任务坐标溯源、飞行表 ↔ 调研、任务顺序的自动检查 |
+| [`ip_rename_scan.sh`](../../design-notes/ip_rename_scan.sh) | 06 §7.3：游戏内玩家可见 / 随包文本敏感词清零验收（退出码 0 = PASS；含 LDtk `\uXXXX` 解码检查） |
+| [`check_ip_rename_doc.py`](../../design-notes/check_ip_rename_doc.py) | 06 自检：所有“新名”列与新剧情卡不含原敏感词、`story_cards` key / 占位符一致 |
 
-**冲突裁决顺序**：坐标以 `gen_vice_city_map.py` 为准；数值以 03 为准；角色规则以 02 为准；分辨率、色板以 04 §1 为准；本目录未覆盖的，以原 Harbor West 文档为准。
+**冲突裁决顺序**：坐标以 `gen_vice_city_map.py` 为准；数值以 03 为准（死亡/被捕惩罚、开枪热度、换弹档位以 05 §2 为准，拍板后回写原 MVP-03）；角色规则以 02 为准；分辨率、色板以 04 §1 为准；本目录未覆盖的，以原 Harbor West 文档为准。
 
 ## 4. 设计原则
 
@@ -78,4 +82,4 @@ python3 docs/design-notes/check_gta6_design.py                    # 文档一致
 - `GTA-美术`：按 04 §1.1 / §1.2 修订 `ART_STYLE_GUIDE.md`、`manifest.json`、`generate_assets.py`，出 `gta_vice_40.hex`；按 04 §2 出 G1 / G2 资产。
 - `GTA-开发`：按 04 §3.1 / §3.2 排期；G1 先做 E1、E2；`check_gta6_design.py` 接入 `game/tests/run_tests.sh`。
 - `GTA-设定`（下一轮）：修订原 Harbor West 文档中的历史色值与 05 A1 / A6（04 §3.3）；对照游戏内地图校正调研 01 §2.3 的【推断】方位。
-- 公开发布前：按调研 README §1 第 5 条做专有名词替换表。
+- 公开发布前：专有名词替换表已落为 [`06_original_ip_rename.md`](06_original_ip_rename.md)，上线前跑 `bash docs/design-notes/ip_rename_scan.sh` 须 PASS。

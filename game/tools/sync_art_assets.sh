@@ -12,7 +12,11 @@ mkdir -p "$DST"
 for d in vehicles buildings props characters portraits tiles tilesets ui vfx fx palettes; do
   if [ -d "$SRC/$d" ]; then
     mkdir -p "$DST/$d"
-    find "$SRC/$d" -maxdepth 1 -type f \( -name '*.png' -o -name '*.json' -o -name '*.hex' -o -name '*.md' \) -exec cp -u {} "$DST/$d"/ \;
+    # one level of sub folders too (e.g. ui/touch/btn_*.png, manifest v1.2.0)
+    (cd "$SRC/$d" && find . -maxdepth 2 -type f \( -name '*.png' -o -name '*.json' -o -name '*.hex' -o -name '*.md' \) -print) | while IFS= read -r f; do
+      mkdir -p "$DST/$d/$(dirname "$f")"
+      cp -u "$SRC/$d/$f" "$DST/$d/$f"
+    done
   fi
 done
 [ -f "$SRC/manifest.json" ] && cp -u "$SRC/manifest.json" "$DST/manifest.json"

@@ -3,14 +3,20 @@ extends Node2D
 ## Main scene root: builds the city (an LDtk file, default the GTA 6 Vice City map, or the
 ## built-in district), spawns the player, parked cars, population/police, roadblocks,
 ## spray shops, pickups, the Jason/Lucia companion, the MissionManager, camera and HUD,
-## and wires the signals (WASTED -> hospital, BUSTED -> police station).
+## and wires the signals (death -> hospital, arrest -> police station).
+## gta6/05 P0: pause menu (Esc / P / touch) + auto-pause on focus loss, debug keys only in
+## debug builds (GameSettings.debug_enabled), R no longer reloads in release (reload lives in
+## the pause menu, disabled with stars / during a mission), perf panel (F7), audio manager,
+## hit-stop, death / arrest penalties with the classic slow-mo + desaturate + banner show
+## (LIGHTS OUT -10 % cash keeps guns / CUFFED -5 % cash confiscates guns), save v2 with a
+## 1 s debounce and touch controls.
 
 ## .ldtk file to load; "" = built-in test district.
 @export_file("*.ldtk", "*.json") var ldtk_map_path: String = "res://levels/vice_city.ldtk"
 @export var ldtk_level: String = ""
 @export var pedestrian_count: int = 22
 @export var use_mph: bool = false
-## Save / load user://gta6_progress.json (tests switch this off).
+## Save / load the v2 progress save (MissionVars.PATH, tests switch this off).
 @export var persist_progress: bool = true
 ## Start money when there is no save.
 @export var start_money: int = 500
@@ -33,11 +39,40 @@ var player_start: Vector2 = Vector2(64, 64)
 var player_start_angle: float = 0.0
 var map_source: String = ""
 var map_key: String = "district"
-var _wasted: bool = false
 var _switch_timer: float = 0.0
+const GROUP := "game_world"
+## Death / arrest show timings (real seconds; tests shorten them).
+@export var penalty_slowmo_time: float = 1.5
+@export var penalty_black_time: float = 0.5
+## Auto pause when the window / browser tab loses focus (tests switch it off).
+@export var auto_pause_on_focus_loss: bool = true
+## Seconds of damage immunity after a respawn.
+@export var respawn_invuln: float = 2.0
+var audio: AudioManager
+var time_fx: TimeFX
+var pause_menu: PauseMenu
+var perf_panel: PerfPanel
+var touch: TouchControls
+var penalty_active: bool = false
+var penalty_kind: String = ""
+var last_penalty: Dictionary = {}
+var _save_timer: float = -1.0
+var _web_poll: float = 0.0
+var _penalty_serial: int = 0
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
+	GameSettings.ensure_loaded()
+	if AudioManager.find(get_tree()) == null:
+		audio = AudioManager.new()
+		audio.name = "Audio"
+		add_child(audio)
+	else:
+		audio = AudioManager.find(get_tree())
+	time_fx = TimeFX.new()
+	time_fx.name = "TimeFX"
+	add_child(time_fx)
 	build_world()
 
 
@@ -164,15 +199,36 @@ func build_world() -> void:
 	missions = MissionManager.new()
 	missions.name = "Missions"
 	missions.vars.persist = persist_progress
+	missions.vars.before_save = _collect_save
 	add_child(missions)
 	missions.setup(self, map_key)
-	if missions.vars.money > 0:
-		player.money = missions.vars.money
+	_apply_save()
 	hud.setup_missions(missions, companion)
 	debug_menu = DebugMenu.new()
 	debug_menu.name = "DebugMenu"
 	debug_menu.manager = missions
 	layer.add_child(debug_menu)
+	touch = TouchControls.new()
+	touch.name = "TouchControls"
+	touch.game = self
+	layer.add_child(touch)
+	perf_panel = PerfPanel.new()
+	perf_panel.name = "PerfPanel"
+	perf_panel.game = self
+	layer.add_child(perf_panel)
+	var menu_layer := CanvasLayer.new()
+	menu_layer.name = "MenuLayer"
+	menu_layer.layer = 20
+	menu_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(menu_layer)
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	pause_menu.game = self
+	menu_layer.add_child(pause_menu)
+	player.money_changed.connect(_on_money_changed)
+	missions.mission_succeeded.connect(_on_mission_result_saved.unbind(2))
+	missions.mission_failed.connect(_on_mission_result_saved.unbind(2))
+	missions.mission_started.connect(_on_mission_started)
 	for s in get_tree().get_nodes_in_group(SprayShop.GROUP):
 		if not (s as SprayShop).sprayed.is_connected(missions.on_vehicle_sprayed):
 			(s as SprayShop).sprayed.connect(missions.on_vehicle_sprayed)
@@ -201,10 +257,13 @@ func add_ammu_nation(shop: AmmuNation) -> void:
 func _on_ammu_purchased(item: String, cost: int) -> void:
 	var item_name := "护甲" if item == "armor" else String(WeaponInventory.def(item)["name"])
 	hud.notify("%s  -$%d" % [item_name, cost], 1.5)
+	AudioManager.ui(get_tree(), "cash")
+	request_save()
 
 
 func _on_ammu_refused(reason: String) -> void:
 	hud.notify(reason, 1.5)
+	AudioManager.ui(get_tree(), "ui_cancel")
 
 
 func spawn_vehicle(e: Dictionary, art_variant: String = "") -> VehicleController:
@@ -228,16 +287,182 @@ func _wire_vehicle(v: VehicleController) -> void:
 		v.exploded.connect(_on_vehicle_exploded.bind(v))
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	## Esc / P open the pause menu (the open PauseMenu handles the key to close itself).
+	if event.is_action_pressed("pause") and not event.is_echo() and not penalty_active and player != null:
+		open_pause()
+		get_viewport().set_input_as_handled()
+
+
 func _physics_process(delta: float) -> void:
-	if Input.is_action_just_pressed("reset"):
-		reset_game()
-	if player and player.health <= 0.0 and not _wasted:
-		_wasted = true
-		hud.show_message("WASTED", 2.5)
-		missions.on_player_wasted()
-		get_tree().create_timer(1.5).timeout.connect(_respawn.bind("hospital" if is_vice_city() else ""))
-	_handle_debug_keys()
+	if Input.is_action_just_pressed("perf_toggle"):
+		toggle_perf()
+	if Input.is_action_just_pressed("reset") and GameSettings.debug_enabled():
+		request_reload()
+	if player and player.health <= 0.0 and not penalty_active:
+		start_penalty("wasted")
+	if GameSettings.debug_enabled():
+		_handle_debug_keys()
 	_update_switch(delta)
+	if _save_timer >= 0.0:
+		_save_timer -= delta
+		if _save_timer < 0.0:
+			save_now()
+
+
+func _process(delta: float) -> void:
+	# Web: also watch document.hidden (tab switch) in case the canvas blur is not reported
+	if OS.has_feature("web") and auto_pause_on_focus_loss:
+		_web_poll -= delta
+		if _web_poll <= 0.0:
+			_web_poll = 0.5
+			if bool(JavaScriptBridge.eval("document.hidden", true)):
+				_on_focus_lost()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_on_focus_lost()
+
+
+func _on_focus_lost() -> void:
+	if not auto_pause_on_focus_loss or not is_inside_tree() or player == null:
+		return
+	save_now()
+	if not get_tree().paused and not penalty_active:
+		open_pause(true)
+
+
+# ---------------------------------------------------------------- pause / perf / reload
+func is_playing() -> bool:
+	return is_inside_tree() and not get_tree().paused
+
+
+func open_pause(from_focus_loss: bool = false) -> void:
+	if pause_menu == null or get_tree().paused:
+		return
+	save_now()
+	pause_menu.open(from_focus_loss)
+
+
+func close_pause() -> void:
+	if pause_menu:
+		pause_menu.close()
+
+
+func toggle_perf() -> void:
+	GameSettings.show_perf = not GameSettings.show_perf
+	GameSettings.save()
+
+
+func can_reload() -> bool:
+	## U9: reload only with no stars, no running mission and no penalty show.
+	return wanted.level == 0 and not missions.is_running() and not penalty_active
+
+
+func reload_block_reason() -> String:
+	if wanted.level > 0:
+		return "有通缉星时不能重新载入"
+	if missions.is_running():
+		return "任务中不能重新载入"
+	return ""
+
+
+func request_reload() -> bool:
+	if not can_reload():
+		hud.notify(reload_block_reason(), 1.5)
+		AudioManager.ui(get_tree(), "ui_cancel")
+		return false
+	save_now()
+	reset_game()
+	return true
+
+
+func unstuck() -> bool:
+	## Pause menu "卡住脱困": nearest free road / sidewalk spot; money, stars and guns stay.
+	var body := player.get_focus_body()
+	var to := city.nearest_passable(body.global_position, player.is_driving(), 10)
+	if player.is_driving():
+		var v := player.current_vehicle
+		v.velocity = Vector2.ZERO
+		v.global_position = to
+	else:
+		place_player_safely(to)
+	camera.snap_to_target()
+	return true
+
+
+func retry_mission() -> bool:
+	## Pause menu "重开任务": restart the running mission from its trigger (keeps money).
+	if not missions.is_running() or missions.mission_id == "":
+		return false
+	var id := missions.mission_id
+	missions.abort_mission()
+	var m := missions.get_mission(id)
+	var pos: Variant = missions.resolve_pos(m.get("trigger", {}))
+	if pos != null:
+		if player.is_driving():
+			player.current_vehicle.velocity = Vector2.ZERO
+			player.force_exit()
+		place_player_safely(Vector2(pos))
+		camera.snap_to_target()
+	wanted.clear()
+	return missions.start_mission(id, true)
+
+
+func abandon_mission() -> bool:
+	## Pause menu "放弃任务": counts as a failed mission, no money lost.
+	if not missions.is_running():
+		return false
+	missions.fail("放弃任务")
+	return true
+
+
+# ---------------------------------------------------------------- save v2
+func request_save() -> void:
+	## Debounced (1 s) write: purchases, pickups, rewards, penalties, spray.
+	if _save_timer < 0.0:
+		_save_timer = 1.0
+
+
+func save_now() -> bool:
+	_save_timer = -1.0
+	if missions == null:
+		return false
+	return missions.vars.save()
+
+
+func _collect_save() -> void:
+	var v := missions.vars
+	v.money = player.money
+	v.weapons = player.weapons.to_dict()
+	v.armor = player.armor
+	v.character = player.character_id
+	v.settings = GameSettings.to_dict()
+
+
+func _apply_save() -> void:
+	var v := missions.vars
+	if v.money > 0 or v.loaded_version >= 2:
+		player.money = v.money
+	if not v.weapons.is_empty():
+		player.weapons.from_dict(v.weapons)
+	player.armor = clampf(v.armor, 0.0, player.max_armor)
+	if v.character.begins_with("lucia") and companion and player.character_id == "jason":
+		player.set_character(v.character)
+		companion.set_character("jason")
+
+
+func _on_money_changed(_value: int, _delta: int) -> void:
+	request_save()
+
+
+func _on_mission_result_saved() -> void:
+	request_save()
+
+
+func _on_mission_started(_id: String) -> void:
+	missions.ensure_weapon_if_needed()
 
 
 # ---------------------------------------------------------------- character switch (C)
@@ -322,13 +547,17 @@ func toggle_lucia_outfit() -> void:
 		player.set_character("lucia_prison" if prison else "lucia")
 	if companion and companion.character_id.begins_with("lucia"):
 		companion.set_character("lucia_prison" if prison else "lucia")
-	hud.notify("Lucia：%s" % ("囚服" if prison else "便装"), 1.2)
+	hud.notify("Nina：%s" % ("囚服" if prison else "便装"), 1.2)
 
 
 # ---------------------------------------------------------------- reset / respawn
 func reset_game() -> void:
-	## R: reload the scene (fresh city, no stars). Falls back to a soft reset in tests.
-	if get_tree().current_scene == self:
+	## Reload the world (state comes back from the save). Inside the title scene the
+	## TitleScreen rebuilds the GameWorld; tests (no title) fall back to a soft reset.
+	var host := get_parent()
+	if host and host.has_method("restart_world"):
+		host.call_deferred("restart_world")
+	elif get_tree().current_scene == self:
 		get_tree().reload_current_scene()
 	else:
 		soft_reset()
@@ -362,6 +591,7 @@ func place_player_safely(pos: Vector2) -> void:
 
 
 func soft_reset() -> void:
+	_cancel_penalty()
 	_respawn("")
 
 
@@ -371,7 +601,6 @@ func _respawn(kind: String) -> void:
 		player.force_exit()
 	player.global_position = player_start if kind == "" else get_respawn_point(kind)
 	player.health = player.max_health
-	_wasted = false
 	wanted.clear()
 	if population and population.traffic:
 		population.traffic.clear()
@@ -397,6 +626,8 @@ func _on_vehicle_crashed(impact: float, _other: Object, v: VehicleController) ->
 
 
 func _on_vehicle_exploded(v: VehicleController) -> void:
+	if v == player.current_vehicle and player.invuln_timer > 0.0:
+		player.invuln_timer = 0.0
 	var fx := ExplosionFX.new()
 	fx.position = v.global_position
 	add_child(fx)
@@ -411,6 +642,7 @@ func _on_vehicle_exploded(v: VehicleController) -> void:
 func _on_wanted_changed(level: int, previous: int) -> void:
 	if level > previous:
 		hud.notify("通缉等级 %d 星!" % level)
+		AudioManager.ui(get_tree(), "wanted_up")
 	elif level == 0 and previous > 0:
 		hud.notify("已摆脱警察", 2.0)
 
@@ -421,10 +653,80 @@ func _on_spray_refused(reason: String, _shop: SprayShop) -> void:
 
 func _on_sprayed(_v: VehicleController, shop: SprayShop) -> void:
 	hud.notify(SprayShop.TEXT_DONE + ("" if shop.get_price() == 0 else "  -$%d" % shop.get_price()), 2.0)
+	request_save()
 
 
 func _on_busted() -> void:
-	hud.show_message("BUSTED", 3.0)
-	hud.notify("你被逮捕了", 3.0)
-	missions.on_player_busted()
-	_respawn("police" if is_vice_city() else "")
+	start_penalty("busted")
+
+
+# ---------------------------------------------------------------- death / arrest (U3 / U4)
+static func wasted_fee(cash: int) -> int:
+	## gta6/05 Q5-1: 10 % of cash, at least $100 (or everything below that), at most $1,000.
+	return int(clampf(roundf(cash * 0.10), mini(cash, 100), 1000))
+
+
+static func busted_fee(cash: int) -> int:
+	## gta6/05 Q5-2: 5 % of cash, at least $200 (or everything below that), at most $500.
+	return int(clampf(roundf(cash * 0.05), mini(cash, 200), 500))
+
+
+func start_penalty(kind: String) -> bool:
+	## "wasted" (death) / "busted" (arrest): slow-mo 0.3 for penalty_slowmo_time (real s) +
+	## desaturate + banner + jingle -> black -> respawn (hospital / police) -> fade in.
+	if penalty_active:
+		return false
+	penalty_active = true
+	penalty_kind = kind
+	_penalty_serial += 1
+	var serial := _penalty_serial
+	var cash := player.money
+	var fee := wasted_fee(cash) if kind == "wasted" else busted_fee(cash)
+	last_penalty = {"kind": kind, "fee": fee, "cash_before": cash, "confiscated": kind == "busted"}
+	player.input_enabled = false
+	wanted.clear()
+	if kind == "wasted":
+		missions.on_player_wasted()
+	else:
+		missions.on_player_busted()
+	time_fx.slowmo(0.3, penalty_slowmo_time)
+	hud.show_penalty(kind, fee)
+	AudioManager.ui(get_tree(), kind)
+	get_tree().create_timer(penalty_slowmo_time, true, false, true).timeout.connect(_penalty_black.bind(serial))
+	return true
+
+
+func _penalty_black(serial: int) -> void:
+	if serial != _penalty_serial or not penalty_active:
+		return
+	time_fx.end_slowmo()
+	hud.fade_to_black(penalty_black_time)
+	get_tree().create_timer(penalty_black_time, true, false, true).timeout.connect(_penalty_respawn.bind(serial))
+
+
+func _penalty_respawn(serial: int) -> void:
+	if serial != _penalty_serial or not penalty_active:
+		return
+	var kind := penalty_kind
+	var fee := int(last_penalty.get("fee", 0))
+	_respawn(("hospital" if kind == "wasted" else "police") if is_vice_city() else "")
+	player.add_money(-fee)
+	player.armor = 0.0
+	if kind == "busted":
+		player.weapons.confiscate()
+	player.invuln_timer = respawn_invuln
+	player.input_enabled = true
+	penalty_active = false
+	hud.fade_in(penalty_black_time)
+	hud.notify(("医疗费 -$%d" % fee) if kind == "wasted" else ("保释金 -$%d，武器已没收" % fee), 3.0)
+	save_now()
+
+
+func _cancel_penalty() -> void:
+	if not penalty_active:
+		return
+	_penalty_serial += 1
+	penalty_active = false
+	player.input_enabled = true
+	time_fx.end_slowmo()
+	hud.clear_penalty()

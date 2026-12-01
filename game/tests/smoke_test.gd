@@ -29,7 +29,7 @@ func _physics_frames(n: int) -> void:
 
 
 func _release_all() -> void:
-	for a in ["move_up", "move_down", "move_left", "move_right", "handbrake", "interact", "siren", "reset", "fire", "switch_character", "confirm"]:
+	for a in ["move_up", "move_down", "move_left", "move_right", "handbrake", "interact", "siren", "reset", "fire", "switch_character", "confirm", "sprint", "weapon_next", "pause", "perf_toggle"]:
 		Input.action_release(a)
 
 
@@ -41,7 +41,19 @@ func _press_once(action: String) -> void:
 
 
 func _run() -> void:
-	print("=== GTA Advance sprite-stack demo: smoke test (Godot %s) ===" % Engine.get_version_info().string)
+	# tests never touch user:// settings, keep the debug keys (F1-F5 / R) and skip hit-stops
+	GameSettings.persist = false
+	GameSettings.debug_override = 1
+	GameSettings.touch_detect_override = 0
+	TimeFX.enabled = false
+	print("=== Pink Siren · 粉红警笛: smoke test (Godot %s) ===" % Engine.get_version_info().string)
+	if OS.get_environment("SMOKE_ONLY_P0") == "1":
+		# quick loop while developing the P0 sections (the full run is the default)
+		await _test_p0_systems()
+		await _test_touch_controls()
+		await _test_title_screen()
+		_report()
+		return
 	_test_scripts()
 	_test_slices_and_art()
 	_test_ldtk()
@@ -56,6 +68,9 @@ func _run() -> void:
 	await _test_traffic_vice()
 	await _test_traffic_harbor()
 	await _test_weapons()
+	await _test_p0_systems()
+	await _test_touch_controls()
+	await _test_title_screen()
 	_report()
 
 
@@ -256,6 +271,9 @@ func _test_gameplay() -> void:
 	_game = scene.instantiate() as GameWorld
 	_game.ldtk_map_path = ""
 	_game.persist_progress = false
+	_game.penalty_slowmo_time = 0.05
+	_game.penalty_black_time = 0.02
+	_game.auto_pause_on_focus_loss = false
 	root.add_child(_game)
 	current_scene = _game
 	await _physics_frames(5)
@@ -463,7 +481,7 @@ func _test_gameplay() -> void:
 		await physics_frame
 		if busted[0]:
 			break
-	_check("BUSTED by police on foot", busted[0] and _game.wanted.level == 0)
+	_check("CUFFED (busted) by police on foot", busted[0] and _game.wanted.level == 0)
 	if is_instance_valid(cop2):
 		cop2.queue_free()
 
@@ -491,6 +509,9 @@ func _test_ldtk_game() -> void:
 	_game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as GameWorld
 	_game.ldtk_map_path = "res://levels/harbor_west.ldtk"
 	_game.persist_progress = false
+	_game.penalty_slowmo_time = 0.05
+	_game.penalty_black_time = 0.02
+	_game.auto_pause_on_focus_loss = false
 	_game.pedestrian_count = 10
 	root.add_child(_game)
 	current_scene = _game
@@ -533,6 +554,9 @@ func _boot(map_path: String, peds: int = 8) -> void:
 	_game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as GameWorld
 	_game.ldtk_map_path = map_path
 	_game.persist_progress = false
+	_game.penalty_slowmo_time = 0.05
+	_game.penalty_black_time = 0.02
+	_game.auto_pause_on_focus_loss = false
 	_game.pedestrian_count = peds
 	root.add_child(_game)
 	current_scene = _game
@@ -581,7 +605,7 @@ func _on_foot_at(pos: Vector2) -> void:
 
 
 func _test_m1_harbor_west() -> void:
-	print("[7] GTA 6 M1 扣押场夺车 on Harbor West (gta6_m1)")
+	print("[7] M1 扣押场夜袭 on Harbor West (gta6_m1)")
 	var mm := _mm()
 	_check("HW loads only gta6_m1", mm.order == ["gta6_m1"], str(mm.order))
 	_check("HW world action spawned the spray shop", get_nodes_in_group(SprayShop.GROUP).size() == 1)
@@ -617,6 +641,9 @@ func _test_vice_game() -> void:
 	_game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as GameWorld
 	_check("main.tscn default map = vice_city.ldtk", _game.ldtk_map_path == "res://levels/vice_city.ldtk")
 	_game.persist_progress = false
+	_game.penalty_slowmo_time = 0.05
+	_game.penalty_black_time = 0.02
+	_game.auto_pause_on_focus_loss = false
 	_game.pedestrian_count = 10
 	root.add_child(_game)
 	current_scene = _game
@@ -646,7 +673,7 @@ func _test_vice_game() -> void:
 		if bb.podium:
 			podiums += 1
 	_check("18 landmark buildings", lm.size() == 18, str(lm.size()))
-	_check("bank / JoH / Fleeca use v1.1 art", bool(lm.get("LM_BANK", false)) and bool(lm.get("LM_JOH", false)) and bool(lm.get("LM_FLEECA_1", false)), str(lm))
+	_check("bank / Velvet Ace / Sunbelt use the rebrand art", bool(lm.get("LM_BANK", false)) and bool(lm.get("LM_JOH", false)) and bool(lm.get("LM_FLEECA_1", false)), str(lm))
 	var deco := 0
 	for b in get_nodes_in_group(Building.GROUP):
 		if (b as Building).uses_art and String((b as Building).building_id).begins_with("deco_"):
@@ -662,13 +689,13 @@ func _test_vice_game() -> void:
 		if sp.prop_id == "cell_tower" and sp.stack.spritesheet != null:
 			towers += 1
 	_check("palms (art) >= 30, cell towers (art) = 3", palms >= 30 and towers == 3, "%d palms, %d towers" % [palms, towers])
-	_check("Jason is the protagonist (art sheet)", p.character_id == "jason" and p.uses_art)
-	_check("Lucia companion follows (art sheet)", _game.companion != null and _game.companion.character_id == "lucia" and _game.companion.visual.uses_art)
+	_check("Cole (jason) is the protagonist (art sheet)", p.character_id == "jason" and p.uses_art)
+	_check("Nina (lucia) companion follows (art sheet)", _game.companion != null and _game.companion.character_id == "lucia" and _game.companion.visual.uses_art)
 	_check("48x48 portraits jason / lucia / lucia_prison", ArtLibrary.get_portrait("jason") != null and ArtLibrary.get_portrait("lucia") != null and ArtLibrary.get_portrait("lucia_prison") != null and ArtLibrary.get_portrait("jason").get_size() == Vector2(48, 48))
 	var mm := _mm()
 	_check("8 Vice City missions loaded in chain order", mm.order == ["gta6_m1_vc", "gta6_m5", "gta6_m4", "gta6_m7", "gta6_m3", "gta6_m8", "gta6_m6", "gta6_m10"], str(mm.order))
 	_check("6 giver rings (raul brian boobie randy waxman impound)", mm.givers.size() == 6, "%d" % mm.givers.size())
-	_check("2 spray shops, 16 pickups (12 + 4 weapon), 1 Ammu-Nation", get_nodes_in_group(SprayShop.GROUP).size() == 2 and get_nodes_in_group(Pickup.GROUP).size() == 16 and get_nodes_in_group(AmmuNation.GROUP).size() == 1, "%d pickups" % get_nodes_in_group(Pickup.GROUP).size())
+	_check("2 spray shops, 16 pickups (12 + 4 weapon), 1 Hot Lead gun shop", get_nodes_in_group(SprayShop.GROUP).size() == 2 and get_nodes_in_group(Pickup.GROUP).size() == 16 and get_nodes_in_group(AmmuNation.GROUP).size() == 1, "%d pickups" % get_nodes_in_group(Pickup.GROUP).size())
 	var mission_cars := 0
 	for n in get_nodes_in_group(VehicleController.GROUP):
 		if (n as VehicleController).mission_tag.begins_with("CAR_"):
@@ -683,7 +710,7 @@ func _test_vice_game() -> void:
 	var path2 := c.find_road_path(c.tile_center([20, 21]), c.tile_center([65, 21]), [cw_mid])
 	_check("road graph stays connected with CW_1 blocked (via CW_2)", path2.size() >= 3 and cw_mid != "", "%d nodes" % path2.size())
 	# HUD / font smoke
-	_game.hud.show_briefing("Raul", "jason", "测试", "Raul：港口有个 Scoop 集装箱。")
+	_game.hud.show_briefing("Rocco", "jason", "测试", "Rocco：鹈鹕港有个海鸥翼航运的集装箱。")
 	await _physics_frames(3)
 	_check("briefing card shows with portrait", _game.hud.story.is_showing())
 	_game.hud.story.current = {}
@@ -782,7 +809,7 @@ func _test_gta6_systems() -> void:
 	_check("partner boards the player's car", boarded and comp.vehicle == car and car.passengers.has(comp))
 	_check("switch allowed inside the same car", _game.can_switch_character())
 	_game.switch_character_now()
-	_check("C switch in car: Lucia drives, Jason rides", p.character_id.begins_with("lucia") and comp.character_id == "jason" and p.current_vehicle == car)
+	_check("C switch in car: Nina drives, Cole rides", p.character_id.begins_with("lucia") and comp.character_id == "jason" and p.current_vehicle == car)
 	p.exit_vehicle()
 	await _physics_frames(5)
 	_check("partner leaves with the player", not comp.is_in_vehicle())
@@ -797,7 +824,7 @@ func _test_gta6_systems() -> void:
 	await _physics_frames(2)
 	_check("partner gets back up", not comp.is_down())
 	_game.toggle_lucia_outfit()
-	_check("F4 Lucia prison outfit (lucia_prison sheet)", comp.character_id == "jason" or comp.character_id.begins_with("lucia"))
+	_check("F4 Nina prison outfit (lucia_prison sheet)", comp.character_id == "jason" or comp.character_id.begins_with("lucia"))
 	p.set_character("lucia_prison")
 	_check("lucia_prison walk sheet loads", p.uses_art and p.visual.sprite.texture.get_size() == Vector2(64, 16))
 	p.set_character("jason")
@@ -832,6 +859,7 @@ func _test_gta6_systems() -> void:
 	var rb: RoadblockManager = _game.roadblocks
 	_move_focus(c.tile_center([22, 21]))
 	car.rotation = 0.0
+	car.velocity = Vector2.ZERO
 	wm.set_level(3)
 	await _physics_frames(40)
 	var auto_ids: Array = rb.active.keys()
@@ -1061,6 +1089,8 @@ func _play_mission(id: String, opts: Dictionary) -> bool:
 	var mm := _mm()
 	# between missions the player would heal up (hospital / pickups); keep the chain independent
 	_game.player.health = _game.player.max_health
+	# the scripted chain checks mission logic, not survival under fire (LIGHTS OUT has its own test)
+	_game.player.invuln_timer = 1.0e6
 	mm.debug_skip_prereq = bool(opts.get("skip_prereq", false))
 	var started: bool = _game.debug_menu.debug_start(id)
 	mm.debug_skip_prereq = false
@@ -1084,6 +1114,7 @@ func _play_mission(id: String, opts: Dictionary) -> bool:
 		await _satisfy(mm, opts)
 		await _wait_until(func() -> bool: return mm.step_index != _cur_index or mm.state != MissionManager.State.ACTIVE, 420)
 	mm.set_auto_hold(false)
+	_game.player.invuln_timer = 0.0
 	var ok := mm.state == MissionManager.State.SUCCESS
 	if not ok:
 		print("    %s ended in %s at step %d (%s) %s" % [id, mm.get_state_name(), mm.step_index, String(mm.step.get("id", "")), mm.last_fail_reason])
@@ -1097,7 +1128,7 @@ func _play_mission(id: String, opts: Dictionary) -> bool:
 
 
 func _test_mission_chain() -> void:
-	print("[11] GTA 6 mission chain M1 -> M5 -> M4 -> M7 -> M3 -> M8 -> M6 -> M10 (scripted)")
+	print("[11] mission chain M1 -> M5 -> M4 -> M7 -> M3 -> M8 -> M6 -> M10 (scripted)")
 	var mm := _mm()
 	mm.vars.reset()
 	_check("progress save disabled in tests", not mm.vars.persist and not mm.vars.save())
@@ -1115,6 +1146,7 @@ func _test_mission_chain() -> void:
 	_check("M1: entering the car = 2★ + 02:00 timer", _game.wanted.level == 2 and mm.timer_left > 110.0, "%d★ %.0f s" % [_game.wanted.level, mm.timer_left])
 	target.explode()
 	await _physics_frames(3)
+	await _wait_until(func() -> bool: return not _game.penalty_active, 120)
 	_check("M1: car destroyed -> Failed", mm.state == MissionManager.State.FAILED and mm.last_fail_reason == "任务车被毁", mm.last_fail_reason)
 	_check("M1: fail result card", _game.hud.story.is_showing() and String(_game.hud.story.current.get("kind", "")) == "result")
 	_check("retry restarts the mission", mm.retry_last() and mm.state == MissionManager.State.ACTIVE and mm.mission_id == "gta6_m1_vc")
@@ -1125,12 +1157,12 @@ func _test_mission_chain() -> void:
 	_check("M1 VC complete (spray step + 0★ delivery)", ok1 and mm.vars.is_done("gta6_m1_vc"), "reward %d" % mm.last_reward)
 	# --- M5
 	var ok5 := await _play_mission("gta6_m5", {})
-	_check("M5 集装箱里的车 success (random Scoop container, 2★ chase)", ok5 and mm.last_reward >= 1200, "reward %d" % mm.last_reward)
+	_check("M5 海鸥翼惊喜 success (random Gullwing container, 2★ chase)", ok5 and mm.last_reward >= 1200, "reward %d" % mm.last_reward)
 	_check("M4 unlocked after M5", mm.is_unlocked("gta6_m4"))
 	# --- M4
 	var ok4 := await _play_mission("gta6_m4", {"on_step": func(m: MissionManager) -> void:
 		if m.step_index == 0:
-			_check("M4: Lucia is the protagonist, 4 Salton gang members", _game.player.character_id.begins_with("lucia") and m.spawned.filter(func(n: Node) -> bool: return n is HostileNPC).size() == 4)
+			_check("M4: Nina is the protagonist, 4 Ash Dog gang members", _game.player.character_id.begins_with("lucia") and m.spawned.filter(func(n: Node) -> bool: return n is HostileNPC).size() == 4)
 		if String(m.step.get("type", "")) == "lose_gang":
 			_check("M4: gang chase car(s) spawned", m.gang_nodes.filter(func(n: Node) -> bool: return n is VehicleController).size() >= 1)
 		if String(m.step.get("id", "")) == "s4":
@@ -1145,7 +1177,7 @@ func _test_mission_chain() -> void:
 	# --- M7
 	var ok7 := await _play_mission("gta6_m7", {"on_step": func(m: MissionManager) -> void:
 		if m.step_index == 1:
-			_check("M7: Raul boarded as Gunner + 2★ + timer", m.tagged("raul") != null and (m.tagged("raul") as PartnerAI).mode == PartnerAI.Mode.GUNNER and m.timer_left > 0.0)
+			_check("M7: Rocco boarded as Gunner + 2★ + timer", m.tagged("raul") != null and (m.tagged("raul") as PartnerAI).mode == PartnerAI.Mode.GUNNER and m.timer_left > 0.0)
 		await _physics_frames(1)})
 	_check("M7 诱饵车 success ($3,000)", ok7 and mm.last_reward == 3000, "reward %d" % mm.last_reward)
 	# --- M3
@@ -1154,8 +1186,8 @@ func _test_mission_chain() -> void:
 		if m.step_index == 2:
 			roadblocks_seen[0] = _game.roadblocks.active.size() == 4
 		await _physics_frames(1)})
-	_check("M3: 3rd Fleeca seals the 4 causeway roadblocks", roadblocks_seen[0])
-	_check("M3 三连 Fleeca success (4500 cash + 1500 + 5/s)", ok3 and mm.last_reward >= 6000, "reward %d" % mm.last_reward)
+	_check("M3: 3rd Sunbelt bank seals the 4 causeway roadblocks", roadblocks_seen[0])
+	_check("M3 阳光带三连取 success (4500 cash + 1500 + 5/s)", ok3 and mm.last_reward >= 6000, "reward %d" % mm.last_reward)
 	_check("M3 roadblocks released after the mission", _game.roadblocks.active.is_empty() or _game.wanted.level >= 3)
 	# --- M8
 	var m8_checks := [false, false]
@@ -1170,10 +1202,10 @@ func _test_mission_chain() -> void:
 			for s in get_nodes_in_group(SprayShop.GROUP):
 				if (s as SprayShop).shop_id == "LM_SPRAY_W":
 					west = s
-			m8_checks[1] = west.refuse_text.contains("Méndez")
+			m8_checks[1] = west.refuse_text.contains("Kroll")
 		await _physics_frames(1)})
 	_check("M8: surround = 4 corrupt cruisers, 3★ locked, busted off", m8_checks[0])
-	_check("M8: west spray shop refuses (Méndez)", m8_checks[1])
+	_check("M8: west spray shop refuses (Kroll)", m8_checks[1])
 	_check("M8 公寓突袭 success, busted re-enabled", ok8 and _game.population.busted_enabled and mm.last_reward == 4000, "reward %d" % mm.last_reward)
 	# --- M6 (2 towers, then timer runs out)
 	var ok6 := await _play_mission("gta6_m6", {"max_holds": 2, "on_step": func(m: MissionManager) -> void:
@@ -1484,7 +1516,7 @@ func _rects_clear(rects: Array) -> bool:
 
 
 func _test_weapons() -> void:
-	print("[14] classic GTA arsenal: fist / pistol / SMG / shotgun / grenade + Ammu-Nation")
+	print("[14] arsenal: fist / pistol / SMG / shotgun / grenade + Hot Lead gun shop")
 	await _boot("res://levels/vice_city.ldtk", 0)
 	_game.population.traffic.enabled = false
 	var p := _game.player
@@ -1643,9 +1675,9 @@ func _test_weapons() -> void:
 	var shop := get_first_node_in_group(AmmuNation.GROUP) as AmmuNation
 	_on_foot_at(shop.global_position)
 	await _physics_frames(3)
-	_check("Ammu-Nation ring: [E] prompt", p.nearby_shop == shop and p.prompt == AmmuNation.PROMPT, "prompt '%s'" % p.prompt)
+	_check("gun shop ring: [E] prompt", p.nearby_shop == shop and p.prompt == AmmuNation.PROMPT, "prompt '%s'" % p.prompt)
 	await _press_once("interact")
-	_check("[E] opens the Ammu-Nation menu", shop.menu_open)
+	_check("[E] opens the gun shop menu", shop.menu_open)
 	p.money = 1000
 	inv.owned["grenade"] = false
 	inv.ammo["grenade"] = 0
@@ -1666,7 +1698,7 @@ func _test_weapons() -> void:
 	await _physics_frames(3)
 	_check("leaving the ring closes the shop", not shop.menu_open)
 	# --- key help never under a card
-	hud.show_briefing("Raul", "raul", "测试", "测试")
+	hud.show_briefing("Rocco", "raul", "测试", "测试")
 	await _physics_frames(2)
 	_check("key help hidden while a briefing card is open", hud.is_help_hidden() and hud.help_rect.size.x == 0.0)
 	_check("weapon box never overlaps the briefing card", hud.weapon_rect.size.x == 0.0 or not hud.weapon_rect.intersects(hud.get_card_rect()))
@@ -1678,3 +1710,349 @@ func _test_weapons() -> void:
 	await _press_once("toggle_help")
 	await _physics_frames(2)
 	_check("F6 folds the key help to one line", tall.size.y > 60.0 and hud.help_rect.size.y < 20.0, "%s -> %s" % [tall, hud.help_rect])
+
+
+# ================================================================== P0 batch A / B / C (gta6/05)
+func _key_event(keycode: Key) -> void:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = keycode
+	ev.keycode = keycode
+	await _press_event(ev)
+	# parsed events are flushed on the next idle frame: let both press + release land
+	for i in 3:
+		await process_frame
+	await _physics_frames(1)
+
+
+func _test_p0_systems() -> void:
+	print("[15] P0: menus / pause / release keys / perf / audio / juice / crime / penalties / arrow / GPS / save v2")
+	await _boot("res://levels/vice_city.ldtk", 6)
+	_game.population.traffic.enabled = false
+	var p := _game.player
+	var hud := _game.hud
+	var tree := self as SceneTree
+	# --- A2 pause menu: Esc opens, Esc closes; P opens; buttons
+	await _key_event(KEY_ESCAPE)
+	_check("Esc opens the pause menu (tree paused)", tree.paused and _game.pause_menu.is_open())
+	_check("pause menu: 继续 / 卡住脱困 / 设置 / 按键说明 / 重新载入", _game.pause_menu.get_button("resume") != null and _game.pause_menu.get_button("unstuck") != null and _game.pause_menu.get_button("settings") != null and _game.pause_menu.get_button("reload") != null, str(_game.pause_menu.button_ids()))
+	_check("no retry / abandon entries outside a mission", _game.pause_menu.get_button("retry") == null and _game.pause_menu.get_button("abandon") == null)
+	await _key_event(KEY_ESCAPE)
+	_check("Esc again closes it", not tree.paused and not _game.pause_menu.is_open())
+	await _key_event(KEY_P)
+	_check("P opens the pause menu", tree.paused and _game.pause_menu.is_open())
+	_game.pause_menu.press("settings")
+	_check("settings page lists volume / mute / shake / touch / perf", _game.pause_menu.get_button("volume") != null and _game.pause_menu.get_button("touch") != null and _game.pause_menu.get_button("perf") != null)
+	var vol0 := GameSettings.master_volume
+	_game.pause_menu.press("volume")
+	_check("volume entry cycles master volume", not is_equal_approx(vol0, GameSettings.master_volume), "%.1f -> %.1f" % [vol0, GameSettings.master_volume])
+	GameSettings.master_volume = vol0
+	_game.pause_menu.press("back")
+	_game.pause_menu.press("resume")
+	_check("继续游戏 resumes", not tree.paused)
+	# reload blocked with stars, focus loss pauses
+	_game.wanted.set_level(2)
+	_game.open_pause()
+	_check("重新载入 disabled while wanted", _game.pause_menu.get_button("reload").disabled and not _game.can_reload() and _game.reload_block_reason() != "")
+	_game.close_pause()
+	_game.wanted.clear()
+	_game.auto_pause_on_focus_loss = true
+	_game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check("focus loss auto-pauses (U2)", tree.paused and _game.pause_menu.from_focus_loss)
+	_game.close_pause()
+	_game.auto_pause_on_focus_loss = false
+	await _physics_frames(2)
+	# --- U3 release build: no debug keys, R does nothing
+	GameSettings.debug_override = 0
+	_check("release: debug keys off, help has no F1 / R", not GameSettings.debug_enabled() and not hud.help_lines().has(HUD_DEBUG_LINE()))
+	p.global_position += Vector2(24, 0)
+	var before := p.global_position
+	var resets := [0]
+	await _press_once("reset")
+	_check("release: R is ignored (no free reset / star wipe)", p.global_position.distance_to(before) < 4.0)
+	await _key_event(KEY_F1)
+	_check("release: F1 debug menu stays closed", not _game.debug_menu.visible)
+	GameSettings.debug_override = 1
+	_check("debug: help lists the debug line", hud.help_lines().has(HUD_DEBUG_LINE()))
+	resets[0] = 1
+	# --- W4a perf panel (F7)
+	GameSettings.show_perf = false
+	await _press_once("perf_toggle")
+	await _physics_frames(2)
+	_game.perf_panel.refresh()
+	_check("F7 shows the perf panel (FPS / DC / particles / voices)", GameSettings.show_perf and _game.perf_panel.visible and _game.perf_panel.stats.has("draw_calls") and _game.perf_panel.stats.has("voices") and _game.perf_panel.lines[0].begins_with("FPS"), str(_game.perf_panel.lines))
+	await _press_once("perf_toggle")
+	await _physics_frames(1)
+	_check("F7 again hides it", not GameSettings.show_perf and not _game.perf_panel.visible)
+	# --- A1/A3/A4 audio
+	var am := AudioManager.find(tree)
+	_check("AudioManager + Master/Music/SFX/UI buses", am != null and AudioServer.get_bus_index("SFX") > 0 and AudioServer.get_bus_index("UI") > 0 and AudioServer.get_bus_index("Music") > 0)
+	_check(">= 16 core SFX + engine loop load", am != null and am.has_all_sounds() and AudioManager.CORE_SFX.size() >= 16 and am.get_stream("engine_loop", true) != null, "%d core" % AudioManager.CORE_SFX.size())
+	var played0 := int(am.played.get("pistol", 0))
+	_check("play_sfx counts voices", am.play_sfx("pistol", p.global_position, AudioManager.PRIO_WEAPON) and int(am.played.get("pistol", 0)) == played0 + 1)
+	_check("far sounds (> 320 px) are culled", not am.play_sfx("crash_light", p.global_position + Vector2(900, 0)))
+	_check("engine pitch 0.8 idle -> 1.6 top speed", is_equal_approx(AudioManager.engine_target_pitch(0.0, 200.0, "taxi"), 0.8) and is_equal_approx(AudioManager.engine_target_pitch(200.0, 200.0, "taxi"), 1.6))
+	# --- J6 sprint
+	p.weapons.select_id("fist")
+	p.velocity = Vector2.ZERO
+	Input.action_press("move_right")
+	await _physics_frames(20)
+	var walk_v := p.velocity.length()
+	Input.action_press("sprint")
+	await _physics_frames(20)
+	var run_v := p.velocity.length()
+	Input.action_release("sprint")
+	Input.action_release("move_right")
+	await _physics_frames(2)
+	_check("Shift sprint: 96 px/s vs walk 72", run_v > walk_v + 10.0 and run_v <= p.run_speed + 1.0, "walk %.0f run %.0f" % [walk_v, run_v])
+	# --- D1 crime: shots_fired throttle + 0★ witness
+	_game.wanted.clear()
+	var r1 := _game.wanted.report_crime("shots_fired")
+	var r2 := _game.wanted.report_crime("shots_fired")
+	_check("shots_fired reported once per 3 s", r1 and not r2)
+	_game.wanted.clear()
+	var cop: VehicleController = null
+	for n in get_nodes_in_group(VehicleController.GROUP):
+		if (n as VehicleController).is_police and not (n as VehicleController).is_destroyed():
+			cop = n
+			break
+	var far_ok := cop == null or cop.global_position.distance_to(p.global_position) > 400.0
+	far_ok = far_ok and not _game.wanted.police_witness()
+	var spawned_cop := cop == null
+	if cop == null:
+		cop = VehicleFactory.create("cruiser")
+		_game.add_child(cop)
+		await _physics_frames(1)
+	var old_pos := cop.global_position
+	var old_mode := cop.driver_mode
+	cop.global_position = p.global_position + Vector2(40, 0)
+	cop.driver_mode = VehicleController.DriverMode.AI
+	var near_ok := _game.wanted.police_witness()
+	cop.driver_mode = old_mode
+	cop.global_position = old_pos
+	if spawned_cop:
+		cop.queue_free()
+		cop = null
+	_check("0★ witness: police car 40 px away sees, nobody near = unseen", far_ok and near_ok, "far %s near %s" % [far_ok, near_ok])
+	_game.wanted.clear()
+	# --- D1 aim priority
+	var hostile := HostileNPC.new()
+	_check("aim tiers: enemy 0 / police 1 only with stars / civilian 2", PlayerController.aim_tier(hostile, 0) == 0 and (cop == null or (PlayerController.aim_tier(cop, 1) == 1 and PlayerController.aim_tier(cop, 0) == 2)))
+	hostile.free()
+	# --- D2 pedestrians: HP 40, cash drop, panic
+	var peds := get_nodes_in_group(PedestrianAI.GROUP)
+	_check("pedestrians spawned", peds.size() >= 2, "%d" % peds.size())
+	if peds.size() >= 2:
+		var ped := peds[0] as PedestrianAI
+		var other := peds[1] as PedestrianAI
+		ped.cash_drop_chance = 1.0
+		_check("pedestrian HP 40: one 40 dmg hit kills", ped.apply_damage(40.0))
+		ped.knock_down(Vector2(30, 0), true)
+		await _physics_frames(2)
+		_check("killed pedestrian drops $5-30 cash", ped.dropped_cash != null and ped.dropped_cash.amount >= 5 and ped.dropped_cash.amount <= 30)
+		var n := PedestrianAI.panic_around(tree, other.global_position + Vector2(50, 0), PedestrianAI.GUNSHOT_RADIUS)
+		_check("gunshot within 200 px -> pedestrians flee", n >= 1 and other.state == PedestrianAI.State.FLEE)
+	# --- J1 gunfire juice
+	p.weapons.select_id("pistol")
+	var m0 := int(Juice.spawned.get("muzzle", 0))
+	var s0 := int(Juice.spawned.get("shell", 0))
+	_game.wanted.enabled = false
+	await _press_once("fire")
+	await _physics_frames(2)
+	_game.wanted.enabled = true
+	_check("pistol shot: muzzle flash + shell casing", int(Juice.spawned.get("muzzle", 0)) > m0 and int(Juice.spawned.get("shell", 0)) > s0)
+	# --- J2 hit-stop
+	TimeFX.enabled = true
+	Engine.time_scale = 1.0
+	var tfx := _game.time_fx
+	var hs := tfx.hitstop(50)
+	var slow := Engine.time_scale < 0.1
+	var second := tfx.hitstop(80)
+	_check("hit-stop: 50 ms freeze, a second one in the window only extends it", hs and slow and not second)
+	await create_timer(0.35, true, false, true).timeout
+	_check("hit-stop restores time_scale", is_equal_approx(Engine.time_scale, 1.0), "%.2f" % Engine.time_scale)
+	TimeFX.enabled = false
+	# --- Q5 penalty maths
+	_check("medical fee = clamp(10 %, min(cash,100), 1000)", GameWorld.wasted_fee(5000) == 500 and GameWorld.wasted_fee(500) == 100 and GameWorld.wasted_fee(50) == 50 and GameWorld.wasted_fee(50000) == 1000)
+	_check("bail = clamp(5 %, min(cash,200), 500)", GameWorld.busted_fee(10000) == 500 and GameWorld.busted_fee(1000) == 200 and GameWorld.busted_fee(100) == 100 and GameWorld.busted_fee(100000) == 500)
+	# --- Q5 death flow: LIGHTS OUT
+	p.money = 1000
+	p.armor = 40.0
+	p.weapons.give("shotgun", 10)
+	p.health = 0.0
+	await _wait_until(func() -> bool: return _game.penalty_active, 10)
+	var banner := hud.is_penalty_showing() and GameHUD.penalty_title("wasted") == "LIGHTS OUT"
+	await _wait_until(func() -> bool: return not _game.penalty_active, 200)
+	_check("LIGHTS OUT banner during the slow-mo", banner)
+	_check("death: -$100 medical fee, armour 0, guns kept, 2 s invulnerable", p.money == 900 and p.armor == 0.0 and p.weapons.has_any_gun() and p.invuln_timer > 0.5 and p.health > 0.0, "$%d armour %.0f" % [p.money, p.armor])
+	var hp0 := p.health
+	p.apply_damage(10.0)
+	_check("respawn invulnerability ignores damage", p.health == hp0)
+	await _physics_frames(10)
+	_check("fade back in after respawn", hud.fade_alpha < 1.0 and not hud.is_penalty_showing())
+	# --- Q5 arrest flow: CUFFED + confiscation + mission pistol
+	p.invuln_timer = 0.0
+	p.money = 1000
+	_check("start_penalty(busted)", _game.start_penalty("busted") and GameHUD.penalty_title("busted") == "CUFFED")
+	await _wait_until(func() -> bool: return not _game.penalty_active, 200)
+	_check("arrest: -$200 bail, every gun confiscated", p.money == 800 and not p.weapons.has_any_gun(), "$%d" % p.money)
+	_game.missions.ensure_weapon(34)
+	_check("mission fallback: pistol + 34 rounds", p.weapons.get_ammo("pistol") >= 34 and p.weapons.has_any_gun())
+	# --- Q6 arrow + Q7 GPS
+	_check("distance labels: 120m / 1.2km (16 px = 2 m)", GameHUD.distance_label(960.0) == "120m" and GameHUD.distance_label(9600.0) == "1.2km", GameHUD.distance_label(960.0) + " " + GameHUD.distance_label(9600.0))
+	var vp := hud.get_viewport_rect().size
+	var inner := Rect2(Vector2(12, 12), vp - Vector2(24, 24))
+	var ep := GameHUD.edge_point(vp * 0.5, vp * 0.5 + Vector2(5000, 300), inner)
+	_check("edge arrow clamps 12 px inside the screen", is_equal_approx(ep.x, vp.x - 12.0) and inner.grow(0.5).has_point(ep), str(ep))
+	_game.wanted.clear()
+	_game.hud.story.current = {}
+	_game.debug_menu.debug_start("gta6_m5")
+	await _physics_frames(6)
+	var mm := _game.missions
+	_check("mission running for GPS test", mm.is_running(), mm.get_state_name())
+	_check("GPS route: A* road path to the objective (>= 3 points)", hud.minimap.gps_path.size() >= 3 and hud.minimap.gps_recomputes >= 1, "%d pts" % hud.minimap.gps_path.size())
+	var rc := hud.minimap.gps_recomputes
+	await _physics_frames(40)
+	_check("GPS recomputes every 0.5 s", hud.minimap.gps_recomputes > rc)
+	await _physics_frames(2)
+	_check("objective arrow shown with a distance", hud.arrow_visible and (hud.arrow_on_screen or hud.arrow_text.ends_with("m")), "%s on=%s" % [hud.arrow_text, hud.arrow_on_screen])
+	_game.open_pause()
+	_check("pause menu offers 重开任务 / 放弃任务 during a mission", _game.pause_menu.get_button("retry") != null and _game.pause_menu.get_button("abandon") != null and _game.pause_menu.get_button("reload").disabled)
+	_game.close_pause()
+	mm.abort_mission()
+	await _physics_frames(2)
+	# --- U7 save v2
+	var mv := MissionVars.new()
+	mv.path = "user://smoke_save_v2.json"
+	mv.legacy_paths = ["user://smoke_save_legacy.json"]
+	mv.money = 4321
+	mv.weapons = p.weapons.to_dict()
+	mv.armor = 25.0
+	mv.character = "lucia"
+	mv.mark_done("gta6_m5")
+	var wrote := mv.save()
+	var mv2 := MissionVars.new()
+	mv2.path = mv.path
+	mv2.legacy_paths = mv.legacy_paths
+	_check("save v2 round trip (money / weapons / armour / character / missions)", wrote and mv2.load_saved() and mv2.loaded_version == 2 and mv2.money == 4321 and mv2.armor == 25.0 and mv2.character == "lucia" and mv2.is_done("gta6_m5") and not mv2.weapons.is_empty())
+	mv2.delete_saves()
+	var lf := FileAccess.open("user://smoke_save_legacy.json", FileAccess.WRITE)
+	lf.store_string(JSON.stringify({"completed": ["gta6_m1_vc"], "values": {"heist_towers": 1}, "money": 77}))
+	lf.close()
+	var mv3 := MissionVars.new()
+	mv3.path = "user://smoke_save_v2.json"
+	mv3.legacy_paths = ["user://smoke_save_legacy.json"]
+	_check("v1 save still loads, missing v2 fields default", mv3.load_saved() and mv3.is_done("gta6_m1_vc") and mv3.money == 77 and mv3.weapons.is_empty() and mv3.armor == 0.0)
+	mv3.delete_saves()
+	_check("save files deleted", not FileAccess.file_exists("user://smoke_save_legacy.json") and not FileAccess.file_exists("user://smoke_save_v2.json"))
+	_check("save path renamed (gta6/06)", MissionVars.PATH == "user://pink_siren_save.json")
+	_game.request_save()
+	var pending := _game._save_timer > 0.0
+	await _physics_frames(70)
+	_check("save requests are debounced (1 s)", pending and _game._save_timer < 0.0)
+
+
+func HUD_DEBUG_LINE() -> String:
+	return GameHUD.HELP_DEBUG
+
+
+# ================================================================== touch controls (W1b)
+func _test_touch_controls() -> void:
+	print("[16] touch controls: joystick / buttons / layout / steering assist")
+	var p := _game.player
+	var tc := _game.touch
+	var hud := _game.hud
+	GameSettings.touch_mode = "off"
+	await _physics_frames(2)
+	_check("touch off: overlay hidden, mouse still fires", not tc.active and not tc.visible and _fire_has_mouse())
+	GameSettings.touch_detect_override = 1
+	GameSettings.touch_mode = "auto"
+	await _physics_frames(2)
+	_check("auto: a touch device shows the overlay", tc.active and tc.visible)
+	_check("touch on: emulated mouse no longer fires", not _fire_has_mouse())
+	# layout: nothing overlaps, radar moved away from the stick
+	var rects: Array = tc.get_button_rects()
+	rects.append(hud.radar_frame_rect())
+	_check("touch layout: stick / 5 buttons / pause / radar do not overlap", _rects_clear(rects), str(rects))
+	_check("radar moves to the top-left, key help hidden", hud.radar_frame_rect().position.y < 100.0 and hud.help_rect.size.x == 0.0)
+	# joystick walking + run at the rim
+	if p.is_driving():
+		p.current_vehicle.velocity = Vector2.ZERO
+		p.force_exit()
+		await _physics_frames(3)
+	tc.set_stick(Vector2(0.5, 0))
+	_check("stick half right = move_right 0.5, walking", is_equal_approx(Input.get_action_strength("move_right"), 0.5) and not p.touch_run)
+	tc.set_stick(Vector2(1, 0))
+	_check("stick at the rim = run", p.touch_run)
+	var jd := tc.joy_default()
+	_check("touch the stick zone grabs the stick", tc.touch(3, jd + Vector2(0, -14), true) and Input.get_action_strength("move_up") > 0.9)
+	tc.touch(3, jd, false)
+	_check("lifting the finger releases movement", Input.get_action_strength("move_up") == 0.0 and tc.stick == Vector2.ZERO)
+	# buttons
+	_check("fire button presses fire", tc.touch(4, tc.button_center("fire"), true) and Input.is_action_pressed("fire"))
+	tc.touch(4, tc.button_center("fire"), false)
+	_check("release clears fire", not Input.is_action_pressed("fire"))
+	tc.touch(5, tc.button_center("weapon"), true)
+	_check("weapon button = weapon_next", Input.is_action_pressed("weapon_next"))
+	tc.touch(5, tc.button_center("weapon"), false)
+	tc.touch(6, tc.pause_button_rect().get_center(), true)
+	_check("pause button opens the pause menu", get_root().get_tree().paused and _game.pause_menu.is_open())
+	_game.close_pause()
+	# steering assist
+	var right := TouchControls.drive_inputs(Vector2(0, 1), 0.0, 100.0)
+	var behind := TouchControls.drive_inputs(Vector2(-1, 0), 0.0, 0.0)
+	var ahead := TouchControls.drive_inputs(Vector2(1, 0), 0.0, 50.0)
+	_check("steering assist: turn towards the stick, reverse when it points behind", right.y > 0.5 and right.x > 0.0 and behind.x < 0.0 and ahead.x > 0.9 and absf(ahead.y) < 0.01, "%s %s %s" % [right, behind, ahead])
+	# portrait viewport keeps the bottom anchoring
+	GameSettings.touch_detect_override = 0
+	GameSettings.touch_mode = "off"
+	await _physics_frames(2)
+	_check("touch off again restores the mouse fire binding", not tc.active and _fire_has_mouse())
+	_check("touch mode cycles auto -> on -> off", GameSettings.TOUCH_MODES == ["auto", "on", "off"])
+
+
+func _fire_has_mouse() -> bool:
+	for ev in InputMap.action_get_events("fire"):
+		if ev is InputEventMouseButton:
+			return true
+	return false
+
+
+# ================================================================== title screen (U1)
+func _test_title_screen() -> void:
+	print("[17] title screen: press start / continue / new game / settings / return to title")
+	if _game:
+		_game.queue_free()
+		current_scene = null
+		await _physics_frames(2)
+	_game = null
+	var title := (load("res://scenes/title.tscn") as PackedScene).instantiate() as TitleScreen
+	title.world_persist = false
+	title.world_focus_pause = false
+	root.add_child(title)
+	current_scene = title
+	await _physics_frames(6)
+	_check("title: world built behind a paused menu", title.world != null and paused and title.layer.visible)
+	_check("title: logo art + PINK SIREN branding", title._logo_sprite != null and TitleScreen.TITLE_EN == "PINK SIREN" and TitleScreen.TITLE_ZH == "《粉红警笛》")
+	_check("title: 'press any key' page first", title.page == "press")
+	title.unlock_and_open_menu()
+	_check("first input unlocks audio and opens the menu", AudioManager.unlocked and title.page == "menu" and title.get_button("new") != null and title.get_button("controls") != null and title.get_button("settings") != null)
+	_check("no 继续游戏 without a save", title.get_button("continue") == null)
+	title.press("settings")
+	var mode0 := GameSettings.touch_mode
+	title.press("touch")
+	_check("settings: touch mode toggles", GameSettings.touch_mode != mode0)
+	GameSettings.touch_mode = "off"
+	title.press("back")
+	title.press("new")
+	await _physics_frames(4)
+	_check("新游戏 starts playing (unpaused, menu hidden)", not paused and not title.layer.visible and title.world != null and title.world.player != null)
+	title.return_to_title()
+	await _physics_frames(2)
+	_check("pause menu -> back to title", paused and title.layer.visible and title.page == "menu")
+	title.start_game()
+	title.queue_free()
+	current_scene = null
+	paused = false
+	await _physics_frames(2)
+	# let the audio server drop the freed UI voices before quit (no leaked playbacks)
+	await create_timer(0.3, true, false, true).timeout

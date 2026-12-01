@@ -4,7 +4,10 @@ extends RefCounted
 ## SWAT (gta6/02 §5 weapons, gta6/03 §3 M4/M7/M8 numbers). Line of sight is blocked by
 ## WORLD (buildings / SOLID). A shot rolls `hit_chance`; a hit calls apply_damage() on the
 ## target (on-foot actors, or the car the target is driving). Every shot draws a short
-## 1 px tracer in palette yellow (misses scatter a few px).
+## 2 px bright yellow tracer for 0.08 s (gta6/05 J1; misses scatter a few px).
+
+const TRACER_COLOR := Color8(0xff, 0xe0, 0x70)
+const TRACER_TIME := 0.08
 
 ## weapon id: damage, interval (s), burst rounds, range (px), hit chance
 const WEAPONS := {
@@ -61,7 +64,10 @@ static func fire(shooter: Node2D, target: Node, weapon_id: String, rng: RandomNu
 	var hit := roll < float(w["chance"])
 	var end := aim if hit else aim + Vector2(randf_range(-10, 10), randf_range(-10, 10))
 	spawn_tracer(shooter, from, end)
+	AudioManager.play(shooter.get_tree(), "smg" if weapon_id.contains("smg") else "pistol", from, AudioManager.PRIO_OTHER, 0.9)
 	if hit:
+		if target is PlayerController:
+			(target as PlayerController).hit_from = from
 		damage_target(target, float(w["damage"]))
 	return hit
 
@@ -71,8 +77,8 @@ static func spawn_tracer(context: Node, from: Vector2, to: Vector2) -> void:
 	if tree == null or tree.current_scene == null:
 		return
 	var line := Line2D.new()
-	line.width = 1.0
-	line.default_color = GBAPalette.YELLOW
+	line.width = 2.0
+	line.default_color = TRACER_COLOR
 	line.points = PackedVector2Array([from, to])
 	line.z_index = 20
 	line.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -80,4 +86,4 @@ static func spawn_tracer(context: Node, from: Vector2, to: Vector2) -> void:
 	if host == null:
 		host = tree.current_scene
 	host.add_child(line)
-	tree.create_timer(0.06).timeout.connect(line.queue_free)
+	tree.create_timer(TRACER_TIME).timeout.connect(line.queue_free)

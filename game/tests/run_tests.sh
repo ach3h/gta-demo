@@ -8,7 +8,13 @@ FAIL=0
 echo "### Godot: $("$GODOT" --version)"
 echo "### 1/4 import"
 "$GODOT" --headless --path . --import >/tmp/gta_import.log 2>&1
-grep -E "SCRIPT ERROR|^ERROR" /tmp/gta_import.log | grep -v "gta_ui_font.otf" && FAIL=1 || echo "import OK"
+# Godot 4.3 prints a burst of 'Parameter "fd" is null' the first time a changed
+# project font (fonts/ui_pixel_font.otf) is re-imported; a second pass is clean.
+if grep -qE "SCRIPT ERROR|^ERROR" /tmp/gta_import.log; then
+  echo "(first import pass reported errors - re-running import once)"
+  "$GODOT" --headless --path . --import >/tmp/gta_import.log 2>&1
+fi
+grep -E "SCRIPT ERROR|^ERROR" /tmp/gta_import.log && FAIL=1 || echo "import OK"
 echo "### 2/4 strict lint"
 tests/lint_warnings.sh "$GODOT" || FAIL=1
 echo "### 3/4 boot main scene (600 frames headless)"

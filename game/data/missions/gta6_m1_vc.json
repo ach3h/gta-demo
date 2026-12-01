@@ -1,22 +1,22 @@
 {
  "id": "gta6_m1_vc",
- "title": "扣押场夺车",
- "source": "GTA VI #6 Unwanted Attention（调研 03 §3 M1）",
+ "title": "扣押场夜袭",
+ "source": "设计 06 · gta6_m1_vc",
  "milestone": "G2",
  "maps": [
   "vice_city"
  ],
  "giver": "impound",
- "giver_name": "Cal",
+ "giver_name": "Dusty",
  "protagonist": "jason",
  "partner": {
   "npc_id": "npc_cal",
   "role": "TextOnly"
  },
  "briefing": {
-  "speaker": "Cal",
+  "speaker": "Dusty",
   "portrait": "jason",
-  "text": "Cal：Brian 的红色肌肉车被扣在警局停车场，咱去捞出来。"
+  "text": "Dusty：Buck 那辆红色肌肉车被 MBPD 扣在警局停车场，咱去捞出来。"
  },
  "trigger": {
   "point_id": "TRIG_IMPOUND",
@@ -39,7 +39,7 @@
    "type": "enter_vehicle",
    "vehicle_tag": "mission_car",
    "text": "潜进扣押场，偷走那辆红色肌肉车",
-   "complete_text": "警报响了！去快喷车坊把车喷掉！",
+   "complete_text": "警报响了！去闪色喷漆铺把车喷掉！",
    "on_complete": [
     {
      "action": "set_min_wanted",
@@ -65,7 +65,7 @@
    "type": "spray_vehicle",
    "vehicle_tag": "mission_car",
    "cost_override": 0,
-   "text": "把车开进快喷车坊（甩开视线才能喷）",
+   "text": "把车开进闪色喷漆铺（甩开视线才能喷）",
    "complete_text": "车换了个颜色，条子认不出了。",
    "on_complete": [
     {
@@ -88,8 +88,8 @@
    ],
    "flags_hint": "先去喷漆！",
    "stop_speed": 20,
-   "text": "把车交到 Brian 的车库",
-   "complete_text": "Cal：Brian 会满意的……大概。"
+   "text": "把车交到 Buck 的车库",
+   "complete_text": "Dusty：Buck 会满意的……大概。"
   }
  ],
  "fail_conditions": [
@@ -104,7 +104,7 @@
   "per_second_left": 5,
   "vehicle_hp_bonus_max": 300
  },
- "success_text": "Brian：车不错。钱拿去。",
+ "success_text": "Buck：车不错。钱拿去。",
  "replay_cooldown_sec": 60,
  "fail_retry_cooldown_sec": 10
 }

@@ -22,9 +22,15 @@ func _shot(file: String) -> void:
 
 
 func _run() -> void:
+	GameSettings.persist = false
+	GameSettings.touch_detect_override = 0
+	TimeFX.enabled = false
 	_game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	_game.ldtk_map_path = ""
 	_game.persist_progress = false
+	_game.penalty_slowmo_time = 0.05
+	_game.penalty_black_time = 0.02
+	_game.auto_pause_on_focus_loss = false
 	root.add_child(_game)
 	current_scene = _game
 	await _frames(30)
@@ -57,6 +63,9 @@ func _run() -> void:
 	_game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	_game.ldtk_map_path = "res://levels/harbor_west.ldtk"
 	_game.persist_progress = false
+	_game.penalty_slowmo_time = 0.05
+	_game.penalty_black_time = 0.02
+	_game.auto_pause_on_focus_loss = false
 	root.add_child(_game)
 	current_scene = _game
 	await _frames(20)
@@ -94,6 +103,9 @@ func _vice_city_shots() -> void:
 	await _frames(2)
 	_game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	_game.persist_progress = false
+	_game.penalty_slowmo_time = 0.05
+	_game.penalty_black_time = 0.02
+	_game.auto_pause_on_focus_loss = false
 	root.add_child(_game)
 	current_scene = _game
 	await _frames(20)
@@ -112,7 +124,7 @@ func _vice_city_shots() -> void:
 	p.global_position = c.tile_center([13, 16])
 	_game.companion.global_position = p.global_position + Vector2(-14, 8)
 	_game.camera.snap_to_target()
-	_game.hud.show_briefing("Raul", "jason", "三连 Fleeca", "Raul：三家 Fleeca，一家都不能漏。车停门口，进去，出来，走人。")
+	_game.hud.show_briefing("Rocco", "jason", "阳光带三连取", "Rocco：三家阳光带储蓄，一家都不能漏。车停门口，进去，出来，走人。")
 	await _frames(20)
 	await _shot("10_vice_briefing_portraits")
 	_clear_cards()
@@ -247,6 +259,131 @@ func _traffic_and_weapon_shots() -> void:
 	p.throw_grenade(dummy.global_position + Vector2(-10, 10))
 	await _frames(98)
 	await _shot("18_vice_weapons")
+	shop.close_menu()
+	await _p0_shots()
+
+
+func _p0_shots() -> void:
+	## gta6/05 P0 + gta6/06 rename: 19 pause menu + perf panel, 20 gunfire juice + cash drop,
+	## 21 off-screen objective arrow + GPS line, 22 damage vignette + hit arc, 23 LIGHTS OUT,
+	## 24 CUFFED, 25 touch overlay (landscape), 26 touch overlay (portrait), 27 title menu.
+	var p := _game.player
+	var c := _game.city
+	var mm := _game.missions
+	if p.is_driving():
+		p.current_vehicle.velocity = Vector2.ZERO
+		p.force_exit()
+	p.input_enabled = true
+	p.weapon_enabled = true
+	_game.population.traffic.enabled = false
+	# 19 pause + perf
+	p.global_position = c.nearest_passable(c.tile_center([24, 21]), false)
+	_game.camera.snap_to_target()
+	GameSettings.show_perf = true
+	await _frames(20)
+	_game.open_pause()
+	await _frames(10)
+	await _shot("19_pause_menu_perf")
+	_game.close_pause()
+	GameSettings.show_perf = false
+	# 20 gunfire: muzzle flash, tracer, shell casings, spark, pedestrian down + cash
+	var ped: PedestrianAI = null
+	for n in get_nodes_in_group(PedestrianAI.GROUP):
+		if not (n as PedestrianAI).is_down():
+			ped = n
+			break
+	if ped:
+		ped.set_physics_process(false)
+		ped.global_position = p.global_position + Vector2(56, 0)
+		ped.cash_drop_chance = 1.0
+	p.rotation = 0.0
+	p.select_weapon(2)
+	_game.wanted.enabled = false
+	Input.action_press("fire")
+	await _frames(14)
+	await _shot("20_gunfire_juice")
+	Input.action_release("fire")
+	await _frames(20)
+	await _shot("20b_pedestrian_cash_drop")
+	_game.wanted.enabled = true
+	_game.wanted.clear()
+	# 21 objective arrow at the screen edge + GPS route on the radar
+	_clear_cards()
+	mm.start_mission("gta6_m5", true)
+	_clear_cards()
+	await _frames(10)
+	p.global_position = c.nearest_passable(c.tile_center([30, 20]), false)
+	_game.camera.snap_to_target()
+	await _frames(40)
+	await _shot("21_edge_arrow_gps")
+	mm.abort_mission()
+	_clear_cards()
+	await _frames(5)
+	# 22 damage vignette + direction arc
+	p.health = 24.0
+	p.hit_from = p.global_position + Vector2(-80, -30)
+	p.apply_damage(4.0)
+	await _frames(6)
+	await _shot("22_damage_vignette")
+	p.health = p.max_health
+	# 23 LIGHTS OUT / 24 CUFFED (long slow-mo for the capture)
+	_game.penalty_slowmo_time = 3.0
+	p.money = 2500
+	_game.start_penalty("wasted")
+	await _frames(40)
+	await _shot("23_lights_out")
+	await _wait_penalty()
+	_game.start_penalty("busted")
+	await _frames(40)
+	await _shot("24_cuffed")
+	await _wait_penalty()
+	_game.penalty_slowmo_time = 0.05
+	# 25 / 26 touch overlay, landscape + portrait
+	GameSettings.touch_mode = "on"
+	var car: VehicleController = null
+	for n in get_nodes_in_group(VehicleController.GROUP):
+		var v := n as VehicleController
+		if not v.is_police and not v.is_destroyed() and v.global_position.distance_to(p.global_position) < 2000.0:
+			car = v
+			break
+	if car:
+		car.global_position = c.nearest_passable(p.global_position + Vector2(24, 0), true)
+		car.rotation = 0.0
+		p.enter_vehicle(car)
+		_game.camera.snap_to_target()
+	await _frames(20)
+	_game.touch.set_stick(Vector2(0.7, -0.5))
+	await _frames(20)
+	await _shot("25_touch_landscape")
+	_game.touch.set_stick(Vector2.ZERO)
+	get_root().size = Vector2i(540, 960)
+	await _frames(20)
+	await _shot("26_touch_portrait")
+	get_root().size = Vector2i(1440, 810)
+	GameSettings.touch_mode = "off"
+	await _frames(5)
+	# 27 title screen with the PINK SIREN logo
+	_game.queue_free()
+	await _frames(2)
+	var title := (load("res://scenes/title.tscn") as PackedScene).instantiate() as TitleScreen
+	title.world_persist = false
+	title.world_focus_pause = false
+	root.add_child(title)
+	current_scene = title
+	await _frames(30)
+	await _shot("27a_title_press_start")
+	title.unlock_and_open_menu()
+	await _frames(10)
+	await _shot("27_title_menu")
+	_game = null
+
+
+func _wait_penalty() -> void:
+	for i in 600:
+		if not _game.penalty_active:
+			break
+		await process_frame
+	await _frames(20)
 
 
 func _release() -> void:

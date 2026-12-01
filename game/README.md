@@ -1,6 +1,10 @@
-# GTA Advance 风格 Sprite-Stacking 2.5D 俯视角 Demo（Godot 4.3 / 4.4）
+# 《粉红警笛》PINK SIREN · 米拉索湾之夜（Godot 4.3 / 4.4）
 
-纯 GDScript、零插件、零外部依赖的 GBA《GTA Advance》式俯视角开放城市 Demo：
+> 引擎盖上是霓虹，后视镜里是警笛。—— 原创 IP（设计 `docs/design/gta6/06_original_ip_rename.md`），
+> 玩家可见与随包文本已全部去敏（`bash docs/design-notes/ip_rename_scan.sh` = PASS）；内部 ID / 文件名（`gta6_m*`、
+> `vice_city`、`jason`…）按 06 §0 刻意保留。
+
+纯 GDScript、零插件、零外部依赖的 GBA 像素风俯视角开放城市犯罪飞车游戏：
 **Sprite Stacking**（多层切片叠加 + 相对相机的透视倾斜）、街机驾驶/手刹漂移、上下车、
 行人、0–5 星通缉与警车追捕、雷达小地图，地图可用内置程序化街区或 **LDtk** 关卡。
 
@@ -13,7 +17,9 @@
 godot --path /workspace/gta-demo/game          # 编辑器: godot -e --path ...
 # 本机（box）已安装: ~/.local/bin/godot (4.3.stable)  ~/.local/bin/godot-4.4 (4.4.1)
 ```
-- 默认地图：**GTA 6 罪城浓缩版** `res://levels/vice_city.ldtk`（ViceCityMini 80×80，Jason 主控 + Lucia 同伴，
+- 启动场景：`scenes/title.tscn`（主菜单：点击/任意键开始 → 继续游戏（有存档时）/ 新游戏（覆盖前确认）/ 按键说明 / 设置；
+  首次点击同时解锁 Web 音频）。主菜单背后实例化 `scenes/main.tscn`（游戏世界），测试与截图直接用 main.tscn。
+- 默认地图：米拉索湾 `res://levels/vice_city.ldtk`（内部文件名保留；80×80，Cole（内部 id `jason`）主控 + Nina（`lucia`）同伴，
   8 个地面主线任务，见 §10）。
 - 设计地图 *Harbor West*：在 `scenes/main.tscn` 的根节点 Inspector 把 `Ldtk Map Path` 设为
   `res://levels/harbor_west.ldtk`（带 GTA 6 M1 换皮任务 `gta6_m1`）；设为空 = 内置程序化测试街区。
@@ -33,16 +39,22 @@ godot --path /workspace/gta-demo/game          # 编辑器: godot -e --path ...
 | 1 2 3 4 5 | 拳头 / 手枪 / 冲锋枪 / 霰弹枪 / 手雷（Ammu-Nation 菜单打开时 = 购买对应项） | 同左 |
 | 鼠标滚轮 / Tab | 上一把 / 下一把武器（跳过未拥有或没子弹的） | 同左 |
 | F6 | 展开 / 折叠左上角按键帮助 | 同左 |
-| C | 切换 Jason / Lucia（两人都步行，或同车） | 同左 |
+| C | 切换 Cole / Nina（两人都步行，或同车） | 同左 |
 | Enter | 跳过剧情卡 / 任务失败后重试 | 同左 |
-| R | 重置（重新加载场景） | 同左 |
-| F1 / F2 / F3 / F4 / F5 | 调试：任务菜单（1–9 直接开任务）/ 完成当前目标 / 传送到导航目标 / Lucia 囚服 / 重置进度 | 同左 |
+| Shift | 奔跑（96 px/s，无体力） | — |
+| Esc / P | 暂停菜单（继续 / 重开任务 / 放弃任务 / 卡住脱困 / 设置 / 按键说明 / 重新载入 / 返回标题） | 同左 |
+| F7 | 性能面板（FPS / 帧时 / DrawCall / 粒子 / 车·人 / 音频声部；也可 `?perf=1` 或暂停菜单开关） | 同左 |
+| R / F1–F5 | **仅调试构建**（`OS.is_debug_build()`、`--debug-menu`、Web `?debug=1`）：R 重新载入，F1 任务菜单 / F2 完成目标 / F3 传送导航点 / F4 囚服 / F5 重置进度；正式包中无效（“重新载入”在暂停菜单里，有星或任务中禁用） | 同左 |
+
+**手机触屏**（自动检测触屏 / 移动端 Web，设置里可 自动 / 开 / 关）：左下浮动摇杆（步行 360°、推满奔跑；驾驶时为转向辅助：
+摇杆方向 = 目标车头方向，背后则倒车），右下 开火 / 上下车 / 手刹 / 切枪 / 换人，顶部中间暂停键；触屏模式下雷达与头像移到左上、
+按键帮助隐藏、车速上移，枪店菜单可点选。横竖屏均可（`stretch/aspect = expand`）。触屏激活时鼠标左键不再绑定开火（避免模拟点击误开枪）。
 
 HUD（设计 04 §6.3）：左上生命条 / 车况条 + 按键帮助（开局 12 s 后自动折叠为一行“F6 按键帮助”，
 剧情卡 / 金库浮层打开时隐藏，中央提示会挡到时临时折叠）；右上 5 颗通缉星（逃脱中闪烁）、金钱，其下是武器框
 （像素图标 + 武器名 + 弹药，拳头显示“无限”，5 个槽位指示点；剧情卡打开时隐藏）；Ammu-Nation 菜单在右侧；
 左下 64×64 雷达（1 px = 8 世界 px，红蓝闪烁的是追捕警车）；右下 KM/H（`use_mph` 切 MPH）+ 车名弹出；
-底部中间交互提示；中央通知 / BUSTED / WASTED。
+底部中间交互提示；中央通知；死亡 / 被捕演出为 `LIGHTS OUT` / `CUFFED` 横幅（原创改名，美术 v1.3 横幅）。
 
 ## 3. 目录结构
 
@@ -72,7 +84,7 @@ game/
 │  └─ vfx/      explosion_fx.gd
 ├─ assets/                  美术交付副本（tools/sync_art_assets.sh 从 ../assets 同步）
 ├─ levels/harbor_west.ldtk  由设计 ASCII 地图生成的 80×80 LDtk 关卡
-├─ fonts/gta_ui_font.otf    Fusion Pixel 12px 中文子集（OFL）
+├─ fonts/ui_pixel_font.otf   Fusion Pixel 12px 中文子集（OFL）
 ├─ tests/  run_tests.sh  lint_warnings.sh  smoke_test.gd  capture_previews.gd
 ├─ tools/  ascii_to_ldtk.py  ldtk_writer.py  make_ui_font.py  sync_art_assets.sh
 └─ previews/                xvfb 实机截图
@@ -151,22 +163,24 @@ game/
 # 1) 安装导出模板（编辑器: Editor > Manage Export Templates，或手动解压到）
 #    ~/.local/share/godot/export_templates/4.3.stable/
 # 2) 导出
-godot --headless --path . --export-release "Linux"           export/linux/gta_demo.x86_64
-godot --headless --path . --export-release "Windows Desktop" export/windows/gta_demo.exe
+godot --headless --path . --export-release "Linux"           export/linux/pink_siren.x86_64
+godot --headless --path . --export-release "Windows Desktop" export/windows/pink_siren.exe
 godot --headless --path . --export-release "Web"             export/web/index.html
 ```
 Web 预设使用 GL Compatibility（WebGL 2），关闭线程支持（无需 COOP/COEP 头，可直接放静态服务器）；
 预设已包含 `levels/*.ldtk`、`data/*.json`、`data/missions/*.json`、`assets/*.json`（非资源文件需 include_filter），
-排除 tests/tools/previews。任务列表在运行时用 `DirAccess` 读取 `res://data/missions/`（pck 内可列目录）；进度存到
-`user://gta6_progress.json`（Windows：`%APPDATA%/Godot/app_userdata/<项目名>/`）。所有路径均为 `res://` / `user://`。
-本机未安装导出模板，因此导出步骤未在 box 上实测。
+排除 tests/tools/previews。任务列表在运行时用 `DirAccess` 读取 `res://data/missions/`（pck 内可列目录）；存档 v2 存到
+`user://pink_siren_save.json`、设置存 `user://settings.json`（`config/use_custom_user_dir` → 桌面端目录名 `pink_siren`；Web 端在 IndexedDB）。
+找不到新存档时会一次性读取改名前的内部测试存档（`gta6_save_v2.json` → `gta6_progress.json`，缺字段补默认值）。
+Web 单线程导出已在 box 上实测（见 §14）。
 
 ## 8. 自测
 
 ```bash
 tests/run_tests.sh                       # 4.3：导入 → 严格 lint（全部警告视为错误）→ 无头启动 600 帧 → 冒烟测试
 tests/run_tests.sh ~/.local/bin/godot-4.4
-godot --headless --path . -s res://tests/smoke_test.gd      # 仅冒烟（262 项）
+godot --headless --path . -s res://tests/smoke_test.gd      # 仅冒烟（339 项）
+SMOKE_ONLY_P0=1 godot --headless --path . -s res://tests/smoke_test.gd   # 只跑 [15]–[17] P0 / 触屏 / 主菜单（77 项）
 xvfb-run -a godot --path . --rendering-driver opengl3 -s res://tests/capture_previews.gd   # 截图到 previews/
 ```
 冒烟测试覆盖：脚本编译、5 种车切片规格、美术条带/碰撞/警灯/回退、LDtk 解析（IntGrid、pivot、EntityRef）、
@@ -249,3 +263,39 @@ F6 折叠帮助、剧情卡时隐藏帮助与武器框）。
 - **M4 交车后残血车自燃波及玩家**：`VehicleController.secure_after_delivery()`（燃烧→黑烟、HP 抬到 12 %、清掉起火倒计时，
   4 s 免伤）；M4 `s4` 完成时执行新动作 `secure_vehicle`（`tools/make_missions.py` 已同步），`MissionManager._cleanup(success)`
   对所有保留下来的任务车也会执行，链式测试验证燃烧状态交车后不爆炸、不伤人。
+
+## 14. P0 体验优化 + 手机触屏 + 原创 IP 改名（`docs/design/gta6/05` / `06`）
+
+**Batch A（菜单 / 暂停 / 线上安全）**：主菜单（`TitleScreen`）、暂停菜单（`PauseMenu`，Esc / P / 触屏键；窗口或标签页失焦自动暂停并存档）、
+设置（主音量 20 % 步进 / 静音 / 震屏 / 触屏模式 / 性能面板，存 `user://settings.json`）、调试键只在调试构建生效、R 键不再能“免费洗星”
+（正式包 R 无效；重新载入在暂停菜单且需确认，有星或任务中禁用）、F7 性能面板（`PerfPanel`，每秒刷新 4 次）。
+
+**Batch B（手感）**：`AudioManager`（Master→Music / SFX / UI 总线，12 声部池 + 优先级（武器 > 爆炸 > 警笛 > 撞车 > 其他），320 px 外不播，
+Web 首次点击解锁），`tools/gen_sfx.py` 程序化合成 25 个原创音效（`assets/audio/sfx/*.wav`，22.05 kHz 单声道，共约 684 KB，见 `assets/audio/LICENSES.md`），
+引擎循环音高随车速 0.8→1.6；`Juice`：枪口火光 / 曳光 / 弹壳（≤30）/ 命中火花 / 白闪 / 击退 / 震屏，漂移烟（≤32），撞车火花与音效，喇叭；
+`TimeFX` 顿帧（击杀 50 ms、重撞 60 ms、爆炸 80 ms、撞人 40 ms，0.3 s 内只取一次）；受击暗角 + 来向弧线 + 低血心跳；Shift 奔跑。
+
+**Batch C（规则 / 导航 / 存档）**：`shots_fired` 3 s 节流；0★ 目击修复（步行警察 256 px / 警车 320 px 且视线通）；
+瞄准优先级 敌人 > 警察（≥1★）> 平民；行人可被击倒（HP 40，50 % 掉 $5–30，枪声 200 px / 爆炸 320 px 内惊逃 6 s）；
+死亡医疗费 clamp(10 %, min(现金,100), 1000)、保留枪、护甲清零、医院复活 2 s 无敌；被捕保释金 clamp(5 %, min(现金,200), 500)、没收枪械，
+需要枪的任务开局补手枪 + 34 发；死亡 / 被捕演出：0.3 倍慢动作 1.5 s（真实时间）→ 去色 → 横幅 → 0.5 s 黑屏 → 复活 → 淡入；
+目标箭头（屏外贴边 12 px + 距离 “120m / 1.2km”，屏内 ▼，30 m 内不显示距离）；雷达 GPS（`CityMap.find_road_path` A*，每 0.5 s 或偏离 2 格重算，
+1 px 黄线）；存档 v2（缺字段补默认、兼容 v1、1 s 防抖，购买 / 拾取 / 任务结算 / 惩罚 / 暂停 / 失焦时保存）。
+
+**原创 IP 改名（06）**：标题《粉红警笛》PINK SIREN、`config/name`、描述、图标（美术提供）、导出文件名、存档路径、字体文件名
+`fonts/ui_pixel_font.otf`；9 个任务 JSON 由 `tools/make_missions.py` 重新生成（`source` = `设计 06 · <id>`），`story_cards.json` 整体替换，
+脚本显示名（Cole / Nina / Rocco / Tito / Dusty …，兜底“同伙”）、热铅枪械、金盾国民银行、阳光带、海鸥翼集装箱标；
+LDtk 描述经 `docs/design-notes/gen_vice_city_map.py` → `vice_city_entities.json` → `tools/vice_ascii_to_ldtk.py` 重生成。
+美术 v1.3：主菜单 2 帧闪烁 Logo `ui/title_logo_pink_siren_anim.png`、LIGHTS OUT / CUFFED 横幅、喷漆铺雷达图标 `props/signs/sign_flash_coat_radar.png`。
+
+新增冒烟 [15]–[17]（77 项）；新增预览 19–27（暂停 + 性能面板、开火特效、行人掉钱、贴边箭头 + GPS、受击暗角、LIGHTS OUT、CUFFED、
+触屏横屏 / 竖屏、主菜单）。
+
+**自测与工具备注**
+- `tests/run_tests.sh`：Godot 4.3 首次重新导入**改动过的**项目字体时会刷一批 `Parameter "fd" is null`，第二遍导入是干净的。
+  所以第一遍导入报错时脚本会自动再导入一次，然后只检查第二遍的日志。
+- `tools/make_ui_font.py` 会扫描全部脚本、JSON 和 LDtk 文本，并报告缺字数（当前 720 字、0 缺字）。字体内容不变时不会重写文件，避免无谓地重新导入。
+- 音效：A2 的 16 个核心 SFX 加上循环音和提示音，共 25 个 WAV（约 684 KB，≤1.5 MB），全部由 `tools/gen_sfx.py` 原创合成。
+  这里没有使用 Kenney 等外部素材，许可见 `assets/audio/LICENSES.md`。
+- Web 导出（4.3，单线程 `thread_support=false`）：`godot --headless --path . --export-release "Web" /tmp/gta-web-export/index.html`，
+  主要体积是 `index.wasm` ≈ 35.4 MB（引擎）和 `index.pck` ≈ 2.2 MB（游戏数据）。

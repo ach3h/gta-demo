@@ -52,6 +52,7 @@ var blocker_dist: float = INF
 var blocked_time: float = 0.0
 var stuck_time: float = 0.0
 var honk_count: int = 0
+var scared_time: float = 0.0
 var target_speed: float = 0.0
 var lost: bool = false
 var is_released: bool = false
@@ -133,11 +134,17 @@ func choose_next(prev: String, cur: String) -> String:
 
 
 func _speed_limit(id: String) -> float:
+	var boost := 1.6 if scared_time > 0.0 else 1.0
 	if not _valid(id):
-		return cruise_speed
+		return cruise_speed * boost
 	var f: Dictionary = city.road_graph[id].get("fields", {})
 	var lim := float(f.get("speed_limit", 0))
-	return minf(cruise_speed, lim * 0.75) if lim > 0.0 else cruise_speed
+	return (minf(cruise_speed, lim * 0.75) if lim > 0.0 else cruise_speed) * boost
+
+
+func scare(seconds: float = 5.0) -> void:
+	## Shot at (gta6/05 D1): floor it for a few seconds (speed limit x1.6).
+	scared_time = maxf(scared_time, seconds)
 
 
 # ---------------------------------------------------------------- driving
@@ -151,6 +158,7 @@ func _physics_process(delta: float) -> void:
 		vehicle.set_ai_input(0.0, 0.0, true)
 		return
 	_honk_cooldown = maxf(0.0, _honk_cooldown - delta)
+	scared_time = maxf(0.0, scared_time - delta)
 	_update_honk_label(delta)
 	_sense_timer -= delta
 	if _sense_timer <= 0.0:
@@ -390,6 +398,8 @@ func honk() -> void:
 	honk_count += 1
 	_honk_cooldown = 2.0
 	honked.emit(vehicle)
+	if vehicle:
+		AudioManager.play(get_tree(), "horn", vehicle.global_position, AudioManager.PRIO_OTHER, 1.15)
 	if _honk_label == null and vehicle and vehicle.is_inside_tree():
 		_honk_label = Label.new()
 		_honk_label.name = "Horn"

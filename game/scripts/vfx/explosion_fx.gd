@@ -13,6 +13,10 @@ var _fps: float = 12.0
 
 func _ready() -> void:
 	z_index = 8
+	# gta6/05 A2 / D1 / J2: boom, pedestrians within 320 px flee, 80 ms hit-stop
+	AudioManager.play(get_tree(), "explosion", global_position, AudioManager.PRIO_EXPLOSION)
+	PedestrianAI.panic_around(get_tree(), global_position, PedestrianAI.EXPLOSION_RADIUS)
+	TimeFX.hit(get_tree(), 80)
 	var entry := ArtLibrary.manifest_entry(SHEET_ID) if ArtLibrary.enabled else {}
 	var path := String(entry.get("path", ""))
 	if path != "" and ResourceLoader.exists(path):

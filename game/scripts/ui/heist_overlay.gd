@@ -176,7 +176,7 @@ func _draw() -> void:
 	# vault frame
 	draw_rect(Rect2(40, 44, vp.x - 80, vp.y - 88), GBAPalette.NIGHT)
 	draw_rect(Rect2(40, 44, vp.x - 80, vp.y - 88), GBAPalette.STEEL, false, 1.0)
-	_t(Vector2(48, 62), "Sinfrontera 国民银行 · " + PHASE_NAMES[mini(phase, 5)], GBAPalette.YELLOW)
+	_t(Vector2(48, 62), "金盾国民银行 · " + PHASE_NAMES[mini(phase, 5)], GBAPalette.YELLOW)
 	# police timer (216, 24)
 	var tl := time_left()
 	var col := GBAPalette.TEAL
@@ -200,7 +200,7 @@ func _draw() -> void:
 				draw_rect(Rect2(r.position.x + (windows[i] - 0.0625) * r.size.x, r.position.y, 0.125 * r.size.x, r.size.y), wc)
 			draw_rect(Rect2(r.position.x + needle * r.size.x - 1, r.position.y - 3, 2, r.size.y + 6), GBAPalette.YELLOW)
 		Phase.B2:
-			_t(Vector2(60, 100), "Nicole：照这个顺序拨", GBAPalette.WHITE)
+			_t(Vector2(60, 100), "Hana：照这个顺序拨", GBAPalette.WHITE)
 			for i in sequence.size():
 				var c := GBAPalette.LIME if i < seq_index else GBAPalette.WHITE
 				draw_rect(Rect2(cx - 70 + i * 36, 116, 28, 28), GBAPalette.SLATE)

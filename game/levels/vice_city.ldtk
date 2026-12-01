@@ -842,7 +842,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Raul \u89c4\u5212\u5ba4\uff08Planning Room\uff09 \u5165\u53e3",
+         "__value": "Rocco \u7684\u4f5c\u6218\u5ba4 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -892,7 +892,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Jack of Hearts \u8131\u8863\u821e\u4ff1\u4e50\u90e8 \u5165\u53e3",
+         "__value": "\u4e1d\u7ed2\u738b\u724c\u4ff1\u4e50\u90e8 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -942,7 +942,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Sinfrontera National Bank \u5165\u53e3",
+         "__value": "\u91d1\u76fe\u56fd\u6c11\u94f6\u884c \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -992,7 +992,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Y Hotel \u5165\u53e3",
+         "__value": "\u7fe0\u9e1f\u9152\u5e97 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1042,7 +1042,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Fleeca #1\uff08Crosstown \u5206\u884c\uff09 \u5165\u53e3",
+         "__value": "\u9633\u5149\u5e26\u50a8\u84c4 #1\uff08\u4e1d\u7ed2\u5341\u5b57\u5206\u884c\uff09 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1092,7 +1092,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Fleeca #2\uff08Rockridge \u5206\u884c\uff09 \u5165\u53e3",
+         "__value": "\u9633\u5149\u5e26\u50a8\u84c4 #2\uff08\u9875\u5ca9\u5761\u5206\u884c\uff09 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1142,7 +1142,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Fleeca #3\uff08Ocean Beach \u5206\u884c\uff09 \u5165\u53e3",
+         "__value": "\u9633\u5149\u5e26\u50a8\u84c4 #3\uff08\u7c89\u5f69\u4e00\u82f1\u91cc\u5206\u884c\uff09 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1192,7 +1192,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "\u5feb\u55b7\u8f66\u574a\u00b7\u897f\uff08\u5927\u9646 Balsero\uff09 \u5165\u53e3",
+         "__value": "\u95ea\u8272\u55b7\u6f06\u94fa\u00b7\u897f\uff08\u8292\u679c\u8857\u533a\uff09 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1242,7 +1242,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "\u5feb\u55b7\u8f66\u574a\u00b7\u4e1c\uff08Washington Beach\uff09 \u5165\u53e3",
+         "__value": "\u95ea\u8272\u55b7\u6f06\u94fa\u00b7\u4e1c\uff08\u6551\u751f\u5854\u6ee9\uff09 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1292,7 +1292,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Bayside \u5c4b\u9876\u9152\u5427 \u5165\u53e3",
+         "__value": "\u9876\u5c42\u7532\u677f\u9152\u5427 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1342,7 +1342,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Big House Storage \u4ed3\u50a8 \u5165\u53e3",
+         "__value": "\u4fdd\u9669\u7bb1\u81ea\u52a9\u4ed3 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1392,7 +1392,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Boobie \u63d0\u4f9b\u7684\u516c\u5bd3\uff08\u5b89\u5168\u5c4b\uff09 \u5165\u53e3",
+         "__value": "Bishop \u7684\u843d\u811a\u5c4b\uff08\u5b89\u5168\u5c4b\uff09 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1442,7 +1442,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "VCPD \u8b66\u5c40 \u5165\u53e3",
+         "__value": "MBPD \u5206\u5c40 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1492,7 +1492,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "VCPD \u6263\u62bc\u573a\u5c97\u4ead \u5165\u53e3",
+         "__value": "MBPD \u6263\u62bc\u573a\u5c97\u4ead \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1542,7 +1542,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Vice City Hospital \u5165\u53e3",
+         "__value": "\u5723\u79d1\u5947\u7eb3\u533b\u9662 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1592,7 +1592,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Leonida Auto World\uff08Randy \u8f66\u884c\uff09 \u5165\u53e3",
+         "__value": "\u9c81\u91cc\u514b\u8f66\u5bab\uff08Rurik \u7684\u8f66\u884c\uff09 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1642,7 +1642,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Venture Apartments \u5165\u53e3",
+         "__value": "\u68d5\u53f6\u516c\u5bd3 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1692,7 +1692,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "\u6e2f\u53e3\u4ed3\u5e93\uff08\u590d\u7528 Harbor West \u8001\u7801\u5934\u4ed3\u5e93\uff09 \u5165\u53e3",
+         "__value": "\u9e48\u9e55\u6e2f 7 \u53f7\u4ed3 \u5165\u53e3",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1742,7 +1742,7 @@
         {
          "__identifier": "use",
          "__type": "String",
-         "__value": "M6/M10 \u51fa\u8f66\uff08Karim \u7684 van\uff09",
+         "__value": "M6/M10 \u51fa\u8f66\uff08Kip \u7684 van\uff09",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1784,7 +1784,7 @@
         {
          "__identifier": "name",
          "__type": "String",
-         "__value": "VCPD \u6263\u62bc\u573a\u9662\u5b50",
+         "__value": "MBPD \u6263\u62bc\u573a\u9662\u5b50",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -1984,7 +1984,7 @@
         {
          "__identifier": "name",
          "__type": "String",
-         "__value": "\u5feb\u55b7\u00b7\u897f\u505c\u8f66\u576a",
+         "__value": "\u95ea\u8272\u00b7\u897f\u505c\u8f66\u576a",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -2034,7 +2034,7 @@
         {
          "__identifier": "name",
          "__type": "String",
-         "__value": "\u5feb\u55b7\u00b7\u4e1c\u505c\u8f66\u576a",
+         "__value": "\u95ea\u8272\u00b7\u4e1c\u505c\u8f66\u576a",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -2084,7 +2084,7 @@
         {
          "__identifier": "name",
          "__type": "String",
-         "__value": "Venture \u505c\u8f66\u573a",
+         "__value": "\u68d5\u53f6\u516c\u5bd3\u505c\u8f66\u573a",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -2234,7 +2234,7 @@
         {
          "__identifier": "name",
          "__type": "String",
-         "__value": "Waxman Island \u505c\u8f66\u573a\uff08\u5317\u5824\u9053\u6e7e\u4e2d\u5c0f\u5c9b\uff09",
+         "__value": "\u6d77\u9e25\u7901\u505c\u8f66\u573a\uff08\u5317\u5824\u9053\u6e7e\u4e2d\u5c0f\u5c9b\uff09",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -2284,7 +2284,7 @@
         {
          "__identifier": "name",
          "__type": "String",
-         "__value": "Rialto Islands \u505c\u8f66\u573a\uff08\u5357\u5824\u9053\u6e7e\u4e2d\u5c0f\u5c9b\uff09",
+         "__value": "\u82cd\u9e6d\u5c9b\u505c\u8f66\u573a\uff08\u5357\u5824\u9053\u6e7e\u4e2d\u5c0f\u5c9b\uff09",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -2334,7 +2334,7 @@
         {
          "__identifier": "name",
          "__type": "String",
-         "__value": "Port VC \u7801\u5934\u4f5c\u4e1a\u533a",
+         "__value": "\u9e48\u9e55\u6e2f\u7801\u5934\u4f5c\u4e1a\u533a",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -2384,7 +2384,7 @@
         {
          "__identifier": "name",
          "__type": "String",
-         "__value": "VCPD \u8b66\u5c40\u95e8\u524d\u505c\u8f66\u573a",
+         "__value": "MBPD \u5206\u5c40\u95e8\u524d\u505c\u8f66\u573a",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -2792,7 +2792,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "MissionTrigger\uff1aM8\uff08Boobie / Dre'Quan \u7ebf\uff09",
+         "__value": "MissionTrigger\uff1aM8\uff08Bishop / Ty \u7ebf\uff09",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -2942,7 +2942,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "MissionTrigger\uff1aM4\uff08Randy \u8f66\u884c\u95e8\u524d\u4eba\u884c\u9053\uff09",
+         "__value": "MissionTrigger\uff1aM4\uff08Rurik \u8f66\u5bab\u95e8\u524d\u4eba\u884c\u9053\uff09",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -3142,7 +3142,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "M4 \u76ee\u6807\u8f66 muscle\uff08Schafter \u66ff\u8eab\uff09\uff0cangle 90",
+         "__value": "M4 \u76ee\u6807\u8f66 muscle\uff08\u9ed1\u8272\u8c6a\u534e\u8f7f\u8f66\u66ff\u8eab\uff09\uff0cangle 90",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -3192,7 +3192,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "Karim \u7684 van\uff08M6\uff09\uff0cangle 0",
+         "__value": "Kip \u7684 van\uff08M6\uff09\uff0cangle 0",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -3292,7 +3292,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "M10 Felipe \u9003\u8dd1\u8f66 van\uff0cangle 90",
+         "__value": "M10 Tito \u9003\u8dd1\u8f66 van\uff0cangle 90",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []
@@ -3492,7 +3492,7 @@
         {
          "__identifier": "desc",
          "__type": "String",
-         "__value": "M8 \u88ab\u538b\u5236\u7684 Lucia\uff08\u63a5\u5e94\u70b9\uff09",
+         "__value": "M8 \u88ab\u538b\u5236\u7684 Nina\uff08\u63a5\u5e94\u70b9\uff09",
          "__tile": null,
          "defUid": 0,
          "realEditorValues": []

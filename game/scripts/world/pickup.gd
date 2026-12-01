@@ -13,6 +13,8 @@ const COLORS := {"pistol": GBAPalette.SILVER, "smg": GBAPalette.STEEL, "shotgun"
 @export var kind: String = "cash"
 @export var amount: int = 100
 @export var respawn_sec: float = 60.0
+## Dropped cash (pedestrians, gta6/05 D1): frees itself once collected, never respawns.
+@export var one_shot: bool = false
 
 var available: bool = true
 var _timer: float = 0.0
@@ -61,7 +63,13 @@ func apply_to(p: PlayerController) -> bool:
 	available = false
 	visible = false
 	_timer = respawn_sec
+	AudioManager.play(get_tree(), "cash" if kind == "cash" else "pickup", global_position)
 	collected.emit(kind, amount)
+	var gw := get_tree().get_first_node_in_group(GameWorld.GROUP)
+	if gw:
+		gw.call("request_save")
+	if one_shot:
+		queue_free()
 	return true
 
 

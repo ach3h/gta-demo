@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-GTA-美术 · GTA 6 / Vice City · Ocean Beach 资产生成器（色板 v1.1，逻辑分辨率 480x270）
+GTA-美术 · 《粉红警笛》PINK SIREN · 米拉索湾 / 粉彩一英里（Pastel Mile）资产生成器（色板 v1.1，逻辑分辨率 480x270）
 ==============================================================================
 * 复用 generate_assets.py 的绘制/堆叠/描边/文字工具，并把色板就地扩展为 v1.1（40 色）：
   索引 0–31 与 gta_gba_32.hex 完全一致（向后兼容），新增 32–39 共 8 色（迈阿密洋红霓虹 / 青绿 / 粉彩）。
@@ -25,6 +25,8 @@ import generate_assets as G  # noqa: E402
 from PIL import Image  # noqa: E402
 
 ROOT = G.ROOT
+# 原创 IP 去敏（06_original_ip_rename.md §7.1 L2）：manifest project 名
+PROJECT_NAME = getattr(G, "PROJECT_NAME", "Pink Siren · Art")
 NEAREST = Image.NEAREST
 
 # ---------------------------------------------------------------------------
@@ -171,7 +173,7 @@ def _lucia_head(s, earrings=True):
     rect(s, 6, 6, 9, 9, "brown")
     put(s, 7, 6, "brick"); put(s, 6, 7, "brick"); put(s, 8, 7, "brick")   # 发丝高光（西北）
     put(s, 9, 9, "night")
-    # 马尾：后脑向 -X 拖出 3 px（2px 粗 → 1px 尾尖），与 Jason 帽檐区分
+    # 马尾：后脑向 -X 拖出 3 px（2px 粗 → 1px 尾尖），与 Cole 帽檐区分
     rect(s, 4, 7, 5, 8, "brown"); put(s, 5, 7, "brick"); put(s, 3, 8, "brown"); put(s, 3, 7, "night")
     put(s, 4, 8, "night")
     put(s, 10, 7, "tan"); put(s, 10, 8, "brick")
@@ -761,7 +763,84 @@ def build_art_deco_cream():
     return L
 
 
+# ---- 原创 IP 去敏（06_original_ip_rename.md §2.2 / §7.1）：招牌图形工具 ----
+MINI_FONT = {  # 3x5 像素字（招牌 / 门楣用），'#' = 笔画
+    "A": ["###", "#.#", "###", "#.#", "#.#"], "B": ["##.", "#.#", "##.", "#.#", "##."],
+    "C": ["###", "#..", "#..", "#..", "###"], "D": ["##.", "#.#", "#.#", "#.#", "##."],
+    "E": ["###", "#..", "##.", "#..", "###"], "F": ["###", "#..", "##.", "#..", "#.."],
+    "G": ["###", "#..", "#.#", "#.#", "###"], "H": ["#.#", "#.#", "###", "#.#", "#.#"],
+    "I": ["###", ".#.", ".#.", ".#.", "###"], "K": ["#.#", "#.#", "##.", "#.#", "#.#"],
+    "L": ["#..", "#..", "#..", "#..", "###"], "M": ["#...#", "##.##", "#.#.#", "#...#", "#...#"],
+    "N": ["#..#", "##.#", "#.##", "#..#", "#..#"], "O": ["###", "#.#", "#.#", "#.#", "###"],
+    "P": ["###", "#.#", "###", "#..", "#.."], "R": ["##.", "#.#", "##.", "#.#", "#.#"],
+    "S": ["###", "#..", "###", "..#", "###"], "T": ["###", ".#.", ".#.", ".#.", ".#."],
+    "U": ["#.#", "#.#", "#.#", "#.#", "###"], "V": ["#.#", "#.#", "#.#", "#.#", ".#."],
+    "W": ["#...#", "#...#", "#.#.#", "##.##", "#...#"], "Y": ["#.#", "#.#", ".#.", ".#.", ".#."],
+    "X": ["#.#", "#.#", ".#.", "#.#", "#.#"], "Z": ["###", "..#", ".#.", "#..", "###"],
+    ".": ["...", "...", "...", "...", ".#."], "-": ["...", "...", "###", "...", "..."],
+    " ": ["...", "...", "...", "...", "..."], "'": [".#.", ".#.", "...", "...", "..."],
+    "7": ["###", "..#", ".#.", ".#.", ".#."], "Q": ["###", "#.#", "#.#", "###", "..#"],
+    "J": ["..#", "..#", "..#", "#.#", "###"],
+}
+
+
+def mini_text_pts(s, x0, y0, gap=1):
+    """返回 3x5 像素字（M/N/W 为 4~5 宽）的像素集合（左上角 x0,y0）。"""
+    pts = set()
+    x = x0
+    for ch in s.upper():
+        g = MINI_FONT[ch]
+        for yy, row in enumerate(g):
+            for xx, c in enumerate(row):
+                if c == "#":
+                    pts.add((x + xx, y0 + yy))
+        x += len(g[0]) + gap
+    return pts
+
+
+def mini_text_w(s, gap=1):
+    return sum(len(MINI_FONT[ch][0]) for ch in s.upper()) + gap * (len(s) - 1)
+
+
+def bitmap_pts(rows, x0, y0, ch="#"):
+    return {(x0 + x, y0 + y) for y, r in enumerate(rows) for x, c in enumerate(r) if c in ch}
+
+
+ESCUDO_SHIELD = [  # O = ochre 描边，Y = yellow 金面，W = white 十字星
+    "OOOOOOO",
+    "OYYYYYO",
+    "OYYWYYO",
+    "OYWWWYO",
+    "OYYWYYO",
+    ".OYYYO.",
+    "..OYO..",
+    "...O...",
+]
+ACE_GLYPH = [  # 扑克 “A”（2px 粗笔画，9x11）
+    "...###...",
+    "..##.##..",
+    "..##.##..",
+    ".##...##.",
+    ".##...##.",
+    ".##...##.",
+    "#########",
+    "##.....##",
+    "##.....##",
+    "##.....##",
+    "##.....##",
+]
+ACE_CROWN = [  # 小皇冠（9x5），R = 红宝石
+    "#...#...#",
+    "##.###.##",
+    "#########",
+    "#R##R##R#",
+    "#########",
+]
+
+
 def build_sinfrontera_bank():
+    """Escudo National Bank（金盾国民银行）· 内部 ID sinfrontera_bank 保留（06 §0 L3）。
+    门楣：柱廊前悬挑 5 层石匾，南立面逐层写出 3x5 金字 `ESCUDO`；屋顶：直升机坪旁金色盾徽。"""
     W, H = 64, 48
     m = R(4, 6, 59, 41)
     body = R(7, 9, 56, 37)
@@ -769,6 +848,12 @@ def build_sinfrontera_bank():
     colS = set().union(*[R(x, 38, x + 1, 40) for x in cols_x])
     colN = set().union(*[R(x, 7, x + 1, 8) for x in cols_x])
     up = R(13, 13, 50, 34)
+    word = "ESCUDO"
+    tw_ = mini_text_w(word)                     # 23
+    px0 = 32 - (tw_ + 4) // 2                  # 石匾左缘
+    plaque = R(px0, 40, px0 + tw_ + 3, 41)      # 与额枋南缘齐平（y=41）
+    tx0 = px0 + 2
+    glyph = mini_text_pts(word, tx0, 0)
     L = []
     s = new(W, H); slab(s, grow(m, 2), "concrete", "asphalt_l"); L.append(s)             # 0 台阶 1
     s = new(W, H); slab(s, grow(m, 1), "silver", "concrete"); L.append(s)                # 1 台阶 2
@@ -784,12 +869,17 @@ def build_sinfrontera_bank():
         for (x, y) in colS | colN:
             c = "silver" if cap else ("white" if x % 6 == 2 else "silver")
             put(s, x, y, c)
-        if i in (8, 9):                                                                    # 金色门头
-            for (x, y) in R(26, 38, 37, 40):
-                put(s, x, y, "yellow" if i == 9 else "ochre")
-            if i == 9:
-                for x in range(26, 38):
-                    put(s, x, 40, "ochre")
+        if i == 7:                                                                         # 石匾底沿（赭金）
+            slab(s, plaque, "ochre", "ochre", light=False)
+        if 8 <= i <= 12:                                                                   # ESCUDO 金字石匾
+            row = 12 - i                                                                   # 第 12 层 = 字顶行
+            def face(f, t, x, y, row=row):
+                if f != "S":
+                    return "ochre"
+                if x in (px0, px0 + tw_ + 3):
+                    return "ochre"
+                return "yellow" if (x, row) in glyph else "navy"
+            slab(s, plaque, "navy" if i < 12 else "ochre", face, light=False)
         L.append(s)
     s = new(W, H); slab(s, m, "silver", "white"); L.append(s)                            # 13 额枋
     s = new(W, H); slab(s, m, "silver", lambda f, t, x, y: "yellow" if t % 4 else "ochre", light=False)
@@ -798,13 +888,16 @@ def build_sinfrontera_bank():
         s = new(W, H)
         slab(s, up, "steel", lambda f, t, x, y, i=i: "sky" if t % 5 == 0 else ("blue" if i == 17 else "navy"))
         L.append(s)
-    s = new(W, H); slab(s, up, "steel", "steel_l")                                       # 19 屋顶直升机坪
+    s = new(W, H); slab(s, up, "steel", "steel_l")                                       # 19 屋顶直升机坪 + 盾徽
     for (x, y) in ellipse_pts(31.5, 23.5, 8.5, 8.5):
         put(s, x, y, "ochre")
     for (x, y) in ellipse_pts(31.5, 23.5, 7.2, 7.2):
         put(s, x, y, "asphalt")
     for (x, y) in R(28, 19, 29, 28) | R(34, 19, 35, 28) | R(30, 23, 33, 24):
         put(s, x, y, "white")
+    for ch, col in (("O", "ochre"), ("Y", "yellow"), ("W", "white")):
+        for (x, y) in bitmap_pts(ESCUDO_SHIELD, 42, 15, ch):
+            put(s, x, y, col)
     for (x, y) in ((15, 15), (16, 15), (47, 32), (48, 32), (15, 32)):
         put(s, x, y, "red_l")                                                             # 屋顶航空障碍灯
     L.append(s)
@@ -812,10 +905,17 @@ def build_sinfrontera_bank():
 
 
 def build_jack_of_hearts():
+    """The Velvet Ace（丝绒王牌俱乐部）· 内部 ID jack_of_hearts 保留（06 §0 L3）。
+    屋顶招牌 = 霓虹扑克牌：洋红 “A”（描青色灯管）+ 金色小皇冠，青白跑马灯边框；无红心、无文字。"""
     W = H = 48
     m = chamfer(R(5, 5, 42, 42), 3)
     marquee = R(15, 43, 32, 45)
-    heart = heart_pts(23.5, 23.5, 11)
+    card = chamfer(R(14, 11, 33, 36), 2)
+    cp = perim(card)
+    ace = bitmap_pts(ACE_GLYPH, 19, 21)
+    ace_ring = {p for p in grow(ace) if p not in ace}
+    crown = bitmap_pts(ACE_CROWN, 19, 14)
+    jewels = bitmap_pts(ACE_CROWN, 19, 14, "R")
     L = []
     s = new(W, H); slab(s, grow(m), "night", "slate"); L.append(s)                       # 0
     for i in (1, 2):                                                                        # 1-2 入口
@@ -834,56 +934,74 @@ def build_jack_of_hearts():
         L.append(s)
     s = new(W, H); slab(s, m, "slate", lambda f, t, x, y: "pink_l" if t % 5 == 0 else "magenta", light=False)
     L.append(s)                                                                             # 10 顶部霓虹带
-    s = new(W, H); slab(s, m, None, "plum", ring_only=True)                               # 11 女儿墙 + 红心底座
-    slab(s, heart, "maroon", "maroon", light=False); L.append(s)
-    s = new(W, H); slab(s, heart, "red", "red", light=False); L.append(s)                 # 12 红心招牌侧面
-    s = new(W, H)                                                                           # 13 红心招牌顶面 + 霓虹描边
-    hp = perim(heart)
-    for (x, y) in heart:
-        c = "red_l"
-        if (x, y) in hp:
-            c = "pink_l" if (x + y) % 2 == 0 else "magenta"
+    s = new(W, H); slab(s, m, None, "plum", ring_only=True)                               # 11 女儿墙 + 牌座
+    slab(s, card, "ink", "night", light=False); L.append(s)
+    s = new(W, H); slab(s, card, "magenta_d", lambda f, t, x, y: "cyan" if t % 3 == 0 else "magenta_d", light=False)
+    L.append(s)                                                                             # 12 扑克牌招牌侧面（青色灯点）
+    s = new(W, H)                                                                           # 13 扑克牌顶面：A + 皇冠
+    for (x, y) in card:
+        if (x, y) in cp:
+            c = "cyan" if (x + y) % 2 == 0 else "white"                                   # 跑马灯边框
+        else:
+            c = "night"
         put(s, x, y, c)
-    for (x, y) in heart:
-        if (x, y) not in hp and (x - 19) ** 2 + (y - 19) ** 2 < 6:
-            put(s, x, y, "salmon")                                                        # 西北高光
+    for (x, y) in ace_ring:
+        if (x, y) in card and (x, y) not in cp:
+            put(s, x, y, "cyan")                                                          # 青色灯管描边
+    for (x, y) in ace:
+        put(s, x, y, "pink_l" if y <= 22 else "magenta")                                  # 洋红 A（顶端高光）
+    for (x, y) in crown:
+        put(s, x, y, "ochre" if y == 18 else "yellow")
+    for (x, y) in jewels:
+        put(s, x, y, "red_l")
     L.append(s)
     return L
 
 
 def build_fleeca_bank():
+    """Sunbelt Savings（阳光带储蓄）· 内部 ID fleeca_bank 保留（06 §0 L3）。
+    品牌色：珊瑚橙 salmon + 奶油白 sand_l；招牌带珊瑚/奶油条纹 + 落日圆点；屋顶奶油色招牌面板 + 半落日条纹图形。
+    不再使用任何绿色（玻璃改冷蓝）。"""
     W, H = 48, 32
     m = R(4, 4, 43, 25)
     portico = R(14, 26, 33, 29)
     pr = perim(portico)
+    sun = {(x, y) for (x, y) in ellipse_pts(23.5, 17.0, 8.0, 7.6) if y <= 16}
     L = []
     s = new(W, H); slab(s, grow(m), "slate", "asphalt"); slab(s, portico, "silver", "concrete"); L.append(s)  # 0
     for i in range(1, 5):                                                                   # 1-4 首层 + 玻璃门廊
         s = new(W, H)
-        slab(s, m, "silver", windows("white", "teal_d" if i < 3 else "mint", 5, (1, 2, 3)))
+        slab(s, m, "sand_l", windows("white", "navy" if i < 3 else "cyan", 5, (1, 2, 3)))
         for (x, y) in pr:
             if y == 26:
                 continue
             post = x in (14, 15, 32, 33) and y == 29
-            put(s, x, y, "silver" if post else ("teal" if i < 4 else "mint"))
+            put(s, x, y, "salmon" if post else ("sky" if i < 4 else "cyan"))
         L.append(s)
-    s = new(W, H); slab(s, m, "silver", "white"); slab(s, grow(portico, 0) | R(13, 26, 34, 30), "white", "silver")
-    L.append(s)                                                                             # 5 门廊顶
-    s = new(W, H); slab(s, m, "silver", lambda f, t, x, y: ("lime" if t % 6 == 0 else "green"), light=False)
-    rect(s, 20, 25, 27, 25, "white"); L.append(s)                                          # 6 绿色 Fleeca 招牌带
+    s = new(W, H); slab(s, m, "sand_l", "white"); slab(s, grow(portico, 0) | R(13, 26, 34, 30), "sand_l", "salmon")
+    L.append(s)                                                                             # 5 门廊顶（珊瑚边）
+    s = new(W, H); slab(s, m, "sand_l", lambda f, t, x, y: ("sand_l" if t % 6 == 0 else "salmon"), light=False)
+    rect(s, 18, 25, 29, 25, "orange"); rect(s, 22, 25, 25, 25, "yellow"); L.append(s)   # 6 珊瑚招牌带 + 落日点
     for i in range(7, 10):                                                                  # 7-9 二层
         s = new(W, H)
-        slab(s, m, "silver", windows("white", "teal_d" if i == 8 else "teal", 5, (2, 3)) if i in (8, 9)
+        slab(s, m, "sand_l", windows("white", "navy" if i == 8 else "sky", 5, (2, 3)) if i in (8, 9)
              else "white")
         L.append(s)
     for (x, y) in R(7, 13, 40, 16):
-        put(L[9], x, y, "green")
-    s = new(W, H); slab(s, m, None, "silver", ring_only=True)                             # 10 女儿墙 + 绿色条带屋顶
-    for (x, y) in R(5, 13, 42, 16):
-        put(s, x, y, "grass" if y == 13 else "green")
+        put(L[9], x, y, "salmon")
+    s = new(W, H); slab(s, m, None, "sand_l", ring_only=True)                             # 10 女儿墙 + 屋顶半落日招牌
+    for (x, y) in R(6, 8, 41, 18):
+        edge = x in (6, 41) or y in (8, 18)
+        put(s, x, y, "salmon" if edge else "sand_l")
+    for (x, y) in sun:
+        if y in (13, 15):
+            continue                                                                       # 80 年代落日切条
+        put(s, x, y, "yellow" if y <= 11 else ("orange" if y <= 14 else "red_l"))
+    for x in range(8, 40):
+        put(s, x, 17, "salmon")                                                          # 海平线
     L.append(s)
     s = new(W, H)                                                                           # 11 空调 + 天线
-    for (x0, y0) in ((8, 6), (34, 19)):
+    for (x0, y0) in ((8, 4), (34, 20)):
         rect(s, x0, y0, x0 + 4, y0 + 3, "silver"); put(s, x0 + 2, y0 + 1, "asphalt"); put(s, x0 + 2, y0 + 2, "asphalt")
     put(s, 39, 6, "white"); put(s, 39, 7, "red_l")
     L.append(s)
@@ -972,11 +1090,11 @@ BUILDINGS = [
     ("art_deco_cream", build_art_deco_cream, (48, 32), {"type": "rectangle", "size": [42, 23]},
      "ART DECO CREAM", "0 地基 → 1-3 临街橱窗/珊瑚边柱 → 4-5 珊瑚白条纹遮阳棚(外挑3→1px) → 6 珊瑚腰线 → 7-10 二楼 → 11 檐口 → 12-13 女儿墙/空调/山花"),
     ("sinfrontera_bank", build_sinfrontera_bank, (64, 48), {"type": "rectangle", "size": [56, 36]},
-     "SINFRONTERA BANK", "0-1 石材台阶 → 2-12 石柱廊+深蓝玻璃+金框大门 → 8-9 金色门头 → 13 额枋 → 14 金色檐口 → 15-18 退台玻璃 → 19 直升机坪 H"),
+     "ESCUDO NATL BANK", "Escudo National Bank 金盾国民银行：0-1 石材台阶 → 2-12 石柱廊+深蓝玻璃+金框大门 → 7-12 柱廊前悬挑石匾（南立面 3x5 金字 ESCUDO）→ 13 额枋 → 14 金色檐口 → 15-18 退台玻璃 → 19 直升机坪 H + 金色盾徽"),
     ("jack_of_hearts", build_jack_of_hearts, (48, 48), {"type": "polygon_chamfer", "rect": [38, 38], "chamfer": 3},
-     "JACK OF HEARTS", "0 地基 → 1-2 入口 → 3 洋红霓虹带+雨棚灯箱 → 4-9 深紫外墙竖肋 → 10 顶部霓虹 → 11-13 屋顶红心招牌(霓虹描边)"),
+     "THE VELVET ACE", "The Velvet Ace 丝绒王牌俱乐部：0 地基 → 1-2 入口 → 3 洋红霓虹带+雨棚灯箱 → 4-9 深紫外墙竖肋 → 10 顶部霓虹 → 11-13 屋顶霓虹扑克牌招牌（洋红 A 描青色灯管 + 金色小皇冠 + 青白跑马灯边框）"),
     ("fleeca_bank", build_fleeca_bank, (48, 32), {"type": "rectangle", "size": [40, 22]},
-     "FLEECA BANK", "0 地基 → 1-4 首层+青绿玻璃门廊 → 5 门廊顶 → 6 绿色招牌带 → 7-9 二层 → 10 绿色条带屋顶 → 11 空调/天线"),
+     "SUNBELT SAVINGS", "Sunbelt Savings 阳光带储蓄：0 地基 → 1-4 奶油白首层+冷蓝玻璃门廊（珊瑚门柱）→ 5 门廊顶 → 6 珊瑚橙/奶油白招牌带+落日点 → 7-9 二层 → 10 屋顶奶油招牌面板+半落日条纹 → 11 空调/天线"),
 ]
 PROPS = [
     ("palm_tree", build_palm, (32, 32), {"type": "circle", "radius": 2}, "PALM TREE",
@@ -1000,7 +1118,7 @@ def collision_for(key, size, col):
 
 
 # ---------------------------------------------------------------------------
-# 5. Vice Beach 瓦片集（16x16，8 列 x 3 行 = 24 块）
+# 5. 科奇纳岛海滩瓦片集（16x16，8 列 x 3 行 = 24 块）
 # ---------------------------------------------------------------------------
 TS = 16
 BEACH_TILES = [
@@ -1245,15 +1363,15 @@ def characters_preview(chars, portraits, beach):
     W = 1280
     H = 1540
     cv = new(W, H, C("night"))
-    text(cv, (32, 26), "GTA6 VICE CITY  CHARACTERS", "magenta", k=3)
+    text(cv, (32, 26), "PINK SIREN  CHARACTERS", "magenta", k=3)
     text(cv, (32, 66), "palette v1.1 (40)  logical 480x270  1px ink outline  NW key light", "silver", k=1)
     text(cv, (32, 80), "topdown 16x16 x4 frames facing +X  |  dialog portraits 48x48  |  nearest only", "concrete", k=1)
     # A. 顶视行走帧
     y = 104
     panel(cv, 20, y, W - 20, y + 520, "TOPDOWN 16x16 WALK  (x6)")
-    rows = [("JASON", "reverse cap / tank / cargo", chars["jason"]),
-            ("LUCIA", "ponytail / gold hoops / jeans", chars["lucia"]),
-            ("LUCIA PRISON", "orange jumpsuit / ankle tag", chars["lucia_prison"])]
+    rows = [("COLE", "reverse cap / tank / cargo", chars["jason"]),
+            ("NINA", "ponytail / gold hoops / jeans", chars["lucia"]),
+            ("NINA INMATE", "orange jumpsuit / ankle tag", chars["lucia_prison"])]
     K = 6
     for r, (name, desc, frames) in enumerate(rows):
         ry = y + 52 + r * 150
@@ -1289,7 +1407,7 @@ def characters_preview(chars, portraits, beach):
     # B. 对话头像
     y2 = y + 540
     panel(cv, 20, y2, W - 20, y2 + 330, "DIALOG PORTRAITS 48x48  (x4)")
-    plist = [("JASON", "jason_48"), ("LUCIA", "lucia_48"), ("LUCIA PRISON", "lucia_prison_48")]
+    plist = [("COLE", "jason_48"), ("NINA", "lucia_48"), ("NINA INMATE", "lucia_prison_48")]
     for i, (name, key) in enumerate(plist):
         bx = 40 + i * 300
         frame_box(cv, bx, y2 + 56, 192, 192)
@@ -1336,7 +1454,7 @@ def stack_cell(layers, angle, bg_tile, size, k, offset=(2, 3)):
 
 
 def build_scene(beach, road, stacks, chars, vehicles):
-    """480x270 Ocean Beach 海滨大道（Ocean Drive）整屏合景。"""
+    """480x270 粉彩一英里海滨大道整屏合景。"""
     W, H = 480, 270
     cv = new(W, H)
     cols = {}
@@ -1403,7 +1521,7 @@ def build_scene(beach, road, stacks, chars, vehicles):
 def ocean_beach_preview(stacks, beach, scene):
     W, H = 1280, 1920
     cv = new(W, H, C("night"))
-    text(cv, (32, 26), "GTA6 OCEAN BEACH  SPRITE STACKS", "teal", k=3)
+    text(cv, (32, 26), "PINK SIREN  PASTEL MILE STACKS", "teal", k=3)
     text(cv, (32, 66), "palette v1.1  layer_offset_y -1  horizontal strips  frame0 = bottom  NW key light", "silver", k=1)
     text(cv, (32, 80), "rot 0 / 35 / 225 deg  |  buildings x2  props x3  |  scene 480x270 x2", "concrete", k=1)
     items = BUILDINGS + PROPS
@@ -1427,14 +1545,14 @@ def ocean_beach_preview(stacks, beach, scene):
             rect(cv, bx, by + 224 - 18, bx + 193, by + 223, "ink")
             text(cv, (bx + 6, by + 211), f"ROT {a}", "white", k=1)
     ys = y0 + 4 * 300 + 4
-    panel(cv, 20, ys, W - 20, ys + 600, "OCEAN DRIVE  480x270 SCREEN  (x2)")
+    panel(cv, 20, ys, W - 20, ys + 600, "PASTEL MILE  480x270 SCREEN  (x2)")
     frame_box(cv, 40, ys + 44, 960, 540, "magenta")
     cv.alpha_composite(scale(scene, 2), (40, ys + 44))
     lx = 1024
-    legend = [("W -> E", "yellow"), ("art deco row", "pink_l"), ("ocean drive", "silver"),
+    legend = [("W -> E", "yellow"), ("art deco row", "pink_l"), ("shore drive", "silver"),
               ("promenade+palms", "sand_l"), ("boardwalk", "tan"), ("dry / wet sand", "sand"),
               ("surf foam", "white"), ("teal shallows", "teal"), ("deep sea", "sky"),
-              ("", "white"), ("ON SCREEN", "yellow"), ("jason + lucia", "white"), ("police / sports", "red_l"),
+              ("", "white"), ("ON SCREEN", "yellow"), ("cole + nina", "white"), ("police / sports", "red_l"),
               ("sedan", "sand"), ("neon magenta", "magenta"), ("neon teal", "teal"),
               ("", "white"), ("30x16.9 tiles", "concrete"), ("x4 = 1920x1080", "concrete")]
     for i, (s, c) in enumerate(legend):
@@ -1507,9 +1625,9 @@ def main():
     save(palette_png_v11(), "palettes/gta_gba_v1_1.png")
 
     assets = []
-    for key, desc in (("jason", "Jason Duval：棕短发 + 反戴深蓝棒球帽（帽檐朝 -X）、白背心、裸臂纹身点、卡其工装短裤"),
-                      ("lucia", "Lucia Caminos：深棕高马尾（向 -X 拖尾）、金色耳环点、白背心、浅蓝牛仔、白球鞋"),
-                      ("lucia_prison", "Lucia（序章）：深棕马尾、橙色囚服连体衣、右脚踝电子脚镣（黑灰环 + 红灯）")):
+    for key, desc in (("jason", "Cole Ryder（科尔·莱德）：棕短发 + 反戴深蓝棒球帽（帽檐朝 -X）、白背心、裸臂纹身点、卡其工装短裤"),
+                      ("lucia", "Nina Solís（妮娜·索利斯）：深棕高马尾（向 -X 拖尾）、金色耳环点、白背心、浅蓝牛仔、白球鞋"),
+                      ("lucia_prison", "Nina（囚服 / Inmate）：深棕马尾、橙色囚服连体衣、右脚踝电子脚镣（黑灰环 + 红灯）")):
         rel = save(sheet(A["chars"][key]), f"characters/{key}_topdown.png")
         assets.append({
             "id": f"{key}_topdown", "type": "animated_sprite", "set": "gta6", "path": res(rel), "file": rel,
@@ -1519,9 +1637,9 @@ def main():
             "default_facing": "+X", "pivot": [8, 8], "centered": True,
             "collision": {"shape": "CircleShape2D", "type": "circle", "radius": 4, "offset": [0, 0]},
         })
-    for key, desc in (("jason_48", "Jason 对话头像：反戴棒球帽、棕短寸、浅胡茬、白背心+银链、肩部纹身，迈阿密落日背景"),
-                      ("lucia_48", "Lucia 对话头像：深棕束发高马尾、小号金色圈耳环、白背心+金链，洋红/青绿霓虹夜景背景"),
-                      ("lucia_prison_48", "Lucia 囚服头像：深棕束发、橙色囚服 V 领 + 编号牌，冷灰监狱铁栏背景")):
+    for key, desc in (("jason_48", "Cole Ryder 对话头像：反戴棒球帽、棕短寸、浅胡茬、白背心+银链、肩部纹身，迈阿密落日背景"),
+                      ("lucia_48", "Nina Solís 对话头像：深棕束发高马尾、小号金色圈耳环、白背心+金链，洋红/青绿霓虹夜景背景"),
+                      ("lucia_prison_48", "Nina 囚服头像：深棕束发、橙色囚服 V 领 + 编号牌，冷灰监狱铁栏背景")):
         rel = save(A["portraits"][key], f"portraits/{key}.png")
         assets.append({
             "id": f"portrait_{key}", "type": "portrait", "set": "gta6", "path": res(rel), "file": rel,
@@ -1557,7 +1675,7 @@ def main():
     assert A["scene"].size == (480, 270)
 
     # 瓦片索引文档
-    lines = ["# Vice Beach 瓦片集索引（`tiles/vice_beach_tileset.png`）", "",
+    lines = ["# 科奇纳岛海滩（Isla Coquina）瓦片集索引（`tiles/vice_beach_tileset.png`，文件名为内部 ID）", "",
              "> 由 `scripts/generate_gta6_assets.py` 生成 · 色板 v1.1 · 128×48 px，16×16 瓦片，**8 列 × 3 行 = 24 块**，无边距无间隔。",
              "> Godot：TileSet → Atlas，Texture Region Size 16×16；IntGrid 对齐开发侧 `Collision`：`SAND(9)` / `BOARDWALK(10)` / `WATER(2)` / `SIDEWALK(5)`。", "",
              "| 索引 | 图集坐标 | 名称 | 说明 | IntGrid | 碰撞 |", "|---|---|---|---|---|---|"]
@@ -1567,9 +1685,9 @@ def main():
     lines += ["", "拼装规则（自西向东的标准海滨断面）：",
               "", "`promenade(_palm)` → `boardwalk_v` → `sand_dry`/`sand_shells`/`sand_footprints`/`sand_towel` → `sand_dry_wet_e` → `sand_wet` → `foam_e` → `shallow`/`shallow_ripple` → `shallow_deep_e` → `deep`/`deep_wave`。",
               "", "- 海岸线朝向：`foam_<dir>` 的 `<dir>` = 海所在方向；`foam_w/n/s` 由 `foam_e` 旋转得到，波形周期 16px，纵向四方连续。",
-              "- 木栈道：`boardwalk_h` 东西走向、`boardwalk_v` 南北走向；`boardwalk_corner_<两个连通方向>`，护木画在不连通的两侧；`boardwalk_cross` 为平台/十字口。木栈道外沿用 `BARRIER_LOW` 包边（见 01-map-leonida §4.3）。",
+              "- 木栈道：`boardwalk_h` 东西走向、`boardwalk_v` 南北走向；`boardwalk_corner_<两个连通方向>`，护木画在不连通的两侧；`boardwalk_cross` 为平台/十字口。木栈道外沿用 `BARRIER_LOW` 包边（见地图设计文档 §4.3）。",
               "- 随机点缀：`sand_shells` ≤ 12%、`sand_footprints` ≤ 8%、`shallow_ripple` ≈ 30%、`deep_wave` ≈ 25%；`sand_towel` 手工摆放。",
-              "- 与道路瓦片集（`road_tileset.png`）衔接：Ocean Drive 东侧人行道用 `curb_w`，再接 `promenade`。", ""]
+              "- 与道路瓦片集（`road_tileset.png`）衔接：海滨大道（Shore Drive）东侧人行道用 `curb_w`，再接 `promenade`。", ""]
     with open(os.path.join(ROOT, "tiles/vice_beach_tileset_index.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
     FILES.append("tiles/vice_beach_tileset_index.md")
@@ -1592,6 +1710,7 @@ def main():
         a["import"] = {"filter": "nearest", "mipmaps": False, "compress": "lossless"}
         man["assets"].append(a)
     man["version"] = "1.1.0"
+    man["project"] = PROJECT_NAME
     man["generator"] = ["assets/scripts/generate_assets.py", "assets/scripts/generate_gta6_assets.py"]
     man["logical_resolution"] = "480x270"
     man["base_resolution"] = {"logical": [480, 270], "scale_x2": [960, 540], "scale_x4": [1920, 1080],

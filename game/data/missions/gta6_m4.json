@@ -1,7 +1,7 @@
 {
  "id": "gta6_m4",
- "title": "拆车厂偷车",
- "source": "GTA VI #45 Car Service",
+ "title": "灰狗窝提车",
+ "source": "设计 06 · gta6_m4",
  "milestone": "G2",
  "maps": [
   "vice_city"
@@ -10,13 +10,13 @@
   "gta6_m5"
  ],
  "giver": "randy",
- "giver_name": "Randy",
+ "giver_name": "Rurik",
  "protagonist": "lucia",
  "partner": {},
  "briefing": {
-  "speaker": "Randy",
+  "speaker": "Rurik",
   "portrait": "lucia",
-  "text": "Randy：Salton 拆车厂里有辆黑色豪车，弄来。院子里有人看着，小心点。"
+  "text": "Rurik：煤渣滩灰狗帮的拆车厂里有辆黑色豪车，弄来。院子里有人看着，小心点。"
  },
  "trigger": {
   "point_id": "TRIG_AUTOWORLD",
@@ -64,7 +64,7 @@
    "target": {
     "zone_id": "ZN_CHOP_YARD"
    },
-   "text": "Randy：Salton 拆车厂里有辆黑色豪车，弄来",
+   "text": "Rurik：灰狗帮拆车厂里有辆黑色豪车，弄来",
    "on_complete": [
     {
      "action": "notify",
@@ -78,7 +78,7 @@
    "type": "enter_vehicle",
    "vehicle_tag": "mission_car",
    "text": "偷走那辆黑色豪车",
-   "complete_text": "Salton 的人追来了！",
+   "complete_text": "灰狗帮的人追来了！",
    "on_complete": [
     {
      "action": "spawn_chase",
@@ -125,8 +125,8 @@
    "require_wanted_clear": true,
    "require_no_gang": true,
    "stop_speed": 20,
-   "text": "把车开进 Randy 的车行",
-   "complete_text": "Randy：车况不错，钱照付。",
+   "text": "把车开进 Rurik 的车宫",
+   "complete_text": "Rurik：车况不错，钱照付。",
    "on_complete": [
     {
      "action": "secure_vehicle",
@@ -148,7 +148,7 @@
   "per_second_left": 5,
   "vehicle_hp_bonus_max": 500
  },
- "success_text": "Randy：车况不错，钱照付。",
+ "success_text": "Rurik：车况不错，钱照付。",
  "story_cards_after": [
   "card_46_47"
  ],

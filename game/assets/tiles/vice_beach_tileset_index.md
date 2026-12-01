@@ -1,4 +1,4 @@
-# Vice Beach 瓦片集索引（`tiles/vice_beach_tileset.png`）
+# 科奇纳岛海滩（Isla Coquina）瓦片集索引（`tiles/vice_beach_tileset.png`，文件名为内部 ID）
 
 > 由 `scripts/generate_gta6_assets.py` 生成 · 色板 v1.1 · 128×48 px，16×16 瓦片，**8 列 × 3 行 = 24 块**，无边距无间隔。
 > Godot：TileSet → Atlas，Texture Region Size 16×16；IntGrid 对齐开发侧 `Collision`：`SAND(9)` / `BOARDWALK(10)` / `WATER(2)` / `SIDEWALK(5)`。
@@ -35,6 +35,6 @@
 `promenade(_palm)` → `boardwalk_v` → `sand_dry`/`sand_shells`/`sand_footprints`/`sand_towel` → `sand_dry_wet_e` → `sand_wet` → `foam_e` → `shallow`/`shallow_ripple` → `shallow_deep_e` → `deep`/`deep_wave`。
 
 - 海岸线朝向：`foam_<dir>` 的 `<dir>` = 海所在方向；`foam_w/n/s` 由 `foam_e` 旋转得到，波形周期 16px，纵向四方连续。
-- 木栈道：`boardwalk_h` 东西走向、`boardwalk_v` 南北走向；`boardwalk_corner_<两个连通方向>`，护木画在不连通的两侧；`boardwalk_cross` 为平台/十字口。木栈道外沿用 `BARRIER_LOW` 包边（见 01-map-leonida §4.3）。
+- 木栈道：`boardwalk_h` 东西走向、`boardwalk_v` 南北走向；`boardwalk_corner_<两个连通方向>`，护木画在不连通的两侧；`boardwalk_cross` 为平台/十字口。木栈道外沿用 `BARRIER_LOW` 包边（见地图设计文档 §4.3）。
 - 随机点缀：`sand_shells` ≤ 12%、`sand_footprints` ≤ 8%、`shallow_ripple` ≈ 30%、`deep_wave` ≈ 25%；`sand_towel` 手工摆放。
-- 与道路瓦片集（`road_tileset.png`）衔接：Ocean Drive 东侧人行道用 `curb_w`，再接 `promenade`。
+- 与道路瓦片集（`road_tileset.png`）衔接：海滨大道（Shore Drive）东侧人行道用 `curb_w`，再接 `promenade`。

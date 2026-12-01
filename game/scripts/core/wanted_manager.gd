@@ -14,6 +14,10 @@ signal wanted_changed(level: int, previous: int)
 signal crime_reported(kind: String, level: int)
 
 const MAX_LEVEL := 5
+## 0★ witness radii (gta6/05 Q5-3) and the shots_fired throttle.
+const WITNESS_FOOT := 256.0
+const WITNESS_CAR := 320.0
+const SHOTS_THROTTLE := 3.0
 const GROUP := "wanted_manager"
 const HEAT_THRESHOLDS: Array[float] = [20.0, 60.0, 120.0, 200.0, 300.0]
 const HEAT_CAP := 350.0
@@ -53,6 +57,9 @@ var lock_timer: float = 0.0
 ## Missions disable gaining stars from crimes against gangs etc. (unused by default).
 var enabled: bool = true
 var _clock: float = 0.0
+var _last_shots: float = -100.0
+## Was the last reported crime witnessed (tests / HUD).
+var last_crime_seen: bool = false
 
 
 func _ready() -> void:
@@ -73,11 +80,18 @@ func is_seen() -> bool:
 	return time_unseen < unseen_grace
 
 
-func report_crime(kind: String) -> void:
+func report_crime(kind: String) -> bool:
+	## Returns false when ignored (disabled / shots_fired throttled to once per 3 s).
 	if not enabled:
-		return
+		return false
+	if kind == "shots_fired":
+		if _clock - _last_shots < SHOTS_THROTTLE:
+			return false
+		_last_shots = _clock
 	var spec: Array = CRIMES.get(kind, [5.0, 10.0, 0])
-	var seen := is_seen() and level > 0
+	# gta6/05 D1 fix: at 0★ nobody "sees" the player yet, so ask nearby police directly
+	var seen := is_seen() if level > 0 else police_witness()
+	last_crime_seen = seen
 	heat = minf(heat + float(spec[1] if seen else spec[0]), HEAT_CAP)
 	var floor_stars := mini(int(spec[2]), max_level)
 	if floor_stars > 0:
@@ -85,6 +99,28 @@ func report_crime(kind: String) -> void:
 	escape_timer = 0.0
 	_update_level()
 	crime_reported.emit(kind, level)
+	return true
+
+
+func police_witness() -> bool:
+	## 0★ sight check (MVP-03 §1): a cop on foot within 256 px or a manned police car within
+	## 320 px with a clear line of sight to the player.
+	var p := get_tree().get_first_node_in_group("player") as PlayerController if is_inside_tree() else null
+	if p == null:
+		return false
+	var at := p.get_focus_body().global_position
+	var world := p.get_world_2d()
+	for node in get_tree().get_nodes_in_group(HostileNPC.GROUP):
+		var h := node as HostileNPC
+		if h and h.is_police() and not h.is_down() and h.global_position.distance_to(at) <= WITNESS_FOOT \
+				and Combat.has_line_of_sight(world, h.global_position, at):
+			return true
+	for node in get_tree().get_nodes_in_group(VehicleController.GROUP):
+		var v := node as VehicleController
+		if v and v.is_police and not v.is_destroyed() and v.driver_mode == VehicleController.DriverMode.AI \
+				and v.global_position.distance_to(at) <= WITNESS_CAR and Combat.has_line_of_sight(world, v.global_position, at):
+			return true
+	return false
 
 
 func set_level(value: int) -> void:
@@ -95,6 +131,7 @@ func set_level(value: int) -> void:
 
 func clear() -> void:
 	## Full reset (spray shop / busted / wasted / soft reset): also drops floors and locks.
+	_last_shots = -100.0
 	heat = 0.0
 	escape_timer = 0.0
 	min_level = 0

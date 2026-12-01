@@ -1,10 +1,12 @@
 {
-  "project": "GTA-ART GBA Sprite-Stacking Demo",
+  "project": "Pink Siren · Art",
   "engine": "Godot 4.x",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "generator": [
     "assets/scripts/generate_assets.py",
-    "assets/scripts/generate_gta6_assets.py"
+    "assets/scripts/generate_gta6_assets.py",
+    "assets/scripts/generate_p0_touch_assets.py",
+    "assets/scripts/generate_rebrand_assets.py"
   ],
   "coordinate_system": "Godot 2D: +X 向右, +Y 向下; rotation 正值顺时针; 角度 0 = 朝 +X",
   "base_resolution": {
@@ -33,11 +35,30 @@
   "pixel_rules": {
     "filter": "nearest",
     "antialias": false,
-    "alpha": "binary 0/255",
+    "alpha": "binary 0/255（world/VFX/横幅）；ui_touch / ui_overlay 为离散阶梯 alpha，见各条目 alpha_levels",
     "palette": "palettes/gta_gba_v1_1.hex",
     "palette_version": "v1.1",
     "palette_size": 40,
-    "palette_legacy": "palettes/gta_gba_32.hex"
+    "palette_legacy": "palettes/gta_gba_32.hex",
+    "alpha_exceptions": {
+      "ui_touch": [
+        0,
+        120,
+        155,
+        170,
+        190,
+        220,
+        245,
+        255
+      ],
+      "ui_overlay": [
+        0,
+        48,
+        88,
+        128,
+        168
+      ]
+    }
   },
   "lighting": {
     "key_light": "northwest",
@@ -867,7 +888,7 @@
       "frames": 4,
       "hframes": 4,
       "vframes": 1,
-      "desc": "Jason Duval：棕短发 + 反戴深蓝棒球帽（帽檐朝 -X）、白背心、裸臂纹身点、卡其工装短裤",
+      "desc": "Cole Ryder（科尔·莱德）：棕短发 + 反戴深蓝棒球帽（帽檐朝 -X）、白背心、裸臂纹身点、卡其工装短裤",
       "animations": {
         "walk": {
           "frames": [
@@ -931,7 +952,7 @@
       "frames": 4,
       "hframes": 4,
       "vframes": 1,
-      "desc": "Lucia Caminos：深棕高马尾（向 -X 拖尾）、金色耳环点、白背心、浅蓝牛仔、白球鞋",
+      "desc": "Nina Solís（妮娜·索利斯）：深棕高马尾（向 -X 拖尾）、金色耳环点、白背心、浅蓝牛仔、白球鞋",
       "animations": {
         "walk": {
           "frames": [
@@ -995,7 +1016,7 @@
       "frames": 4,
       "hframes": 4,
       "vframes": 1,
-      "desc": "Lucia（序章）：深棕马尾、橙色囚服连体衣、右脚踝电子脚镣（黑灰环 + 红灯）",
+      "desc": "Nina（囚服 / Inmate）：深棕马尾、橙色囚服连体衣、右脚踝电子脚镣（黑灰环 + 红灯）",
       "animations": {
         "walk": {
           "frames": [
@@ -1063,7 +1084,7 @@
       ],
       "centered": false,
       "collision": null,
-      "desc": "Jason 对话头像：反戴棒球帽、棕短寸、浅胡茬、白背心+银链、肩部纹身，迈阿密落日背景",
+      "desc": "Cole Ryder 对话头像：反戴棒球帽、棕短寸、浅胡茬、白背心+银链、肩部纹身，迈阿密落日背景",
       "usage": "对话框 TextureRect，stretch_mode = KEEP，整数倍缩放；含 1px ink 画框",
       "sheet_size": [
         48,
@@ -1099,7 +1120,7 @@
       ],
       "centered": false,
       "collision": null,
-      "desc": "Lucia 对话头像：深棕束发高马尾、小号金色圈耳环、白背心+金链，洋红/青绿霓虹夜景背景",
+      "desc": "Nina Solís 对话头像：深棕束发高马尾、小号金色圈耳环、白背心+金链，洋红/青绿霓虹夜景背景",
       "usage": "对话框 TextureRect，stretch_mode = KEEP，整数倍缩放；含 1px ink 画框",
       "sheet_size": [
         48,
@@ -1135,7 +1156,7 @@
       ],
       "centered": false,
       "collision": null,
-      "desc": "Lucia 囚服头像：深棕束发、橙色囚服 V 领 + 编号牌，冷灰监狱铁栏背景",
+      "desc": "Nina 囚服头像：深棕束发、橙色囚服 V 领 + 编号牌，冷灰监狱铁栏背景",
       "usage": "对话框 TextureRect，stretch_mode = KEEP，整数倍缩放；含 1px ink 画框",
       "sheet_size": [
         48,
@@ -1387,7 +1408,7 @@
       "hframes": 20,
       "vframes": 1,
       "slice_order": "frame 0 = bottom -> frame N-1 = top",
-      "slices": "0-1 石材台阶 → 2-12 石柱廊+深蓝玻璃+金框大门 → 8-9 金色门头 → 13 额枋 → 14 金色檐口 → 15-18 退台玻璃 → 19 直升机坪 H",
+      "slices": "Escudo National Bank 金盾国民银行：0-1 石材台阶 → 2-12 石柱廊+深蓝玻璃+金框大门 → 7-12 柱廊前悬挑石匾（南立面 3x5 金字 ESCUDO）→ 13 额枋 → 14 金色檐口 → 15-18 退台玻璃 → 19 直升机坪 H + 金色盾徽",
       "layer_offset_y": -1,
       "default_facing": "+X (主立面朝南 S)",
       "default_rotation_deg": 0,
@@ -1439,7 +1460,7 @@
       "hframes": 14,
       "vframes": 1,
       "slice_order": "frame 0 = bottom -> frame N-1 = top",
-      "slices": "0 地基 → 1-2 入口 → 3 洋红霓虹带+雨棚灯箱 → 4-9 深紫外墙竖肋 → 10 顶部霓虹 → 11-13 屋顶红心招牌(霓虹描边)",
+      "slices": "The Velvet Ace 丝绒王牌俱乐部：0 地基 → 1-2 入口 → 3 洋红霓虹带+雨棚灯箱 → 4-9 深紫外墙竖肋 → 10 顶部霓虹 → 11-13 屋顶霓虹扑克牌招牌（洋红 A 描青色灯管 + 金色小皇冠 + 青白跑马灯边框）",
       "layer_offset_y": -1,
       "default_facing": "+X (主立面朝南 S)",
       "default_rotation_deg": 0,
@@ -1522,7 +1543,7 @@
       "hframes": 12,
       "vframes": 1,
       "slice_order": "frame 0 = bottom -> frame N-1 = top",
-      "slices": "0 地基 → 1-4 首层+青绿玻璃门廊 → 5 门廊顶 → 6 绿色招牌带 → 7-9 二层 → 10 绿色条带屋顶 → 11 空调/天线",
+      "slices": "Sunbelt Savings 阳光带储蓄：0 地基 → 1-4 奶油白首层+冷蓝玻璃门廊（珊瑚门柱）→ 5 门廊顶 → 6 珊瑚橙/奶油白招牌带+落日点 → 7-9 二层 → 10 屋顶奶油招牌面板+半落日条纹 → 11 空调/天线",
       "layer_offset_y": -1,
       "default_facing": "+X (主立面朝南 S)",
       "default_rotation_deg": 0,
@@ -1996,6 +2017,1518 @@
         "mipmaps": false,
         "compress": "lossless"
       }
+    },
+    {
+      "id": "drift_smoke",
+      "type": "animated_sprite",
+      "set": "p0",
+      "path": "res://assets/vfx/drift_smoke_sheet.png",
+      "file": "vfx/drift_smoke_sheet.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 6,
+      "hframes": 6,
+      "vframes": 1,
+      "animations": {
+        "default": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fps": 16,
+          "loop": false
+        }
+      },
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": null,
+      "desc": "漂移烟尘/胎烟：浓白小团→膨胀→Bayer 抖动消散，中心逐帧向 -X 漂移",
+      "alpha_mode": "binary",
+      "usage": "GPUParticles2D/CPUParticles2D 用 CanvasItemMaterial particles_animation(h_frames=6)；或手刹漂移时每 0.05s 在后轮位置生成一次 AnimatedSprite2D（播完 queue_free）",
+      "z_index_hint": "低于车辆（-1）",
+      "sheet_size": [
+        96,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 6,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "muzzle_flash",
+      "type": "animated_sprite",
+      "set": "p0",
+      "path": "res://assets/vfx/muzzle_flash_sheet.png",
+      "file": "vfx/muzzle_flash_sheet.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "hframes": 4,
+      "vframes": 1,
+      "animations": {
+        "default": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 30,
+          "loop": false
+        }
+      },
+      "pivot": [
+        2,
+        8
+      ],
+      "centered": false,
+      "collision": null,
+      "desc": "枪口火光：白/黄核心 + 橙红尖刺，朝 +X；喷口 = 帧内 (2,8)",
+      "alpha_mode": "binary",
+      "default_facing": "+X",
+      "emitter_px": [
+        2,
+        8
+      ],
+      "usage": "Sprite2D centered=false, offset=(-2,-8)，挂在枪口 Marker2D；rotation 跟随武器朝向；4 帧 @30fps ≈ 0.13s",
+      "sheet_size": [
+        64,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 4,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "hit_spark",
+      "type": "animated_sprite",
+      "set": "p0",
+      "path": "res://assets/vfx/hit_spark_sheet.png",
+      "file": "vfx/hit_spark_sheet.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "hframes": 4,
+      "vframes": 1,
+      "animations": {
+        "default": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 24,
+          "loop": false
+        }
+      },
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": null,
+      "desc": "受击火花：星状迸溅→碎点→消散（白+黄+橙+红）",
+      "alpha_mode": "binary",
+      "usage": "命中点生成；可随机 rotation 0/90/180/270 防重复",
+      "sheet_size": [
+        64,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 4,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "shell_casing",
+      "type": "sprite",
+      "set": "p0",
+      "path": "res://assets/vfx/shell_casing.png",
+      "file": "vfx/shell_casing.png",
+      "frame_size": [
+        4,
+        4
+      ],
+      "frames": 1,
+      "pivot": [
+        2,
+        2
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "desc": "像素弹壳（黄铜高光 + 棕色轮廓）",
+      "usage": "开火时从枪侧 ±90° 抛出，随机旋转 + 0.3s 弹跳后留地 3s 淡出",
+      "sheet_size": [
+        4,
+        4
+      ],
+      "cell_size": [
+        4,
+        4
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "objective_arrow",
+      "type": "ui_texture",
+      "set": "p0",
+      "path": "res://assets/ui/objective_arrow.png",
+      "file": "ui/objective_arrow.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": null,
+      "default_facing": "+X",
+      "tip_px": [
+        14,
+        8
+      ],
+      "alpha_mode": "binary",
+      "desc": "屏幕边缘目标指引箭头：暖黄 + 白高光 + 橙暗部 + 1px ink 外描边",
+      "usage": "CanvasLayer 内 Sprite2D；位置 = 目标方向射线与屏幕内缩 12px 矩形的交点；rotation = (target - player).angle()；目标在屏内时隐藏",
+      "sheet_size": [
+        16,
+        16
+      ],
+      "cell_size": [
+        16,
+        16
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "damage_vignette",
+      "type": "ui_overlay",
+      "set": "p0",
+      "path": "res://assets/ui/damage_vignette_480x270.png",
+      "file": "ui/damage_vignette_480x270.png",
+      "frame_size": [
+        480,
+        270
+      ],
+      "frames": 1,
+      "pivot": [
+        0,
+        0
+      ],
+      "centered": false,
+      "collision": null,
+      "alpha_mode": "stepped",
+      "alpha_levels": [
+        48,
+        88,
+        128,
+        168
+      ],
+      "colors": [
+        "red",
+        "maroon"
+      ],
+      "desc": "受伤/低血量暗角：四边→角落 4 级阶梯 alpha（红 48/88，深红 128/168），Bayer 抖动过渡，中间 ~83% 视野全透明",
+      "usage": "CanvasLayer 顶层 TextureRect 全屏（mouse_filter=IGNORE）；受击 modulate.a 0→1→0（0.35s），血量<25% 时 0.4~0.7 呼吸循环",
+      "sheet_size": [
+        480,
+        270
+      ],
+      "cell_size": [
+        480,
+        270
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "banner_wasted",
+      "type": "ui_texture",
+      "set": "p0",
+      "path": "res://assets/ui/banner_wasted.png",
+      "file": "ui/banner_wasted.png",
+      "frame_size": [
+        160,
+        40
+      ],
+      "frames": 1,
+      "pivot": [
+        80,
+        20
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "text": "LIGHTS OUT",
+      "subtitle_zh": "你倒下了",
+      "font": "fonts/PressStart2P-Regular.ttf (16px, 非抗锯齿, OFL)",
+      "id_note": "文件名 / id 为内部 ID（06 §0 L3 保留），画面文字已按原创 IP 方案替换",
+      "desc": "死亡横幅（LIGHTS OUT）：深夜蓝底 + 李子紫扫描线 + 洋红霓虹上下细边，红色像素大字（三段高光 + 1px ink 粗边 + 深红 2px 投影），紧凑字距",
+      "usage": "U3 结算演出：屏幕中心 (240,135)，scale 2 = 320×80（占屏宽 2/3）；入场 0.15s 从 scale 2.6 缩到 2 + 轻微抖动",
+      "screen_anchor": [
+        240,
+        135
+      ],
+      "recommended_scale": 2,
+      "sheet_size": [
+        160,
+        40
+      ],
+      "cell_size": [
+        160,
+        40
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "banner_busted",
+      "type": "ui_texture",
+      "set": "p0",
+      "path": "res://assets/ui/banner_busted.png",
+      "file": "ui/banner_busted.png",
+      "frame_size": [
+        160,
+        40
+      ],
+      "frames": 1,
+      "pivot": [
+        80,
+        20
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "text": "CUFFED",
+      "subtitle_zh": "你被铐上了",
+      "font": "fonts/PressStart2P-Regular.ttf (16px, 非抗锯齿, OFL)",
+      "id_note": "文件名 / id 为内部 ID（06 §0 L3 保留），画面文字已按原创 IP 方案替换",
+      "desc": "被捕横幅（CUFFED）：深夜蓝底 + 海军蓝扫描线 + 青绿霓虹上下细边，警蓝像素大字（冰白高光 + 1px ink 粗边 + 深蓝 2px 投影）",
+      "usage": "U3 结算演出：屏幕中心 (240,135)，scale 2 = 320×80（占屏宽 2/3）；入场 0.15s 从 scale 2.6 缩到 2 + 轻微抖动",
+      "screen_anchor": [
+        240,
+        135
+      ],
+      "recommended_scale": 2,
+      "sheet_size": [
+        160,
+        40
+      ],
+      "cell_size": [
+        160,
+        40
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "touch_joystick_base",
+      "type": "ui_touch",
+      "set": "p0_touch",
+      "path": "res://assets/ui/touch_joystick_base.png",
+      "file": "ui/touch_joystick_base.png",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "pivot": [
+        24,
+        24
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "stepped",
+      "alpha_levels": {
+        "base": 155,
+        "ring": 170,
+        "ticks": 220
+      },
+      "desc": "虚拟摇杆底盘：1px ink 外环 + 左上亮边 + 内圈导轨 + 四向小三角刻度",
+      "screen_center": [
+        52,
+        214
+      ],
+      "radius_px": 24,
+      "knob_max_travel_px": 14,
+      "usage": "左下角，中心 (52,214)（480×270 逻辑坐标）；建议动态摇杆：按下位置作为中心，限制在左半屏",
+      "sheet_size": [
+        48,
+        48
+      ],
+      "cell_size": [
+        48,
+        48
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "touch_joystick_knob",
+      "type": "ui_touch",
+      "set": "p0_touch",
+      "path": "res://assets/ui/touch_joystick_knob.png",
+      "file": "ui/touch_joystick_knob.png",
+      "frame_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "pivot": [
+        12,
+        12
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "stepped",
+      "alpha_levels": {
+        "body": 220
+      },
+      "desc": "摇杆头：浅灰圆钮 + 左上白高光 + 右下暗部 + 1px ink 轮廓",
+      "usage": "跟随触点，距底盘中心 ≤ knob_max_travel_px(14)；松手回中",
+      "sheet_size": [
+        24,
+        24
+      ],
+      "cell_size": [
+        24,
+        24
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "touch_buttons_sheet",
+      "type": "ui_atlas",
+      "set": "p0_touch",
+      "path": "res://assets/ui/touch_buttons_sheet.png",
+      "file": "ui/touch_buttons_sheet.png",
+      "frame_size": [
+        24,
+        24
+      ],
+      "hframes": 5,
+      "vframes": 2,
+      "frames": 10,
+      "pivot": [
+        0,
+        0
+      ],
+      "centered": false,
+      "collision": null,
+      "layout": "row 0 = normal, row 1 = pressed; col = fire, vehicle, handbrake, weapon, interact",
+      "regions": {
+        "fire": {
+          "normal": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "pressed": [
+            0,
+            24,
+            24,
+            24
+          ]
+        },
+        "vehicle": {
+          "normal": [
+            24,
+            0,
+            24,
+            24
+          ],
+          "pressed": [
+            24,
+            24,
+            24,
+            24
+          ]
+        },
+        "handbrake": {
+          "normal": [
+            48,
+            0,
+            24,
+            24
+          ],
+          "pressed": [
+            48,
+            24,
+            24,
+            24
+          ]
+        },
+        "weapon": {
+          "normal": [
+            72,
+            0,
+            24,
+            24
+          ],
+          "pressed": [
+            72,
+            24,
+            24,
+            24
+          ]
+        },
+        "interact": {
+          "normal": [
+            96,
+            0,
+            24,
+            24
+          ],
+          "pressed": [
+            96,
+            24,
+            24,
+            24
+          ]
+        }
+      },
+      "alpha_mode": "stepped",
+      "desc": "5 个动作按钮合并图集（AtlasTexture 区域见 regions，[x, y, w, h]）",
+      "sheet_size": [
+        120,
+        48
+      ],
+      "cell_size": [
+        24,
+        24
+      ],
+      "count": 10,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "touch_btn_fire",
+      "type": "ui_touch_button",
+      "set": "p0_touch",
+      "path": "res://assets/ui/touch/btn_fire_normal.png",
+      "file": "ui/touch/btn_fire_normal.png",
+      "texture_normal": "res://assets/ui/touch/btn_fire_normal.png",
+      "texture_pressed": "res://assets/ui/touch/btn_fire_pressed.png",
+      "file_pressed": "ui/touch/btn_fire_pressed.png",
+      "frame_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "pivot": [
+        12,
+        12
+      ],
+      "centered": false,
+      "collision": null,
+      "label_zh": "开火",
+      "suggested_action": "fire",
+      "pressed_accent": "magenta",
+      "screen_center": [
+        448,
+        228
+      ],
+      "position_topleft": [
+        436,
+        216
+      ],
+      "shape": {
+        "type": "CircleShape2D",
+        "radius": 12,
+        "offset": [
+          12,
+          12
+        ]
+      },
+      "alpha_mode": "stepped",
+      "alpha_levels": {
+        "base": 155,
+        "ring": 170,
+        "icon": 220,
+        "pressed_highlight": 245,
+        "pressed_base": 190
+      },
+      "atlas": "ui/touch_buttons_sheet.png",
+      "atlas_region": {
+        "normal": [
+          0,
+          0,
+          24,
+          24
+        ],
+        "pressed": [
+          0,
+          24,
+          24,
+          24
+        ]
+      },
+      "usage": "TouchScreenButton：texture_normal/texture_pressed 直接引用；shape=Circle r12（可放大到 r16 提升命中）；action=suggested_action；visibility_mode=TOUCHSCREEN_ONLY",
+      "sheet_size": [
+        24,
+        24
+      ],
+      "cell_size": [
+        24,
+        24
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "touch_btn_vehicle",
+      "type": "ui_touch_button",
+      "set": "p0_touch",
+      "path": "res://assets/ui/touch/btn_vehicle_normal.png",
+      "file": "ui/touch/btn_vehicle_normal.png",
+      "texture_normal": "res://assets/ui/touch/btn_vehicle_normal.png",
+      "texture_pressed": "res://assets/ui/touch/btn_vehicle_pressed.png",
+      "file_pressed": "ui/touch/btn_vehicle_pressed.png",
+      "frame_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "pivot": [
+        12,
+        12
+      ],
+      "centered": false,
+      "collision": null,
+      "label_zh": "上下车",
+      "suggested_action": "interact",
+      "pressed_accent": "teal",
+      "screen_center": [
+        448,
+        196
+      ],
+      "position_topleft": [
+        436,
+        184
+      ],
+      "shape": {
+        "type": "CircleShape2D",
+        "radius": 12,
+        "offset": [
+          12,
+          12
+        ]
+      },
+      "alpha_mode": "stepped",
+      "alpha_levels": {
+        "base": 155,
+        "ring": 170,
+        "icon": 220,
+        "pressed_highlight": 245,
+        "pressed_base": 190
+      },
+      "atlas": "ui/touch_buttons_sheet.png",
+      "atlas_region": {
+        "normal": [
+          24,
+          0,
+          24,
+          24
+        ],
+        "pressed": [
+          24,
+          24,
+          24,
+          24
+        ]
+      },
+      "usage": "TouchScreenButton：texture_normal/texture_pressed 直接引用；shape=Circle r12（可放大到 r16 提升命中）；action=suggested_action；visibility_mode=TOUCHSCREEN_ONLY",
+      "sheet_size": [
+        24,
+        24
+      ],
+      "cell_size": [
+        24,
+        24
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "touch_btn_handbrake",
+      "type": "ui_touch_button",
+      "set": "p0_touch",
+      "path": "res://assets/ui/touch/btn_handbrake_normal.png",
+      "file": "ui/touch/btn_handbrake_normal.png",
+      "texture_normal": "res://assets/ui/touch/btn_handbrake_normal.png",
+      "texture_pressed": "res://assets/ui/touch/btn_handbrake_pressed.png",
+      "file_pressed": "ui/touch/btn_handbrake_pressed.png",
+      "frame_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "pivot": [
+        12,
+        12
+      ],
+      "centered": false,
+      "collision": null,
+      "label_zh": "手刹/加速",
+      "suggested_action": "handbrake",
+      "pressed_accent": "yellow",
+      "screen_center": [
+        418,
+        248
+      ],
+      "position_topleft": [
+        406,
+        236
+      ],
+      "shape": {
+        "type": "CircleShape2D",
+        "radius": 12,
+        "offset": [
+          12,
+          12
+        ]
+      },
+      "alpha_mode": "stepped",
+      "alpha_levels": {
+        "base": 155,
+        "ring": 170,
+        "icon": 220,
+        "pressed_highlight": 245,
+        "pressed_base": 190
+      },
+      "atlas": "ui/touch_buttons_sheet.png",
+      "atlas_region": {
+        "normal": [
+          48,
+          0,
+          24,
+          24
+        ],
+        "pressed": [
+          48,
+          24,
+          24,
+          24
+        ]
+      },
+      "usage": "TouchScreenButton：texture_normal/texture_pressed 直接引用；shape=Circle r12（可放大到 r16 提升命中）；action=suggested_action；visibility_mode=TOUCHSCREEN_ONLY",
+      "sheet_size": [
+        24,
+        24
+      ],
+      "cell_size": [
+        24,
+        24
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "touch_btn_weapon",
+      "type": "ui_touch_button",
+      "set": "p0_touch",
+      "path": "res://assets/ui/touch/btn_weapon_normal.png",
+      "file": "ui/touch/btn_weapon_normal.png",
+      "texture_normal": "res://assets/ui/touch/btn_weapon_normal.png",
+      "texture_pressed": "res://assets/ui/touch/btn_weapon_pressed.png",
+      "file_pressed": "ui/touch/btn_weapon_pressed.png",
+      "frame_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "pivot": [
+        12,
+        12
+      ],
+      "centered": false,
+      "collision": null,
+      "label_zh": "切枪",
+      "suggested_action": "weapon_next",
+      "pressed_accent": "orange",
+      "screen_center": [
+        418,
+        216
+      ],
+      "position_topleft": [
+        406,
+        204
+      ],
+      "shape": {
+        "type": "CircleShape2D",
+        "radius": 12,
+        "offset": [
+          12,
+          12
+        ]
+      },
+      "alpha_mode": "stepped",
+      "alpha_levels": {
+        "base": 155,
+        "ring": 170,
+        "icon": 220,
+        "pressed_highlight": 245,
+        "pressed_base": 190
+      },
+      "atlas": "ui/touch_buttons_sheet.png",
+      "atlas_region": {
+        "normal": [
+          72,
+          0,
+          24,
+          24
+        ],
+        "pressed": [
+          72,
+          24,
+          24,
+          24
+        ]
+      },
+      "usage": "TouchScreenButton：texture_normal/texture_pressed 直接引用；shape=Circle r12（可放大到 r16 提升命中）；action=suggested_action；visibility_mode=TOUCHSCREEN_ONLY",
+      "sheet_size": [
+        24,
+        24
+      ],
+      "cell_size": [
+        24,
+        24
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "touch_btn_interact",
+      "type": "ui_touch_button",
+      "set": "p0_touch",
+      "path": "res://assets/ui/touch/btn_interact_normal.png",
+      "file": "ui/touch/btn_interact_normal.png",
+      "texture_normal": "res://assets/ui/touch/btn_interact_normal.png",
+      "texture_pressed": "res://assets/ui/touch/btn_interact_pressed.png",
+      "file_pressed": "ui/touch/btn_interact_pressed.png",
+      "frame_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "pivot": [
+        12,
+        12
+      ],
+      "centered": false,
+      "collision": null,
+      "label_zh": "换人/互动",
+      "suggested_action": "switch_character",
+      "pressed_accent": "mint",
+      "screen_center": [
+        388,
+        248
+      ],
+      "position_topleft": [
+        376,
+        236
+      ],
+      "shape": {
+        "type": "CircleShape2D",
+        "radius": 12,
+        "offset": [
+          12,
+          12
+        ]
+      },
+      "alpha_mode": "stepped",
+      "alpha_levels": {
+        "base": 155,
+        "ring": 170,
+        "icon": 220,
+        "pressed_highlight": 245,
+        "pressed_base": 190
+      },
+      "atlas": "ui/touch_buttons_sheet.png",
+      "atlas_region": {
+        "normal": [
+          96,
+          0,
+          24,
+          24
+        ],
+        "pressed": [
+          96,
+          24,
+          24,
+          24
+        ]
+      },
+      "usage": "TouchScreenButton：texture_normal/texture_pressed 直接引用；shape=Circle r12（可放大到 r16 提升命中）；action=suggested_action；visibility_mode=TOUCHSCREEN_ONLY",
+      "sheet_size": [
+        24,
+        24
+      ],
+      "cell_size": [
+        24,
+        24
+      ],
+      "count": 1,
+      "layer_offset_y": 0,
+      "default_facing": "n/a",
+      "import": {
+        "filter": "nearest",
+        "mipmaps": false,
+        "compress": "lossless"
+      }
+    },
+    {
+      "id": "title_logo_pink_siren",
+      "type": "ui_texture",
+      "set": "rebrand",
+      "path": "res://assets/ui/title_logo_pink_siren.png",
+      "file": "ui/title_logo_pink_siren.png",
+      "frame_size": [
+        256,
+        84
+      ],
+      "frames": 1,
+      "pivot": [
+        128,
+        0
+      ],
+      "centered": false,
+      "collision": null,
+      "alpha_mode": "binary",
+      "text": "PINK SIREN / 《粉红警笛》",
+      "desc": "主菜单像素标题 Logo：上行 PINK 斜切 12° 镀铬洋红字（白顶光 → 洋红 → 暗洋红底），I 的点 = 洋红/青色旋转警灯；下行 SIREN 宽扁青色霓虹灯管描边体（镂空透出海面）；落日 5 色横带 + 海平线 + 棕榈剪影 + 红色肌肉车尾灯洋红光轨；中文《粉红警笛》Fusion Pixel 12px",
+      "palette_mapping": {
+        "neon_pink #FF5FA2": "magenta",
+        "neon_pink_d": "magenta_d",
+        "miami_cyan #2CE8F5": "cyan / teal（v1.1 最近色）",
+        "deco_peach": "peach",
+        "deco_lilac": "violet",
+        "bay_shallow": "mint"
+      },
+      "screen_anchor": [
+        240,
+        34
+      ],
+      "anchor_note": "480x270 主菜单：Logo 顶边居中，左上角放在 (112, 34)；4x 整数缩放到 1080p",
+      "recommended_scale": 1,
+      "fonts": [
+        "fonts/PressStart2P-Regular.ttf (OFL)",
+        "fonts/fusion-pixel-12px-proportional-zh_hans.otf (OFL)"
+      ]
+    },
+    {
+      "id": "title_logo_pink_siren_anim",
+      "type": "animated_sprite",
+      "set": "rebrand",
+      "path": "res://assets/ui/title_logo_pink_siren_anim.png",
+      "file": "ui/title_logo_pink_siren_anim.png",
+      "frame_size": [
+        256,
+        84
+      ],
+      "frames": 2,
+      "hframes": 2,
+      "vframes": 1,
+      "pivot": [
+        128,
+        0
+      ],
+      "centered": false,
+      "collision": null,
+      "alpha_mode": "binary",
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1
+          ],
+          "fps": 3,
+          "loop": true
+        }
+      },
+      "desc": "主菜单 Logo 待机 2 帧：frame0 警灯左半洋红亮 + 左侧光芒，frame1 右半青色亮 + 右侧光芒（呼应警笛）",
+      "screen_anchor": [
+        240,
+        34
+      ]
+    },
+    {
+      "id": "icon_pink_siren_128",
+      "type": "ui_texture",
+      "set": "rebrand",
+      "path": "res://assets/ui/icon_pink_siren_128.png",
+      "file": "ui/icon_pink_siren_128.png",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 1,
+      "pivot": [
+        64,
+        64
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "desc": "应用图标像素版（32x32 网格 x4）：深海夜空 + 落日半圆 + 棕榈剪影 + 洋红/青色警灯 + PS 字；与 game/icon.svg 同源（SVG 用 #FF5FA2 / #2CE8F5 原色）",
+      "vector_source": "res://icon.svg"
+    },
+    {
+      "id": "sign_mbpd_badge",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_mbpd_badge.png",
+      "file": "props/signs/sign_mbpd_badge.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "MBPD 市中心分局 MBPD Downtown Precinct",
+      "desc": "MBPD 五角盾形警徽（蓝白 + 金星）",
+      "usage": "警局屋顶 / 警车车门 / 扣押场岗亭"
+    },
+    {
+      "id": "sign_gullwing",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_gullwing.png",
+      "file": "props/signs/sign_gullwing.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "pivot": [
+        8,
+        8
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "海鸥翼航运 Gullwing Freight",
+      "desc": "海鸥翼航运 V 形翼标 16x16 参考（白 + ink 描边）",
+      "usage": "集装箱 container_scoop 屋顶 / 侧面；procedural_slices.gd 程序化绘制参考"
+    },
+    {
+      "id": "sign_flash_coat",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_flash_coat.png",
+      "file": "props/signs/sign_flash_coat.png",
+      "frame_size": [
+        24,
+        16
+      ],
+      "frames": 1,
+      "pivot": [
+        12,
+        8
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "闪色喷漆铺 Flash Coat",
+      "desc": "闪色喷漆铺招牌：喷枪 + 彩虹喷痕",
+      "usage": "喷漆铺门头"
+    },
+    {
+      "id": "sign_flash_coat_radar",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_flash_coat_radar.png",
+      "file": "props/signs/sign_flash_coat_radar.png",
+      "frame_size": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "pivot": [
+        4,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "闪色喷漆铺 Flash Coat",
+      "desc": "闪色喷漆铺雷达图标 8x8（洋红喷枪）",
+      "usage": "小地图 / 雷达图标"
+    },
+    {
+      "id": "sign_hotel_halcyon",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_hotel_halcyon.png",
+      "file": "props/signs/sign_hotel_halcyon.png",
+      "frame_size": [
+        11,
+        52
+      ],
+      "frames": 1,
+      "pivot": [
+        5,
+        26
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "翠鸟酒店 Hotel Halcyon",
+      "desc": "竖排霓虹 HALCYON（青色灯管）+ 顶冠翠鸟剪影",
+      "usage": "酒店立面竖牌（building_catalog 程序化酒店贴图）"
+    },
+    {
+      "id": "sign_mbpd_plate",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_mbpd_plate.png",
+      "file": "props/signs/sign_mbpd_plate.png",
+      "frame_size": [
+        32,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        16,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "MBPD",
+      "desc": "MBPD 门牌 / 车门字（白底警蓝字 + 小盾徽）",
+      "usage": "警局门楣、警车车门贴花、HUD 标识"
+    },
+    {
+      "id": "sign_impound",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_impound.png",
+      "file": "props/signs/sign_impound.png",
+      "frame_size": [
+        38,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        19,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "MBPD 扣押场岗亭 MBPD Impound Booth",
+      "desc": "IMPOUND 扣押场道闸牌（黄底黑字）",
+      "usage": "扣押场岗亭道闸"
+    },
+    {
+      "id": "sign_escudo",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_escudo.png",
+      "file": "props/signs/sign_escudo.png",
+      "frame_size": [
+        38,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        19,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "金盾国民银行 Escudo National Bank",
+      "desc": "ESCUDO 金字 + 盾徽门楣牌",
+      "usage": "银行门楣 / 劫案浮层标题图标"
+    },
+    {
+      "id": "sign_enb_garage",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_enb_garage.png",
+      "file": "props/signs/sign_enb_garage.png",
+      "frame_size": [
+        20,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        10,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "金盾国民银行 Escudo National Bank",
+      "desc": "ENB 地下车库标",
+      "usage": "银行地下车库出入口"
+    },
+    {
+      "id": "sign_sunbelt",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_sunbelt.png",
+      "file": "props/signs/sign_sunbelt.png",
+      "frame_size": [
+        76,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        38,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "阳光带储蓄 Sunbelt Savings",
+      "desc": "SUNBELT SAVINGS 珊瑚橙 + 奶油白 + 半落日",
+      "usage": "小银行门头 / 小地图标签"
+    },
+    {
+      "id": "sign_velvet_ace",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_velvet_ace.png",
+      "file": "props/signs/sign_velvet_ace.png",
+      "frame_size": [
+        54,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        27,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "丝绒王牌俱乐部 The Velvet Ace",
+      "desc": "VELVET ACE 字牌 + 金色小皇冠（无红心）",
+      "usage": "俱乐部入口雨棚"
+    },
+    {
+      "id": "sign_hot_lead",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_hot_lead.png",
+      "file": "props/signs/sign_hot_lead.png",
+      "frame_size": [
+        48,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        24,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "热铅枪械 Hot Lead Guns",
+      "desc": "HOT LEAD + 发光子弹（P1）",
+      "usage": "枪店门头"
+    },
+    {
+      "id": "sign_st_coquina",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_st_coquina.png",
+      "file": "props/signs/sign_st_coquina.png",
+      "frame_size": [
+        55,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        27,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "圣科奇纳医院 St. Coquina Hospital",
+      "desc": "ST.COQUINA + 绿色医疗十字（P1，非红十字）",
+      "usage": "医院门头"
+    },
+    {
+      "id": "sign_motor_palace",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_motor_palace.png",
+      "file": "props/signs/sign_motor_palace.png",
+      "frame_size": [
+        64,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        32,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "鲁里克车宫 Rurik's Motor Palace",
+      "desc": "MOTOR PALACE + 金色皇冠（P1）",
+      "usage": "车行门头"
+    },
+    {
+      "id": "sign_palmetto_arms",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_palmetto_arms.png",
+      "file": "props/signs/sign_palmetto_arms.png",
+      "frame_size": [
+        70,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        35,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "棕叶公寓 Palmetto Arms",
+      "desc": "PALMETTO ARMS + 棕叶（P1）",
+      "usage": "公寓门廊"
+    },
+    {
+      "id": "sign_lockbox",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_lockbox.png",
+      "file": "props/signs/sign_lockbox.png",
+      "frame_size": [
+        42,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        21,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "保险箱自助仓 Lockbox Self Storage",
+      "desc": "LOCKBOX + 挂锁（P1，橙色）",
+      "usage": "自助仓卷帘门"
+    },
+    {
+      "id": "sign_top_deck",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_top_deck.png",
+      "file": "props/signs/sign_top_deck.png",
+      "frame_size": [
+        46,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        23,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "顶层甲板酒吧 Top Deck Bar",
+      "desc": "TOP DECK + 遮阳伞（P1）",
+      "usage": "屋顶酒吧"
+    },
+    {
+      "id": "sign_wavecrest",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_wavecrest.png",
+      "file": "props/signs/sign_wavecrest.png",
+      "frame_size": [
+        52,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        26,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "浪尖电信 Wavecrest Telecom",
+      "desc": "WAVECREST + 浪花（P1）",
+      "usage": "信号塔围栏牌"
+    },
+    {
+      "id": "sign_gullwing_freight",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_gullwing_freight.png",
+      "file": "props/signs/sign_gullwing_freight.png",
+      "frame_size": [
+        42,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        21,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "海鸥翼航运 Gullwing Freight",
+      "desc": "GULLWING 集装箱侧面字（蓝底白字）",
+      "usage": "集装箱侧面"
+    },
+    {
+      "id": "sign_flash_coat_plate",
+      "type": "sign_decal",
+      "set": "rebrand",
+      "path": "res://assets/props/signs/sign_flash_coat_plate.png",
+      "file": "props/signs/sign_flash_coat_plate.png",
+      "frame_size": [
+        47,
+        9
+      ],
+      "frames": 1,
+      "pivot": [
+        23,
+        4
+      ],
+      "centered": true,
+      "collision": null,
+      "alpha_mode": "binary",
+      "brand": "闪色喷漆铺 Flash Coat",
+      "desc": "FLASH COAT 字牌",
+      "usage": "喷漆铺门头副牌"
     }
   ],
   "palette": [
@@ -2327,6 +3860,116 @@
     "previews/gta6_ocean_beach_preview.png",
     "previews/gta6_ocean_beach_scene_480x270.png",
     "previews/vehicles_stack_preview.png",
-    "previews/world_and_ui_preview.png"
-  ]
+    "previews/world_and_ui_preview.png",
+    "previews/p0_vfx_and_touch_ui_preview.png",
+    "previews/p0_mobile_layout_sim_480x270.png",
+    "previews/pink_siren_rebrand_preview.png"
+  ],
+  "touch_ui": {
+    "logical_resolution": [
+      480,
+      270
+    ],
+    "layout": {
+      "joystick": [
+        52,
+        214
+      ],
+      "fire": [
+        448,
+        228
+      ],
+      "handbrake": [
+        418,
+        248
+      ],
+      "vehicle": [
+        448,
+        196
+      ],
+      "weapon": [
+        418,
+        216
+      ],
+      "interact": [
+        388,
+        248
+      ]
+    },
+    "joystick": {
+      "base": "ui/touch_joystick_base.png",
+      "knob": "ui/touch_joystick_knob.png",
+      "center": [
+        52,
+        214
+      ],
+      "max_travel_px": 14
+    },
+    "buttons": [
+      {
+        "id": "fire",
+        "label_zh": "开火",
+        "suggested_action": "fire",
+        "texture_normal": "res://assets/ui/touch/btn_fire_normal.png",
+        "texture_pressed": "res://assets/ui/touch/btn_fire_pressed.png",
+        "center": [
+          448,
+          228
+        ]
+      },
+      {
+        "id": "vehicle",
+        "label_zh": "上下车",
+        "suggested_action": "interact",
+        "texture_normal": "res://assets/ui/touch/btn_vehicle_normal.png",
+        "texture_pressed": "res://assets/ui/touch/btn_vehicle_pressed.png",
+        "center": [
+          448,
+          196
+        ]
+      },
+      {
+        "id": "handbrake",
+        "label_zh": "手刹/加速",
+        "suggested_action": "handbrake",
+        "texture_normal": "res://assets/ui/touch/btn_handbrake_normal.png",
+        "texture_pressed": "res://assets/ui/touch/btn_handbrake_pressed.png",
+        "center": [
+          418,
+          248
+        ]
+      },
+      {
+        "id": "weapon",
+        "label_zh": "切枪",
+        "suggested_action": "weapon_next",
+        "texture_normal": "res://assets/ui/touch/btn_weapon_normal.png",
+        "texture_pressed": "res://assets/ui/touch/btn_weapon_pressed.png",
+        "center": [
+          418,
+          216
+        ]
+      },
+      {
+        "id": "interact",
+        "label_zh": "换人/互动",
+        "suggested_action": "switch_character",
+        "texture_normal": "res://assets/ui/touch/btn_interact_normal.png",
+        "texture_pressed": "res://assets/ui/touch/btn_interact_pressed.png",
+        "center": [
+          388,
+          248
+        ]
+      }
+    ],
+    "notes": "vehicle 按钮建议绑定 interact（当前工程上下车复用 E）；interact 按钮绑定 switch_character，靠近 NPC/任务点时可改发 interact。visibility_mode=TOUCHSCREEN_ONLY。"
+  },
+  "rebrand": {
+    "title_zh": "粉红警笛",
+    "title_en": "PINK SIREN",
+    "city": "Mirasol Bay 米拉索湾",
+    "police": "MBPD",
+    "spec": "docs/design/gta6/06_original_ip_rename.md",
+    "rule": "内部文件名 / 资源 ID / building_id 保留（§0 L3）；画面、text、desc 已替换为原创名"
+  }
 }

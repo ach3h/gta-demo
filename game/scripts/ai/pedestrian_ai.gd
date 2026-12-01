@@ -2,12 +2,19 @@ class_name PedestrianAI
 extends CharacterBody2D
 ## Sidewalk-wandering pedestrian. Walks cell to cell on CityMap walkable cells,
 ## dodges / runs from fast approaching cars, gets knocked down when hit.
+## gta6/05 D1: can be shot (HP 40), panics on gunshots (200 px) / explosions (320 px) and runs
+## away from the source at 80 px/s for 6 s with a 1 frame "!"; a killed pedestrian drops
+## $5-30 cash half of the time; downed pedestrians turn grey (not pink).
 
 signal knocked_down(by_player: bool)
 
 enum State { WALK, FLEE, DOWN }
 
 const GROUP := "pedestrians"
+const PANIC_TIME := 6.0
+const GUNSHOT_RADIUS := 200.0
+const EXPLOSION_RADIUS := 320.0
+const DOWN_TINT := Color(0.55, 0.55, 0.62)
 
 @export var walk_speed: float = 26.0
 @export var flee_speed: float = 80.0
@@ -16,6 +23,8 @@ const GROUP := "pedestrians"
 @export var down_time: float = 8.0
 ## Design 02 §3.5: pedestrian HP 40, car hit damage = 0.4 * v_rel.
 @export var max_hp: float = 40.0
+## Chance that a killed pedestrian drops $5-30 (design 50 %; tests set 1.0).
+@export var cash_drop_chance: float = 0.5
 
 var hp: float = 40.0
 var killed: bool = false
@@ -32,6 +41,8 @@ var _timer: float = 0.0
 var _anim: float = 0.0
 var _leg_frames: Array[Texture2D] = []
 var _threat_check: float = 0.0
+var _alarm: float = 0.0
+var dropped_cash: Pickup
 
 
 func setup(map: CityMap, start_cell: Vector2i, seed_value: int) -> void:
@@ -131,7 +142,45 @@ func start_flee(threat: VehicleController) -> void:
 	_flee_dir = (side * 0.8 + rel.normalized() * 0.2).normalized()
 
 
+func panic(from: Vector2, seconds: float = PANIC_TIME) -> void:
+	## Run straight away from a gunshot / explosion.
+	if state == State.DOWN:
+		return
+	state = State.FLEE
+	_timer = seconds
+	var away := global_position - from
+	_flee_dir = away.normalized() if away.length() > 0.5 else Vector2.RIGHT.rotated(rng.randf() * TAU)
+	_alarm = 0.35
+	queue_redraw()
+
+
+static func panic_around(tree: SceneTree, from: Vector2, radius: float) -> int:
+	## Every standing pedestrian within `radius` flees. Returns how many.
+	var n := 0
+	if tree == null:
+		return 0
+	for node in tree.get_nodes_in_group(GROUP):
+		var ped := node as PedestrianAI
+		if ped and not ped.is_down() and ped.global_position.distance_to(from) <= radius:
+			ped.panic(from)
+			n += 1
+	return n
+
+
+func _draw() -> void:
+	if _alarm > 0.0:
+		draw_set_transform(Vector2.ZERO, -rotation)
+		draw_rect(Rect2(-1, -16, 2, 5), GBAPalette.INK)
+		draw_rect(Rect2(-1, -10, 2, 2), GBAPalette.INK)
+		draw_rect(Rect2(-0.5, -15.5, 1, 4), GBAPalette.YELLOW)
+		draw_rect(Rect2(-0.5, -9.5, 1, 1), GBAPalette.YELLOW)
+
+
 func _flee(delta: float) -> void:
+	if _alarm > 0.0:
+		_alarm -= delta
+		if _alarm <= 0.0:
+			queue_redraw()
 	_timer -= delta
 	velocity = _flee_dir * flee_speed
 	move_and_slide()
@@ -173,8 +222,24 @@ func knock_down(impact_velocity: Vector2, by_player: bool) -> void:
 	stack.layer_spacing = 0.0     # flattened on the ground
 	stack.stack_rotation = randf() * TAU
 	stack.follow_parent_rotation = false
-	modulate = Color(1.0, 0.75, 0.75)
+	modulate = DOWN_TINT
+	_alarm = 0.0
+	queue_redraw()
+	if killed and by_player:
+		_drop_cash()
 	knocked_down.emit(by_player)
+
+
+func _drop_cash() -> void:
+	if dropped_cash != null or rng.randf() >= cash_drop_chance or get_parent() == null:
+		return
+	var pk := Pickup.new()
+	pk.kind = "cash"
+	pk.amount = rng.randi_range(5, 30)
+	pk.one_shot = true
+	pk.position = global_position + Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 3))
+	get_parent().add_child.call_deferred(pk)
+	dropped_cash = pk
 
 
 func is_down() -> bool:

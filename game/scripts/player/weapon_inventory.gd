@@ -136,3 +136,40 @@ func ammo_text(id: String = "") -> String:
 	if id == "":
 		id = current_id()
 	return "无限" if is_infinite(id) else str(get_ammo(id))
+
+
+func has_any_gun() -> bool:
+	for id in ["pistol", "smg", "shotgun"]:
+		if has_ammo(id):
+			return true
+	return false
+
+
+func confiscate() -> void:
+	## BUSTED (gta6/05 Q5-2): every gun and all ammo taken, fists only.
+	for id in SLOTS:
+		owned[id] = id == "fist"
+		ammo[id] = INFINITE if id == "fist" else 0
+		if id != "fist":
+			ammo_changed.emit(id, 0)
+	current = 0
+	changed.emit(current)
+
+
+func to_dict() -> Dictionary:
+	return {"owned": owned.duplicate(), "ammo": ammo.duplicate(), "current": current_id()}
+
+
+func from_dict(d: Dictionary) -> void:
+	## Save v2 restore; unknown / missing ids fall back to "not owned".
+	var o: Dictionary = d.get("owned", {})
+	var a: Dictionary = d.get("ammo", {})
+	for id in SLOTS:
+		owned[id] = id == "fist" or bool(o.get(id, false))
+		if is_infinite(id):
+			ammo[id] = INFINITE
+		else:
+			ammo[id] = clampi(int(a.get(id, 0)), 0, int(def(id)["max"]))
+	var cur := SLOTS.find(String(d.get("current", "")))
+	current = cur if is_usable(cur) else (1 if is_usable(1) else 0)
+	changed.emit(current)

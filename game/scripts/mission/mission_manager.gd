@@ -654,12 +654,12 @@ func on_player_wasted() -> void:
 		# the mission car blowing up with the player inside reports the car, not WASTED
 		if state == State.ACTIVE and _check_fail_conditions(0.0):
 			return
-		fail("WASTED")
+		fail("你倒下了")
 
 
 func on_player_busted() -> void:
 	if state == State.ACTIVE or state == State.OBJECTIVE_COMPLETE:
-		fail("BUSTED")
+		fail("你被铐上了")
 
 
 func on_vehicle_sprayed(v: VehicleController, _shop: SprayShop) -> void:
@@ -1042,7 +1042,7 @@ func _st_robbery(delta: float) -> void:
 		cash_bag += int(step.get("cash_each", 1500))
 		var floors: Array = step.get("star_floors", [1, 2, 3])
 		wanted().raise_to(int(floors[mini(n, floors.size()) - 1]))
-		hint("+$%d  Fleeca %d/%d" % [int(step.get("cash_each", 1500)), n, total])
+		hint("+$%d  阳光带 %d/%d" % [int(step.get("cash_each", 1500)), n, total])
 		var on_n: Dictionary = step.get("on_count", {})
 		for a: Dictionary in on_n.get(str(n), []):
 			_run_action(a)
@@ -1153,6 +1153,31 @@ func _st_force_stop() -> void:
 
 
 # ================================================================ actions
+func needs_gun(m: Dictionary) -> bool:
+	## Missions with shooters / weapons / an explicit ensure_weapon (gta6/05 Q5-2 anti soft-lock).
+	if bool(m.get("ensure_weapon", false)):
+		return true
+	var text := JSON.stringify(m)
+	return text.contains("\"ensure_weapon\"") or text.contains("\"shooter") or text.contains("\"weapon\"") or text.contains("\"spawn_hostiles\"") or text.contains("\"spawn_wave\"")
+
+
+func ensure_weapon(amount: int = 34) -> bool:
+	## Give a pistol + `amount` rounds when the player has no usable gun. Returns true if given.
+	var p := player()
+	if p == null or p.weapons.has_any_gun():
+		return false
+	p.weapons.give("pistol", amount)
+	p.weapons.select_id("pistol")
+	hint("任务保底：发放手枪 +%d 发" % amount, 2.5)
+	return true
+
+
+func ensure_weapon_if_needed() -> bool:
+	if mission.is_empty() or not needs_gun(mission):
+		return false
+	return ensure_weapon()
+
+
 func run_actions(list: Array) -> void:
 	for a: Dictionary in list:
 		_run_action(a)
@@ -1307,6 +1332,8 @@ func _run_action(a: Dictionary) -> void:
 		"fail_if_var_below":
 			if float(vars.get_var(String(a["key"]), 0)) < float(a.get("value", 1)):
 				fail(String(a.get("text", "条件不足")))
+		"ensure_weapon":
+			ensure_weapon(int(a.get("amount", 34)))
 		"alert_hostiles":
 			for n in spawned:
 				if is_instance_valid(n) and n is HostileNPC:

@@ -20,6 +20,8 @@ import random
 
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
+# 原创 IP 去敏（docs/design/gta6/06_original_ip_rename.md §7.1 L2）：manifest 项目名
+PROJECT_NAME = "Pink Siren · Art"
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NEAREST = Image.NEAREST
 
@@ -1046,7 +1048,7 @@ def vehicles_preview(vehicles, tiles):
     rows_h = []
     H = 124 + len(vehicles) * 420 + 20
     cv = new(W, H, C("night"))
-    text(cv, (32, 28), "GTA-ART  SPRITE-STACK VEHICLES", "yellow", k=3)
+    text(cv, (32, 28), "PINK SIREN  SPRITE-STACK VEHICLES", "yellow", k=3)
     text(cv, (32, 70), "slice 32x16 px  layer_offset_y -1  facing +X", "silver", k=2)
     text(cv, (32, 92), "key light NW 315  bottom AO / top highlight  x5 nearest", "concrete", k=1)
     y = 120
@@ -1167,7 +1169,7 @@ def build_gba_scene(tiles, vehicles, shop, player, boom, tire, hud):
 def world_preview(tiles, tileset_img, vehicles, shop, player, boom, tire, hud):
     W, H = 1400, 1560
     cv = new(W, H, C("night"))
-    text(cv, (32, 28), "GTA-ART  WORLD / TILES / UI", "yellow", k=3)
+    text(cv, (32, 28), "PINK SIREN  WORLD / TILES / UI", "yellow", k=3)
     text(cv, (32, 72), "GBA 240x160 native | tile 16x16 | 32-colour palette | nearest-neighbour only", "silver")
     # --- GBA 场景 x4
     scn = build_gba_scene(tiles, vehicles, shop, player, boom, tire, hud)
@@ -1336,7 +1338,7 @@ IMPORT_2D = {
 def main():
     files = []
     manifest = {
-        "project": "GTA-ART GBA Sprite-Stacking Demo",
+        "project": PROJECT_NAME,
         "engine": "Godot 4.x",
         "version": "1.0.0",
         "generator": "assets/scripts/generate_assets.py",

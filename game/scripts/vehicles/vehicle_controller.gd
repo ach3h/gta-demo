@@ -113,6 +113,10 @@ var _recent_hits: Dictionary = {}
 var _clock: float = 0.0
 var _last_player_hit: float = -100.0
 var _city: CityMap
+## gta6/05 J4: drift smoke puff timer, glass SFX once per car, smoke puff counter (tests).
+var _puff_timer: float = 0.0
+var _glass_done: bool = false
+var smoke_puffs: int = 0
 
 
 func _ready() -> void:
@@ -457,11 +461,23 @@ func _handle_collisions(pre_velocity: Vector2) -> void:
 		else:
 			velocity = pre_velocity - (1.0 + RESTITUTION) * pre_velocity.dot(n) * n
 		apply_damage(floorf(DAMAGE_K * maxf(0.0, v_rel - DAMAGE_V0) * ratio))
+		if v_rel >= 60.0 and (driver_mode == DriverMode.PLAYER or (other_car and other_car.driver_mode == DriverMode.PLAYER) or other_car == null):
+			_crash_feedback(v_rel, col.get_position())
 		crashed.emit(v_rel, other)
 		if driver_mode == DriverMode.PLAYER and other_car and other_car.is_police and v_rel >= DAMAGE_V0:
 			var wm := WantedManager.find(get_tree())
 			if wm:
 				wm.report_crime("hit_police")
+
+
+func _crash_feedback(v_rel: float, at: Vector2) -> void:
+	## J2/J4: light (60-160 px/s) / heavy (>= 160) crash SFX, sparks, heavy = 60 ms hit-stop.
+	var heavy := v_rel >= 160.0
+	AudioManager.play(get_tree(), "crash_heavy" if heavy else "crash_light", at, AudioManager.PRIO_CRASH)
+	if v_rel >= 100.0:
+		Juice.hit_spark(self, at)
+	if heavy and driver_mode == DriverMode.PLAYER:
+		TimeFX.hit(get_tree(), 60)
 
 
 func apply_damage(amount: float) -> void:
@@ -490,9 +506,13 @@ func _set_stage(stage: int) -> void:
 	match stage:
 		DamageStage.INTACT:
 			modulate = Color.WHITE
+			_glass_done = false
 			smoke.emitting = false
 		DamageStage.SCRATCHED:
 			modulate = Color(0.85, 0.85, 0.85)
+			if not _glass_done and is_inside_tree():
+				_glass_done = true
+				AudioManager.play(get_tree(), "glass", global_position, AudioManager.PRIO_CRASH)
 		DamageStage.SMOKE_WHITE:
 			smoke.color = GBAPalette.SILVER
 			smoke.emitting = true
@@ -552,6 +572,12 @@ func _wheel_positions() -> Array[Vector2]:
 func _emit_skid_marks(v_long: float) -> void:
 	var braking := (throttle_input < -0.05 and v_long > 120.0) or (handbrake_input and get_speed() > 40.0)
 	var wheels := _wheel_positions()
+	if drifting and get_speed() > 30.0:
+		_puff_timer -= get_physics_process_delta_time()
+		if _puff_timer <= 0.0:
+			_puff_timer = 0.07
+			if Juice.drift_smoke(self, wheels[smoke_puffs % wheels.size()], -velocity * 0.15):
+				smoke_puffs += 1
 	if drifting or braking:
 		if _last_wheels.size() == wheels.size() and _last_wheels[0].distance_to(wheels[0]) >= 2.0:
 			var marks := SkidMarks.find(get_tree())
@@ -601,6 +627,9 @@ func _on_hit_area_body_entered(body: Node) -> void:
 		killed = bool(body.call("apply_damage", floorf(0.4 * rel)))
 	if rel >= 80.0 or killed:
 		body.call("knock_down", velocity, by_player)
+		if by_player:
+			Juice.shake(self, 0.5, 0.12)
+			TimeFX.hit(get_tree(), 40)
 	hit_pedestrian.emit(body)
 	if by_player and not ("no_wanted" in body and body.get("no_wanted") == true):
 		var wm := WantedManager.find(get_tree())

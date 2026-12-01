@@ -399,7 +399,7 @@
   {
    "id": "LM_RAUL",
    "char": "R",
-   "name": "Raul 规划室（Planning Room）",
+   "name": "Rocco 的作战室",
    "district": "Stockyard",
    "rect": [
     11,
@@ -418,7 +418,7 @@
   {
    "id": "LM_JOH",
    "char": "J",
-   "name": "Jack of Hearts 脱衣舞俱乐部",
+   "name": "丝绒王牌俱乐部",
    "district": "Crosstown",
    "rect": [
     28,
@@ -437,7 +437,7 @@
   {
    "id": "LM_BANK",
    "char": "N",
-   "name": "Sinfrontera National Bank",
+   "name": "金盾国民银行",
    "district": "Tequesta",
    "rect": [
     28,
@@ -456,7 +456,7 @@
   {
    "id": "LM_YHOTEL",
    "char": "Y",
-   "name": "Y Hotel",
+   "name": "翠鸟酒店",
    "district": "Ocean Beach",
    "rect": [
     61,
@@ -475,7 +475,7 @@
   {
    "id": "LM_FLEECA_1",
    "char": "F",
-   "name": "Fleeca #1（Crosstown 分行）",
+   "name": "阳光带储蓄 #1（丝绒十字分行）",
    "district": "Crosstown",
    "rect": [
     34,
@@ -494,7 +494,7 @@
   {
    "id": "LM_FLEECA_2",
    "char": "F",
-   "name": "Fleeca #2（Rockridge 分行）",
+   "name": "阳光带储蓄 #2（页岩坡分行）",
    "district": "Rockridge",
    "rect": [
     11,
@@ -513,7 +513,7 @@
   {
    "id": "LM_FLEECA_3",
    "char": "F",
-   "name": "Fleeca #3（Ocean Beach 分行）",
+   "name": "阳光带储蓄 #3（粉彩一英里分行）",
    "district": "Ocean Beach",
    "rect": [
     62,
@@ -589,7 +589,7 @@
   {
    "id": "LM_SPRAY_W",
    "char": "S",
-   "name": "快喷车坊·西（大陆 Balsero）",
+   "name": "闪色喷漆铺·西（芒果街区）",
    "district": "Balsero",
    "rect": [
     33,
@@ -608,7 +608,7 @@
   {
    "id": "LM_SPRAY_E",
    "char": "S",
-   "name": "快喷车坊·东（Washington Beach）",
+   "name": "闪色喷漆铺·东（救生塔滩）",
    "district": "Washington Beach",
    "rect": [
     61,
@@ -627,7 +627,7 @@
   {
    "id": "LM_ROOFBAR",
    "char": "U",
-   "name": "Bayside 屋顶酒吧",
+   "name": "顶层甲板酒吧",
    "district": "Bayside",
    "rect": [
     15,
@@ -646,7 +646,7 @@
   {
    "id": "LM_STORAGE",
    "char": "K",
-   "name": "Big House Storage 仓储",
+   "name": "保险箱自助仓",
    "district": "Bayside",
    "rect": [
     11,
@@ -665,7 +665,7 @@
   {
    "id": "LM_SAFEHOUSE",
    "char": "H",
-   "name": "Boobie 提供的公寓（安全屋）",
+   "name": "Bishop 的落脚屋（安全屋）",
    "district": "Bayside",
    "rect": [
     11,
@@ -684,7 +684,7 @@
   {
    "id": "LM_POLICE",
    "char": "P",
-   "name": "VCPD 警局",
+   "name": "MBPD 分局",
    "district": "Downtown",
    "rect": [
     27,
@@ -703,7 +703,7 @@
   {
    "id": "LM_IMPOUND",
    "char": "I",
-   "name": "VCPD 扣押场岗亭",
+   "name": "MBPD 扣押场岗亭",
    "district": "Downtown",
    "rect": [
     35,
@@ -722,7 +722,7 @@
   {
    "id": "LM_HOSPITAL",
    "char": "C",
-   "name": "Vice City Hospital",
+   "name": "圣科奇纳医院",
    "district": "Washington Beach",
    "rect": [
     61,
@@ -760,7 +760,7 @@
   {
    "id": "LM_AUTOWORLD",
    "char": "V",
-   "name": "Leonida Auto World（Randy 车行）",
+   "name": "鲁里克车宫（Rurik 的车行）",
    "district": "Balsero",
    "rect": [
     28,
@@ -779,7 +779,7 @@
   {
    "id": "LM_VENTURE",
    "char": "Q",
-   "name": "Venture Apartments",
+   "name": "棕叶公寓",
    "district": "Rockridge",
    "rect": [
     16,
@@ -798,7 +798,7 @@
   {
    "id": "LM_PORT_WH",
    "char": "W",
-   "name": "港口仓库（复用 Harbor West 老码头仓库）",
+   "name": "鹈鹕港 7 号仓",
    "district": "Port Vice City",
    "rect": [
     12,
@@ -826,12 +826,12 @@
     19,
     17
    ],
-   "use": "M6/M10 出车（Karim 的 van）"
+   "use": "M6/M10 出车（Kip 的 van）"
   },
   {
    "id": "ZN_IMPOUND_YARD",
    "char": "X",
-   "name": "VCPD 扣押场院子",
+   "name": "MBPD 扣押场院子",
    "rect": [
     33,
     27,
@@ -879,7 +879,7 @@
   {
    "id": "ZN_SPRAY_W_PAD",
    "char": "s",
-   "name": "快喷·西停车坪",
+   "name": "闪色·西停车坪",
    "rect": [
     33,
     57,
@@ -891,7 +891,7 @@
   {
    "id": "ZN_SPRAY_E_PAD",
    "char": "s",
-   "name": "快喷·东停车坪",
+   "name": "闪色·东停车坪",
    "rect": [
     61,
     13,
@@ -903,7 +903,7 @@
   {
    "id": "ZN_VENTURE_LOT",
    "char": "L",
-   "name": "Venture 停车场",
+   "name": "棕叶公寓停车场",
    "rect": [
     10,
     57,
@@ -939,7 +939,7 @@
   {
    "id": "ZN_WAXMAN",
    "char": "L",
-   "name": "Waxman Island 停车场（北堤道湾中小岛）",
+   "name": "海鸥礁停车场（北堤道湾中小岛）",
    "rect": [
     47,
     14,
@@ -951,7 +951,7 @@
   {
    "id": "ZN_RIALTO",
    "char": "L",
-   "name": "Rialto Islands 停车场（南堤道湾中小岛）",
+   "name": "苍鹭岛停车场（南堤道湾中小岛）",
    "rect": [
     47,
     52,
@@ -963,7 +963,7 @@
   {
    "id": "ZN_PORT_APRON",
    "char": "_",
-   "name": "Port VC 码头作业区",
+   "name": "鹈鹕港码头作业区",
    "rect": [
     4,
     66,
@@ -975,7 +975,7 @@
   {
    "id": "ZN_POLICE_LOT",
    "char": "L",
-   "name": "VCPD 警局门前停车场",
+   "name": "MBPD 分局门前停车场",
    "rect": [
     27,
     29,
@@ -1130,7 +1130,7 @@
     30,
     9
    ],
-   "desc": "MissionTrigger：M8（Boobie / Dre'Quan 线）"
+   "desc": "MissionTrigger：M8（Bishop / Ty 线）"
   },
   {
    "id": "TRIG_WAXMAN",
@@ -1154,7 +1154,7 @@
     30,
     60
    ],
-   "desc": "MissionTrigger：M4（Randy 车行门前人行道）"
+   "desc": "MissionTrigger：M4（Rurik 车宫门前人行道）"
   },
   {
    "id": "CAR_ROOFBAR_VAN",
@@ -1186,7 +1186,7 @@
     17,
     41
    ],
-   "desc": "M4 目标车 muscle（Schafter 替身），angle 90"
+   "desc": "M4 目标车 muscle（黑色豪华轿车替身），angle 90"
   },
   {
    "id": "CAR_RAUL_VAN",
@@ -1194,7 +1194,7 @@
     17,
     16
    ],
-   "desc": "Karim 的 van（M6），angle 0"
+   "desc": "Kip 的 van（M6），angle 0"
   },
   {
    "id": "CAR_RIALTO_VAN",
@@ -1210,7 +1210,7 @@
     37,
     41
    ],
-   "desc": "M10 Felipe 逃跑车 van，angle 90"
+   "desc": "M10 Tito 逃跑车 van，angle 90"
   },
   {
    "id": "CAR_BANK_BUS",
@@ -1242,7 +1242,7 @@
     10,
     59
    ],
-   "desc": "M8 被压制的 Lucia（接应点）"
+   "desc": "M8 被压制的 Nina（接应点）"
   },
   {
    "id": "M8_COP_1",

@@ -1,5 +1,8 @@
 # GTA-美术 · 统一美术规范（ART STYLE GUIDE）
 
+> **2026-12-01 原创 IP 去敏（UTC+8）**：项目对外名改为《粉红警笛》`PINK SIREN`（城市 米拉索湾 Mirasol Bay，警局 MBPD），依据 `docs/design/gta6/06_original_ip_rename.md`。美术侧已落地：横幅 `LIGHTS OUT` / `CUFFED`、主菜单 Logo `ui/title_logo_pink_siren(_anim).png`、图标 `game/icon.svg` + `ui/icon_pink_siren_128.png`、The Velvet Ace / Sunbelt Savings / Escudo National Bank 建筑招牌、`props/signs/` 招牌贴图；生成顺序 `generate_gta6_assets.py → generate_p0_touch_assets.py → generate_rebrand_assets.py`。内部文件名 / 资源 ID（`jason_*`、`jack_of_hearts`、`gta_gba_*.hex` 等）按 06 §0 保留；本文其余处的旧名仅为历史记录，本文件不随包发布，对外分享前再整体清理。
+
+
 > 版本 **1.1.0**（2026-11-30 UTC+8）· 风格基准：Game Boy Advance《Grand Theft Auto Advance》式顶视角都市 + **GTA 6 / Vice City · Ocean Beach 迈阿密霓虹** · 技术：Sprite-Stacking 伪 3D + Godot 4
 > 资产由 `assets/scripts/generate_assets.py`（v1.0 首批）与 `assets/scripts/generate_gta6_assets.py`（v1.1 GTA 6 批次）生成，脚本内置色板 / 二值 Alpha / 确定性自动校验；**改资产先改脚本，再重新生成**（运行顺序：先 v1.0 脚本，再 v1.1 脚本，后者会把 manifest 合并回 v1.1）。
 >

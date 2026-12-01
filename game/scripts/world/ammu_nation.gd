@@ -14,8 +14,8 @@ const ARMOR_PRICE := 150
 const TEXT_NO_MONEY := "钱不够"
 const TEXT_FULL := "弹药已满"
 const TEXT_ARMOR_FULL := "护甲已满"
-const TITLE := "Ammu-Nation 武器店"
-const PROMPT := "[E] Ammu-Nation 武器店"
+const TITLE := "热铅枪械"
+const PROMPT := "[E] 热铅枪械"
 
 @export var shop_id: String = "AMMU"
 @export var radius: float = 20.0

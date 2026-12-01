@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://2tc5d1xxqifn"
-path="res://.godot/imported/gta_ui_font.otf-08af8a62a36b756c8af54a698ced1a4f.fontdata"
+uid="uid://bl6r4msuvb3bv"
+path="res://.godot/imported/ui_pixel_font.otf-51cd39665862ac3244be1d09ded91819.fontdata"
 
 [deps]
 
-source_file="res://fonts/gta_ui_font.otf"
-dest_files=["res://.godot/imported/gta_ui_font.otf-08af8a62a36b756c8af54a698ced1a4f.fontdata"]
+source_file="res://fonts/ui_pixel_font.otf"
+dest_files=["res://.godot/imported/ui_pixel_font.otf-51cd39665862ac3244be1d09ded91819.fontdata"]
 
 [params]
 

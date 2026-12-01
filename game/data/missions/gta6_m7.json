@@ -1,7 +1,7 @@
 {
  "id": "gta6_m7",
- "title": "诱饵车",
- "source": "GTA VI #48 First Impressions",
+ "title": "热货诱饵",
+ "source": "设计 06 · gta6_m7",
  "milestone": "G3",
  "maps": [
   "vice_city"
@@ -10,16 +10,16 @@
   "gta6_m4"
  ],
  "giver": "waxman",
- "giver_name": "Raul",
+ "giver_name": "Rocco",
  "protagonist": "lucia",
  "partner": {
   "npc_id": "jason",
   "role": "Gunner"
  },
  "briefing": {
-  "speaker": "Raul",
+  "speaker": "Rocco",
   "portrait": "lucia",
-  "text": "Raul：开车到 Waxman 停车场接我。我手上有点“热”的东西。"
+  "text": "Rocco：开车到海鸥礁停车场接我。我手上有点“热”的东西。"
  },
  "trigger": {
   "point_id": "TRIG_WAXMAN",
@@ -44,8 +44,8 @@
    "require_vehicle_tag": "any_vehicle",
    "require_wanted_clear": true,
    "stop_speed": 20,
-   "text": "开车到 Waxman 停车场接人",
-   "complete_text": "Raul 冲上车——条子来了！",
+   "text": "开车到海鸥礁停车场接人",
+   "complete_text": "Rocco 冲上车——条子来了！",
    "on_complete": [
     {
      "action": "tag_player_vehicle",
@@ -97,7 +97,7 @@
     "zone_id": "ZN_RIALTO"
    },
    "require_vehicle_tag": "any_vehicle",
-   "text": "甩开尾巴，开到 Rialto 停车场换车"
+   "text": "甩开尾巴，开到苍鹭岛停车场换车"
   },
   {
    "id": "s3",
@@ -128,7 +128,7 @@
    "require_vehicle_tag": "van",
    "require_wanted_clear": true,
    "stop_speed": 20,
-   "text": "把 Raul 送回 Stockyard"
+   "text": "把 Rocco 送回锈铁街区"
   }
  ],
  "fail_conditions": [
@@ -141,7 +141,7 @@
  "reward": {
   "base": 3000
  },
- "success_text": "Raul：真正的活儿在别处——你们只是诱饵。",
+ "success_text": "Rocco：真正的活儿在别处——你们只是诱饵。",
  "replay_cooldown_sec": 60,
  "fail_retry_cooldown_sec": 10
 }

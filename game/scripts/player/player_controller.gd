@@ -11,6 +11,12 @@ extends CharacterBody2D
 ## selected with 1-5, mouse wheel or Tab; pistol + SMG fire from a car (drive-by: the
 ## current weapon if it can, otherwise the best drive-by gun with ammo). Ammu-Nation: [E]
 ## inside its ring opens the shop, 1-5 then buy instead of switching.
+## gta6/05 P0: Shift (`sprint`) runs at 96 px/s (no stamina); auto-aim priority
+## hostile / mission target > police (>= 1★) > civilians (pedestrians, civilian cars);
+## gunfire reports `shots_fired` (3 s throttle), panics pedestrians within 200 px, and
+## plays the J1 juice (muzzle flash, 2 px tracer, shell, hit flash + spark, knock-back,
+## fire shake) + SFX; kills hit-stop 50 ms. Damage shows direction (`hit_from`) and is
+## ignored while `invuln_timer` > 0 (2 s after respawn). Horn on `siren` in civilian cars.
 
 signal prompt_changed(text: String)
 signal entered_vehicle(vehicle: VehicleController)
@@ -21,6 +27,7 @@ signal character_changed(id: String)
 signal fired(target: Node)
 signal weapon_changed(id: String)
 signal grenade_thrown(grenade: Grenade)
+signal damaged(amount: float, from_dir: Vector2)
 
 const PROMPT_ENTER := "[E] 上车"
 const PROMPT_EXIT := "[E] 下车"
@@ -29,6 +36,8 @@ const PROMPT_SLOW := "先减速再下车"
 
 ## 1.0 = 8 px/m -> 72 px/s ~ 9 m/s jog (design 02: walk 60-72 px/s).
 @export var walk_speed: float = 72.0
+## gta6/05 J7: hold Shift (or push the touch stick fully) to run, no stamina.
+@export var run_speed: float = 96.0
 @export var turn_speed: float = 14.0
 ## Enter radius around a door point (design 02 §4: 24 px).
 @export var interact_radius: float = 24.0
@@ -62,6 +71,14 @@ var stack: SpriteStack2D
 var sprite: Sprite2D
 var uses_art: bool = false
 var pending_exit: bool = false
+## Seconds of damage immunity left (respawn: 2 s).
+var invuln_timer: float = 0.0
+## World position of the last attacker (set by Combat before damage; null = unknown).
+var hit_from: Variant = null
+var running: bool = false
+## Touch controls: analog stick strength 0..1 (>= 0.95 runs).
+var touch_run: bool = false
+var _horn_cd: float = 0.0
 
 var _anim_time: float = 0.0
 var _shape: CircleShape2D
@@ -102,8 +119,8 @@ func set_character(id: String) -> void:
 
 func get_display_name() -> String:
 	match character_id:
-		"jason": return "Jason"
-		"lucia", "lucia_prison": return "Lucia"
+		"jason": return "Cole"
+		"lucia", "lucia_prison": return "Nina"
 	return "玩家"
 
 
@@ -138,6 +155,11 @@ func _physics_process(delta: float) -> void:
 	if input_enabled and weapon_enabled and Input.is_action_pressed("fire") and _shot_cooldown <= 0.0:
 		fire_weapon()
 	_blocked_timer = maxf(0.0, _blocked_timer - delta)
+	invuln_timer = maxf(0.0, invuln_timer - delta)
+	_horn_cd = maxf(0.0, _horn_cd - delta)
+	if input_enabled and current_vehicle and not current_vehicle.is_police and Input.is_action_just_pressed("siren") and _horn_cd <= 0.0:
+		_horn_cd = 0.5
+		AudioManager.play(get_tree(), "horn", current_vehicle.global_position, AudioManager.PRIO_OTHER)
 	if input_enabled and Input.is_action_just_pressed("interact"):
 		interact()
 	_update_prompt()
@@ -147,11 +169,12 @@ func _walk(delta: float) -> void:
 	var dir := Vector2.ZERO
 	if input_enabled:
 		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = dir * walk_speed
+	running = dir.length_squared() > 0.01 and (Input.is_action_pressed("sprint") or touch_run)
+	velocity = dir * (run_speed if running else walk_speed)
 	move_and_slide()
 	if dir.length_squared() > 0.01:
 		rotation = lerp_angle(rotation, dir.angle(), clampf(turn_speed * delta, 0.0, 1.0))
-		_anim_time += delta * 8.0
+		_anim_time += delta * (12.0 if running else 8.0)
 	else:
 		_anim_time = 0.0
 	_set_walk_frame(int(_anim_time) % 4 if dir.length_squared() > 0.01 else -1)
@@ -247,12 +270,19 @@ func melee() -> bool:
 				best_d = d
 				best = n
 	if best == null:
+		AudioManager.play(get_tree(), "swing", global_position, AudioManager.PRIO_WEAPON)
 		fired.emit(null)
 		return false
+	AudioManager.play(get_tree(), "punch", global_position, AudioManager.PRIO_WEAPON)
+	Juice.flash_target(best)
 	var killed := bool(best.call("apply_damage", float(w["damage"]))) if best.has_method("apply_damage") else false
 	if best is PedestrianAI or killed:
 		if best.has_method("knock_down") and not (best is HostileNPC and not killed):
 			best.call("knock_down", (best.global_position - global_position).normalized() * float(w["push"]), true)
+	if best is PedestrianAI:
+		_report_civilian(best as PedestrianAI, killed)
+	if killed:
+		TimeFX.hit(get_tree(), 50)
 	if best is HostileNPC and (best as HostileNPC).is_police():
 		var wm := WantedManager.find(get_tree())
 		if wm:
@@ -272,14 +302,9 @@ func shoot_shotgun() -> int:
 	if aim and from.distance_to(aim.global_position) <= float(w["range"]):
 		base = (aim.global_position - from).normalized()
 	var targets: Array[Node2D] = []
-	for node in get_tree().get_nodes_in_group(HostileNPC.GROUP):
-		var h := node as HostileNPC
-		if h and not h.is_down():
-			targets.append(h)
-	for node in get_tree().get_nodes_in_group(VehicleController.GROUP):
-		var v := node as VehicleController
-		if v != current_vehicle and v.driver_mode == VehicleController.DriverMode.AI and v.faction != "" and not v.is_destroyed():
-			targets.append(v)
+	for t in _aim_candidates():
+		targets.append(t)
+	_gunfire_fx("shotgun", from, base.angle())
 	var n := int(w["pellets"])
 	var spread := deg_to_rad(float(w["spread_deg"]))
 	var hits := 0
@@ -303,10 +328,7 @@ func shoot_shotgun() -> int:
 			end = from + dir * vd
 			if randf() < float(w["chance"]):
 				hits += 1
-				if victim is VehicleController:
-					(victim as VehicleController).apply_damage(float(w["damage"]) * 2.0)
-				else:
-					victim.call("apply_damage", float(w["damage"]))
+				_apply_hit(victim, float(w["damage"]), "shotgun", dir)
 				hit_police = hit_police or (victim is VehicleController and (victim as VehicleController).is_police) or (victim is HostileNPC and (victim as HostileNPC).is_police())
 		Combat.spawn_tracer(self, from, end)
 	last_pellets = n
@@ -342,32 +364,121 @@ func throw_grenade(at: Variant = null) -> Grenade:
 	return g
 
 
+func _aim_candidates() -> Array[Node2D]:
+	## Everything the player can shoot: gang / police on foot, pedestrians, AI-driven cars
+	## (chase cars, police, civilian traffic). Downed / wrecked ones are skipped.
+	var out: Array[Node2D] = []
+	for node in get_tree().get_nodes_in_group(HostileNPC.GROUP):
+		var h := node as HostileNPC
+		if h and not h.is_down():
+			out.append(h)
+	for node in get_tree().get_nodes_in_group(PedestrianAI.GROUP):
+		var ped := node as PedestrianAI
+		if ped and not ped.is_down():
+			out.append(ped)
+	for node in get_tree().get_nodes_in_group(VehicleController.GROUP):
+		var v := node as VehicleController
+		if v and v != current_vehicle and v.driver_mode == VehicleController.DriverMode.AI and not v.is_destroyed() \
+				and (v.faction != "" or v.is_police or v.traffic_controlled):
+			out.append(v)
+	return out
+
+
+static func aim_tier(n: Node, stars: int) -> int:
+	## gta6/05 D1 priority: 0 hostile / mission target, 1 police (only while wanted >= 1★),
+	## 2 civilians (pedestrians, civilian traffic, police at 0★).
+	if n is HostileNPC:
+		if (n as HostileNPC).is_police():
+			return 1 if stars >= 1 else 2
+		return 0
+	if n is VehicleController:
+		var v := n as VehicleController
+		if v.is_police:
+			return 1 if stars >= 1 else 2
+		if v.faction != "" and not v.traffic_controlled:
+			return 0
+		return 2
+	return 2
+
+
 func find_aim_target(combat_id: String = "") -> Node2D:
-	## Nearest hostile (gang / police on foot, chasing cars) inside the aim cone and range.
+	## Best target inside the aim cone (any direction while driving) and range: lowest
+	## aim_tier first, then nearest, with a clear line of sight.
 	var body := get_focus_body()
 	var fwd := Vector2.RIGHT.rotated(body.global_rotation)
 	var w := Combat.weapon(combat_id if combat_id != "" else weapon)
+	var wm := WantedManager.find(get_tree())
+	var stars := wm.level if wm else 0
 	var best: Node2D = null
+	var best_tier := 99
 	var best_d := INF
-	var candidates: Array = get_tree().get_nodes_in_group(HostileNPC.GROUP)
-	for node in get_tree().get_nodes_in_group(VehicleController.GROUP):
-		var v := node as VehicleController
-		if v != current_vehicle and v.driver_mode == VehicleController.DriverMode.AI and v.faction != "":
-			candidates.append(v)
-	for node: Node in candidates:
-		var n := node as Node2D
-		if n == null or (n is HostileNPC and (n as HostileNPC).is_down()) or (n is VehicleController and (n as VehicleController).is_destroyed()):
-			continue
+	for n in _aim_candidates():
 		var to := n.global_position - body.global_position
 		var d := to.length()
 		if d > float(w["range"]) or d < 1.0:
 			continue
 		if absf(fwd.angle_to(to)) > deg_to_rad(aim_cone_deg * 0.5) and not is_driving():
 			continue
-		if d < best_d and Combat.has_line_of_sight(get_world_2d(), body.global_position, n.global_position):
+		var tier := aim_tier(n, stars)
+		if tier > best_tier or (tier == best_tier and d >= best_d):
+			continue
+		if Combat.has_line_of_sight(get_world_2d(), body.global_position, n.global_position):
+			best_tier = tier
 			best_d = d
 			best = n
 	return best
+
+
+func _gunfire_fx(weapon_id: String, from: Vector2, angle: float) -> void:
+	## Shared per-shot effects: SFX, muzzle flash, shell, fire shake, crime report, panic.
+	AudioManager.play(get_tree(), weapon_id, from, AudioManager.PRIO_WEAPON)
+	var nozzle := from + Vector2.RIGHT.rotated(angle) * (10.0 if is_driving() else 6.0)
+	Juice.muzzle_flash(self, nozzle, angle)
+	Juice.shell_casing(self, from, angle)
+	Juice.shake(self, float(Juice.FIRE_SHAKE.get(weapon_id, 0.0)), 0.08)
+	var wm := WantedManager.find(get_tree())
+	if wm:
+		wm.report_crime("shots_fired")
+	PedestrianAI.panic_around(get_tree(), from, PedestrianAI.GUNSHOT_RADIUS)
+
+
+func _apply_hit(target: Node2D, damage: float, weapon_id: String, dir: Vector2) -> bool:
+	## Bullet / pellet hit: damage, white flash + spark, knock-back, civilian crime + kill
+	## hit-stop. Returns true when the target was killed.
+	Juice.flash_target(target)
+	Juice.hit_spark(self, target.global_position)
+	var killed := false
+	if target is VehicleController:
+		(target as VehicleController).apply_damage(damage * 2.0)
+		if (target as VehicleController).traffic_controlled:
+			var brain := target.get_node_or_null("TrafficAI")
+			if brain and brain.has_method("scare"):
+				brain.call("scare")
+		return false
+	if target.has_method("apply_damage"):
+		killed = bool(target.call("apply_damage", damage))
+	var push := float(Juice.KNOCKBACK.get(weapon_id, 0.0))
+	if target is PedestrianAI:
+		var ped := target as PedestrianAI
+		if killed:
+			ped.knock_down(dir.normalized() * maxf(push, 8.0) * 6.0, true)
+		else:
+			ped.global_position += dir.normalized() * push * 0.5
+			ped.panic(global_position)
+		_report_civilian(ped, killed)
+	elif target is HostileNPC and not killed and push > 0.0:
+		var hn := target as HostileNPC
+		hn.velocity = Vector2.ZERO
+		hn.global_position += dir.normalized() * minf(push, 8.0)
+	if killed:
+		TimeFX.hit(get_tree(), 50)
+	return killed
+
+
+func _report_civilian(ped: PedestrianAI, killed: bool) -> void:
+	var wm := WantedManager.find(get_tree())
+	if wm and not ("no_wanted" in ped and ped.get("no_wanted") == true):
+		wm.report_crime("kill_pedestrian" if killed else "hit_pedestrian")
 
 
 func shoot(combat_id: String = "") -> bool:
@@ -378,18 +489,20 @@ func shoot(combat_id: String = "") -> bool:
 	var body := get_focus_body()
 	var target := find_aim_target(cid)
 	var wm := WantedManager.find(get_tree())
+	var wid := "smg" if cid == "player_smg" else "pistol"
+	var from := body.global_position
 	if target == null:
 		var fwd := Vector2.RIGHT.rotated(body.global_rotation)
-		Combat.spawn_tracer(self, body.global_position, body.global_position + fwd * 90.0)
+		_gunfire_fx(wid, from, fwd.angle())
+		Combat.spawn_tracer(self, from, from + fwd * 90.0)
 		fired.emit(null)
 		return false
+	var dir := target.global_position - from
+	_gunfire_fx(wid, from, dir.angle())
 	var hit := randf() < float(w["chance"])
-	Combat.spawn_tracer(self, body.global_position, target.global_position)
+	Combat.spawn_tracer(self, from, target.global_position)
 	if hit:
-		if target is VehicleController:
-			(target as VehicleController).apply_damage(float(w["damage"]) * 2.0)
-		elif target.has_method("apply_damage"):
-			target.call("apply_damage", float(w["damage"]))
+		_apply_hit(target, float(w["damage"]), wid, dir)
 	var police := (target is VehicleController and (target as VehicleController).is_police) or (target is HostileNPC and (target as HostileNPC).is_police())
 	if wm and police:
 		wm.report_crime("shoot_police")
@@ -438,6 +551,7 @@ func enter_vehicle(v: VehicleController) -> void:
 	current_vehicle = v
 	nearby_vehicle = null
 	v.set_driver_mode(VehicleController.DriverMode.PLAYER)
+	AudioManager.play(get_tree(), "engine_start", v.global_position)
 	if v.is_police:
 		var wm := WantedManager.find(get_tree())
 		if wm:
@@ -535,7 +649,19 @@ func find_exit_position(v: VehicleController) -> Variant:
 
 
 func apply_damage(amount: float) -> void:
-	## Armour absorbs damage first (gta6/02 §4: HP 100 + armour 100).
+	## Armour absorbs damage first (gta6/02 §4: HP 100 + armour 100). Ignored while
+	## invulnerable (respawn); emits `damaged` with the attacker direction for the HUD.
+	if amount > 0.0 and invuln_timer > 0.0:
+		hit_from = null
+		return
+	if amount > 0.0:
+		var dir := Vector2.ZERO
+		if hit_from != null:
+			dir = (Vector2(hit_from) - get_focus_body().global_position).normalized()
+		hit_from = null
+		damaged.emit(amount, dir)
+		if amount >= 3.0:
+			AudioManager.ui(get_tree(), "hurt")
 	if amount > 0.0 and armor > 0.0:
 		var absorbed := minf(armor, amount)
 		armor -= absorbed

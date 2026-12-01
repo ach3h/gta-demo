@@ -560,9 +560,14 @@ static func _build_prop(id: String) -> Array:
 			var top := _img(s)
 			_rect(top, 0, 0, s.x, s.y, P.TAN)
 			_outline_rect(top, 0, 0, s.x, s.y, P.BRICK)
-			# "Scoop" logo: white ice-cream cone mark on the roof
-			_disc(top, s.x * 0.5, s.y * 0.5 - 1.0, 3.5, P.WHITE)
-			_rect(top, half(s.x) - 1, half(s.y) + 2, 2, 3, P.BRICK)
+			# Gullwing Freight logo (gta6/06): white gull-wing "V" mark on the roof
+			var gx := half(s.x)
+			var gy := half(s.y)
+			for k in 7:
+				var dy := int(k * 0.5)
+				_rect(top, gx - 7 + k, gy - 3 + dy, 1, 2, P.WHITE)
+				_rect(top, gx + 6 - k, gy - 3 + dy, 1, 2, P.WHITE)
+			_rect(top, gx - 1, gy + 1, 2, 2, P.WHITE)
 			scoop[n - 1] = _tex(top)
 			if id == "container_open":
 				var open_img := _img(s)

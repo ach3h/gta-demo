@@ -68,12 +68,21 @@ func set_character(id: String) -> void:
 
 func get_display_name() -> String:
 	match character_id:
-		"jason": return "Jason"
-		"lucia", "lucia_prison": return "Lucia"
-		"raul": return "Raul"
-		"felipe": return "Felipe"
-		"cal": return "Cal"
-	return character_id.capitalize()
+		"jason": return "Cole"
+		"lucia", "lucia_prison": return "Nina"
+		"raul": return "Rocco"
+		"felipe": return "Tito"
+		"cal": return "Dusty"
+		"karim": return "Kip"
+		"nicole": return "Hana"
+		"boobie": return "Bishop"
+		"brian": return "Buck"
+		"randy": return "Rurik"
+		"drequan": return "Ty"
+		"valentina": return "Celeste"
+		"andrea": return "Gigi"
+		"mendez": return "Kroll"
+	return "同伙"
 
 
 func is_down() -> bool:

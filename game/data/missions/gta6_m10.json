@@ -1,8 +1,8 @@
 {
  "id": "gta6_m10",
  "max_wanted": 3,
- "title": "卡特尔银行大劫案",
- "source": "GTA VI #62 The Cartel Heist",
+ "title": "金盾之夜",
+ "source": "设计 06 · gta6_m10",
  "milestone": "G3",
  "maps": [
   "vice_city"
@@ -15,16 +15,16 @@
  },
  "locked_text": "先装好基站",
  "giver": "raul",
- "giver_name": "Raul",
+ "giver_name": "Rocco",
  "protagonist": "jason",
  "partner": {
   "npc_id": "lucia",
   "role": "Gunner"
  },
  "briefing": {
-  "speaker": "Raul",
+  "speaker": "Rocco",
   "portrait": "jason",
-  "text": "Raul：Sinfrontera 国民银行。Nicole 搞定安保，Felipe 开车。基站 {towers} 座——警察会慢 {towers} 分钟。"
+  "text": "Rocco：金盾国民银行，黑兰卡特尔的钱都在里面。Hana 搞定安保，Tito 开车。基站 {towers} 座——警察会慢 {towers} 分钟。"
  },
  "trigger": {
   "point_id": "TRIG_RAUL",
@@ -49,7 +49,7 @@
    "id": "s1",
    "type": "enter_vehicle",
    "vehicle_tag": "van",
-   "text": "Karim：基站已起爆——{towers} 座，警察会慢 {towers} 分钟",
+   "text": "Kip：基站已起爆——{towers} 座，警察会慢 {towers} 分钟",
    "on_complete": [
     {
      "action": "story_card",
@@ -71,8 +71,8 @@
    },
    "require_vehicle_tag": "van",
    "stop_speed": 20,
-   "fail_if_wanted": "你把条子带来了，Raul 取消行动",
-   "text": "把车停到 Sinfrontera 银行门口"
+   "fail_if_wanted": "你把条子带来了，Rocco 取消行动",
+   "text": "把车停到金盾银行门口"
   },
   {
    "id": "s3",
@@ -122,7 +122,7 @@
    "require_vehicle_tag": "escape",
    "require_wanted_clear": true,
    "stop_speed": 20,
-   "text": "上逃跑车，去 Y Hotel 找 Valentina",
+   "text": "上逃跑车，去翠鸟酒店找 Celeste",
    "on_start": [
     {
      "action": "stop_timer"
@@ -144,7 +144,7 @@
    "require_vehicle_tag": "bus",
    "require_wanted_clear": true,
    "stop_speed": 20,
-   "text": "Felipe 跑了！抢巴士冲出去！",
+   "text": "Tito 跑了！抢巴士冲出去！",
    "on_start": [
     {
      "action": "stop_timer"
@@ -210,12 +210,12 @@
    }
   }
  },
- "success_text": "Raul：完美。",
+ "success_text": "Rocco：完美。",
  "success_text_by_var": {
   "key": "heist_outcome",
   "values": {
-   "perfect": "Raul：完美。",
-   "emergency": "Raul：钱还在，人也在——走。"
+   "perfect": "Rocco：完美。",
+   "emergency": "Rocco：钱还在，人也在——走。"
   }
  },
  "story_cards_after": [

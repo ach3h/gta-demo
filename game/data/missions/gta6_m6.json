@@ -1,7 +1,7 @@
 {
  "id": "gta6_m6",
- "title": "三座基站",
- "source": "GTA VI #61 Hidden Charges",
+ "title": "静默信号",
+ "source": "设计 06 · gta6_m6",
  "milestone": "G3",
  "maps": [
   "vice_city"
@@ -10,16 +10,16 @@
   "gta6_m8"
  ],
  "giver": "raul",
- "giver_name": "Karim",
+ "giver_name": "Kip",
  "protagonist": "lucia",
  "partner": {
   "npc_id": "jason",
   "role": "Gunner"
  },
  "briefing": {
-  "speaker": "Karim",
+  "speaker": "Kip",
   "portrait": "lucia",
-  "text": "Karim：三座基站，炸药装好，劫案时就能拖住警察。每少一座，警察就早到一分钟。"
+  "text": "Kip：静默信号，炸药装好，劫案时就能拖住警察。每少一座，警察就早到一分钟。"
  },
  "trigger": {
   "point_id": "TRIG_RAUL",
@@ -39,7 +39,7 @@
    "id": "s1",
    "type": "enter_vehicle",
    "vehicle_tag": "van",
-   "text": "坐进 Karim 的 van",
+   "text": "坐进 Kip 的 van",
    "on_complete": [
     {
      "action": "start_timer",
@@ -86,7 +86,7 @@
    "timeout_completes": true,
    "hold_label": "安放炸药",
    "text": "安放炸药（{count}/3）",
-   "each_text": "Karim：{count} 座装好了。",
+   "each_text": "Kip：{count} 座装好了。",
    "on_each": [
     {
      "action": "add_flag_count",
@@ -115,7 +115,7 @@
    },
    "require_vehicle_tag": "van",
    "require_wanted_clear": true,
-   "text": "把 van 开回规划室",
+   "text": "把 van 开回作战室",
    "on_start": [
     {
      "action": "fail_if_var_below",
@@ -139,7 +139,7 @@
    "max_bonus": 500
   }
  },
- "success_text": "Raul：{towers} 座。够用了。",
+ "success_text": "Rocco：{towers} 座。够用了。",
  "replay_cooldown_sec": 30,
  "fail_retry_cooldown_sec": 10
 }
